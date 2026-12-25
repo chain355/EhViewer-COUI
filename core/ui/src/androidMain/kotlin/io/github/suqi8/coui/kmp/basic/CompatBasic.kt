@@ -105,6 +105,7 @@ import com.itos.coui.slider.Slider as CouiSlider
 import com.itos.coui.switch.Switch as CouiSwitch
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.LocalContentColor
+import io.github.suqi8.coui.kmp.theme.LocalTextStyles
 import io.github.suqi8.coui.kmp.theme.TextStyles
 
 enum class CardListPosition { None, Head, Middle, Tail, HeadOrTail, Single }
