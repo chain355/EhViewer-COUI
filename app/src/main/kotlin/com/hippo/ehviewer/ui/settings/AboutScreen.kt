@@ -47,6 +47,7 @@ import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TopAppBar
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.layout.CouiPageDefaults
 
 private const val REPO_URL = "https://github.com/${BuildConfig.REPO_NAME}"
 private const val RELEASE_URL = "$REPO_URL/releases"
@@ -81,7 +82,9 @@ fun AnimatedVisibilityScope.AboutScreen(navigator: DestinationsNavigator) = Scre
 
     val backdrop = rememberBlurBackdrop()
 
+    val pageBackground = CouiPageDefaults.themeColors().background
     Scaffold(
+        containerColor = pageBackground,
         modifier = Modifier.fillMaxSize(),
         topBar = {
             BlurredBar(
@@ -92,7 +95,7 @@ fun AnimatedVisibilityScope.AboutScreen(navigator: DestinationsNavigator) = Scre
                     title = stringResource(id = R.string.settings_about),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard,
+                    color = if (backdrop != null) Color.Transparent else pageBackground,
                 )
             }
         },
@@ -100,7 +103,7 @@ fun AnimatedVisibilityScope.AboutScreen(navigator: DestinationsNavigator) = Scre
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorScheme.backgroundWithCard),
+                .background(pageBackground),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(

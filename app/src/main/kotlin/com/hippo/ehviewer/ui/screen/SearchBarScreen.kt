@@ -62,7 +62,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -83,6 +82,9 @@ import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
+import com.ehviewer.core.ui.component.toCouiBackdrop
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.topappbar.TopAppBarSurface
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.MenuBook
 import com.ehviewer.core.ui.util.LocalBottomBarContentPadding
@@ -116,17 +118,12 @@ import io.github.suqi8.coui.kmp.basic.TopBarIconButton
 import io.github.suqi8.coui.kmp.basic.SearchBarDefaults
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.BlendColorEntry
-import io.github.suqi8.coui.kmp.blur.BlurDefaults
-import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
-import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Back
 import io.github.suqi8.coui.kmp.icon.extended.Close
 import io.github.suqi8.coui.kmp.icon.extended.Image
 import io.github.suqi8.coui.kmp.icon.extended.More
 import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.blur.isRuntimeShaderSupported
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.layout.WindowBottomSheet
 
@@ -279,42 +276,36 @@ fun SearchBarScreen(
             }
 
             Scaffold(
+                containerColor = CouiPageDefaults.themeColors().background,
                 topBar = {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        // 只对状态栏条带做渐进模糊：搜索胶囊自身已是玻璃材质，若整条顶栏再模糊一次，
-                        // 胶囊与其周边会出现双层模糊和模糊强度断层。
-                        if (!expanded) {
-                            if (backdrop != null && isRuntimeShaderSupported()) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(statusBarPadding)
-                                        .progressiveTextureBlur(
-                                            backdrop = backdrop,
-                                            shape = RectangleShape,
-                                            gradient = ProgressiveBlur.Top,
-                                            blurRadius = 20f,
-                                            colors = BlurDefaults.blurColors(
-                                                blendColors = listOf(
-                                                    BlendColorEntry(color = COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.3f)),
-                                                ),
-                                            ),
-                                        ),
-                                )
-                            } else {
-                                val scrim = COUITheme.colorScheme.background.scrim()
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(statusBarPadding)
-                                        .background(scrim),
-                                )
+                    val headerBackdrop = backdrop.toCouiBackdrop()
+                    if (headerBackdrop != null) {
+                        // 使用 COUI 原生渐变模糊顶栏表面承载状态栏 + 搜索栏区域，
+                        // 与设置页等导航页保持一致的 native 顶栏材质。
+                        TopAppBarSurface(
+                            modifier = Modifier.fillMaxWidth(),
+                            backdrop = headerBackdrop,
+                            fadeHeight = statusBarPadding + fullBarHeight + 12.dp,
+                        ) {
+                            Column {
+                                Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                                // Placeholder, fill immutable SearchBar padding
+                                Spacer(modifier = Modifier.height(fullBarHeight))
                             }
                         }
-                        Column {
-                            Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                            // Placeholder, fill immutable SearchBar padding
-                            Spacer(modifier = Modifier.height(fullBarHeight))
+                    } else {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            val scrim = COUITheme.colorScheme.background.scrim()
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(statusBarPadding)
+                                    .background(scrim),
+                            )
+                            Column {
+                                Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                                Spacer(modifier = Modifier.height(fullBarHeight))
+                            }
                         }
                     }
                 },

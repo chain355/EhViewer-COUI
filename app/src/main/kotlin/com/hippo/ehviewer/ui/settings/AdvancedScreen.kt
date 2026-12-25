@@ -93,6 +93,7 @@ import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TopAppBar
 import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.layout.CouiPageDefaults
 
 context(ctx: Context)
 private suspend fun exportDatabase(uri: Uri) {
@@ -125,7 +126,9 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
 
     val backdrop = rememberBlurBackdrop()
 
+    val pageBackground = CouiPageDefaults.themeColors().background
     Scaffold(
+        containerColor = pageBackground,
         modifier = Modifier.fillMaxSize(),
         topBar = {
             BlurredBar(
@@ -136,7 +139,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     title = stringResource(id = R.string.settings_advanced),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard,
+                    color = if (backdrop != null) Color.Transparent else pageBackground,
                 )
             }
         },
@@ -144,7 +147,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorScheme.backgroundWithCard),
+                .background(pageBackground),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(

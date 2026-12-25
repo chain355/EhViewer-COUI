@@ -101,6 +101,7 @@ import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TopAppBar
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.layout.CouiPageDefaults
 
 private const val URI_FLAGS = FLAG_GRANT_READ_URI_PERMISSION or FLAG_GRANT_WRITE_URI_PERMISSION
 
@@ -113,7 +114,9 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
 
     val backdrop = rememberBlurBackdrop()
 
+    val pageBackground = CouiPageDefaults.themeColors().background
     Scaffold(
+        containerColor = pageBackground,
         modifier = Modifier.fillMaxSize(),
         topBar = {
             BlurredBar(
@@ -124,7 +127,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     title = stringResource(id = R.string.settings_download),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard,
+                    color = if (backdrop != null) Color.Transparent else pageBackground,
                 )
             }
         },
@@ -132,7 +135,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorScheme.backgroundWithCard),
+                .background(pageBackground),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(

@@ -74,6 +74,7 @@ import com.ehviewer.core.ui.component.LocalSideSheetState
 import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.SideSheetHeader
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.component.dismissDeleteAction
@@ -252,13 +253,11 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
 
     ProvideSideSheetContent { drawerState ->
         fun closeSheet() = launch { drawerState.close() }
-        SmallTopAppBar(
+        SideSheetHeader(
             title = labelsStr,
-            color = Color.Transparent,
-            defaultWindowInsetsPadding = false,
             actions = {
                 if (DownloadsFilterMode.CUSTOM == filterMode) {
-                    TopBarIconButton(
+                    IconButton(
                         onClick = {
                             launch {
                                 val text = awaitInputText(title = newLabel, hint = labelsStr) { text ->
@@ -275,7 +274,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                         CouiIcon(symbol = COUIIcons.Add, contentDescription = stringResource(R.string.new_label_title))
                     }
                     val letMeSelect = stringResource(R.string.let_me_select)
-                    TopBarIconButton(
+                    IconButton(
                         onClick = {
                             launch {
                                 val selected = if (!Settings.hasDefaultDownloadLabel) {
@@ -306,7 +305,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                 }
                 val custom = stringResource(R.string.select_grouping_mode_custom)
                 val artist = stringResource(R.string.select_grouping_mode_artist)
-                TopBarIconButton(
+                IconButton(
                     onClick = {
                         launch {
                             awaitSelectAction(R.string.select_grouping_mode) {
@@ -758,7 +757,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                                     info = info,
                                     selectMode = selectMode,
                                     showProgress = showProgress,
-                                    modifier = Modifier.height(height),
+                                    minHeight = height,
                                     interactionSource = interactionSource,
                                 )
                             }

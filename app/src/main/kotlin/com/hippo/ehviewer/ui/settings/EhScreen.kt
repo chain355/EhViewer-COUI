@@ -73,6 +73,7 @@ import io.github.suqi8.coui.kmp.basic.TopAppBar
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Copy
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.layout.CouiPageDefaults
 
 @Destination<RootGraph>
 @Composable
@@ -81,7 +82,9 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
     fun launchSnackBar(content: String) = launch { snackbar(content) }
     val hasSignedIn by Settings.hasSignedIn.collectAsState()
     val backdrop = rememberBlurBackdrop()
+    val pageBackground = CouiPageDefaults.themeColors().background
     Scaffold(
+        containerColor = pageBackground,
         topBar = {
             BlurredBar(
                 backdrop = backdrop,
@@ -91,7 +94,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     title = stringResource(id = R.string.settings_eh),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
+                    color = if (backdrop != null) Color.Transparent else pageBackground,
                 )
             }
         },
@@ -100,7 +103,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(COUITheme.colorScheme.backgroundWithCard),
+                .background(pageBackground),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(

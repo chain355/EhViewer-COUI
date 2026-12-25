@@ -47,13 +47,16 @@ import io.github.suqi8.coui.kmp.basic.TopAppBar
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.layout.CouiPageDefaults
 
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Screen(navigator) {
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop()
+    val pageBackground = CouiPageDefaults.themeColors().background
     Scaffold(
+        containerColor = pageBackground,
         topBar = {
             BlurredBar(
                 backdrop = backdrop,
@@ -63,7 +66,7 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
                     title = stringResource(id = R.string.license),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
+                    color = if (backdrop != null) Color.Transparent else pageBackground,
                 )
             }
         },
@@ -71,7 +74,7 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(COUITheme.colorScheme.backgroundWithCard),
+                .background(pageBackground),
         ) {
             val libraries by produceLibraries(com.hippo.ehviewer.R.raw.aboutlibraries)
             val currentLibraries = libraries

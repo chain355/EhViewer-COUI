@@ -49,6 +49,7 @@ import com.ehviewer.core.ui.component.LocalSideSheetState
 import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.SideSheetHeader
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.GoTo
@@ -142,11 +143,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
 
     ProvideSideSheetContent { sheetState ->
         val localFavCount by viewModel.localFavCount.collectAsStateWithLifecycle(0)
-        SmallTopAppBar(
-            title = stringResource(id = R.string.collections),
-            color = COUITheme.colorScheme.backgroundWithCard,
-            defaultWindowInsetsPadding = false,
-        )
+        SideSheetHeader(title = stringResource(id = R.string.collections))
         val scope = currentRecomposeScope
         LaunchedEffect(Unit) {
             Settings.favChangesFlow.collect {

@@ -82,6 +82,7 @@ import io.github.suqi8.coui.kmp.icon.extended.Favorites
 import io.github.suqi8.coui.kmp.icon.extended.Recent
 import io.github.suqi8.coui.kmp.icon.extended.Settings
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.layout.CouiPageDefaults
 
 internal fun MainNavItem.icon(): UiIcon = when (this) {
     MainNavItem.Home -> UiIcon.Vector(EhIcons.Default.Home)
@@ -112,7 +113,9 @@ fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigato
         Settings.bottomNavItems.value = MainNavItems.encode(next)
     }
 
+    val pageBackground = CouiPageDefaults.themeColors().background
     Scaffold(
+        containerColor = pageBackground,
         modifier = Modifier.fillMaxSize(),
         topBar = {
             BlurredBar(
@@ -123,7 +126,7 @@ fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigato
                     title = stringResource(id = R.string.desktop_nav_items_title),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
+                    color = if (backdrop != null) Color.Transparent else pageBackground,
                 )
             }
         },

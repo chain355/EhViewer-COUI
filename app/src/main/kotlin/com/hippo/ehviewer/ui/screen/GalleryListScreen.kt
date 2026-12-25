@@ -75,6 +75,7 @@ import com.ehviewer.core.ui.component.LocalSideSheetState
 import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.SideSheetHeader
 import com.ehviewer.core.ui.component.dismissDeleteAction
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.Bookmarks
@@ -236,11 +237,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
 
     if (isTopList) {
         ProvideSideSheetContent { sheetState ->
-            SmallTopAppBar(
-                title = stringResource(id = R.string.toplist),
-                color = COUITheme.colorScheme.backgroundWithCard,
-                defaultWindowInsetsPadding = false,
-            )
+            SideSheetHeader(title = stringResource(id = R.string.toplist))
             // 有意的设计差异：榜单选择是单选列表，不是设置项分组，因此不套 Card，
             // 选中态由行底色表达；与设置页的 Card 分组是两套语义，不要按"缺 Card"处理。
             toplists.forEach { (name, keyword) ->
@@ -282,12 +279,10 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                 val list = EhDB.getAllQuickSearch()
                 quickSearchList.addAll(list)
             }
-            SmallTopAppBar(
+            SideSheetHeader(
                 title = stringResource(id = R.string.quick_search),
-                color = COUITheme.colorScheme.backgroundWithCard,
-                defaultWindowInsetsPadding = false,
                 actions = {
-                    TopBarIconButton(
+                    IconButton(
                         onClick = {
                             launch {
                                 awaitConfirmationOrCancel(title = R.string.quick_search, showCancelButton = false) {
@@ -304,7 +299,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                     val invalidImageQuickSearch = stringResource(R.string.image_search_not_quick_search)
                     val nameEmpty = stringResource(R.string.name_is_empty)
                     val dupName = stringResource(R.string.duplicate_name)
-                    TopBarIconButton(
+                    IconButton(
                         onClick = {
                             launch {
                                 if (urlBuilder.mode == MODE_IMAGE_SEARCH) {

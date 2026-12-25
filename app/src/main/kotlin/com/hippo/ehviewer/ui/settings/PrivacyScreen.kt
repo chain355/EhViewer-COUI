@@ -44,6 +44,7 @@ import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.TopAppBar
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.layout.CouiPageDefaults
 
 @Destination<RootGraph>
 @Composable
@@ -53,7 +54,9 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
     // 生物识别能力在整个进程内不会变化，避免每次重组都查询一次 BiometricManager
     val authenticationSupported = remember { isAuthenticationSupported() }
     fun launchSnackbar(message: String) = launch { snackbar(message) }
+    val pageBackground = CouiPageDefaults.themeColors().background
     Scaffold(
+        containerColor = pageBackground,
         topBar = {
             BlurredBar(
                 backdrop = backdrop,
@@ -63,7 +66,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     title = stringResource(id = R.string.settings_privacy),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
+                    color = if (backdrop != null) Color.Transparent else pageBackground,
                 )
             }
         },
@@ -71,7 +74,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(COUITheme.colorScheme.backgroundWithCard),
+                .background(pageBackground),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
