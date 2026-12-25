@@ -74,7 +74,8 @@ jobs:
           echo "=== badging ==="
           "$BT/aapt2" dump badging "$OUT_APK" | grep -E '^package:|application-label:'
           echo "=== signature ==="
-          "$BT/apksigner" verify --print-certs "$OUT_APK" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          "$BT/apksigner" verify --print-certs "$OUT_APK" | tee "$RUNNER_TEMP/apksigner.txt"
+          grep -q '5879663782a0cfcd8b477ffd9848d4647f2ea914ac90d7f0ed1401ef7d4ccc87' "$RUNNER_TEMP/apksigner.txt"
           echo "=== sha256 ==="
           sha256sum "$OUT_APK"
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
