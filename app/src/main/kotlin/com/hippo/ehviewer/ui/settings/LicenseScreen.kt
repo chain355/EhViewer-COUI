@@ -40,6 +40,7 @@ import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.withExtraBottomPadding
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TopAppBar
@@ -82,7 +83,7 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
                         .readableWidth()
                         .fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = scrollBehavior.collapsingContentPadding(paddingValues),
+                    contentPadding = scrollBehavior.collapsingContentPadding(paddingValues).withExtraBottomPadding(32.dp),
                 ) {
                     items(
                         items = currentLibraries.libraries,

@@ -141,7 +141,8 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     .fillMaxWidth()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues))
+                    .padding(bottom = 32.dp),
             ) {
                 var downloadLocationState by ::downloadLocation.observed
                 val cannotGetDownloadLocation = stringResource(id = R.string.settings_download_cant_get_download_location)

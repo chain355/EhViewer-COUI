@@ -287,7 +287,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                 color = COUITheme.colorScheme.backgroundWithCard,
                 defaultWindowInsetsPadding = false,
                 actions = {
-                    IconButton(
+                    TopBarIconButton(
                         onClick = {
                             launch {
                                 awaitConfirmationOrCancel(title = R.string.quick_search, showCancelButton = false) {
@@ -304,7 +304,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                     val invalidImageQuickSearch = stringResource(R.string.image_search_not_quick_search)
                     val nameEmpty = stringResource(R.string.name_is_empty)
                     val dupName = stringResource(R.string.duplicate_name)
-                    IconButton(
+                    TopBarIconButton(
                         onClick = {
                             launch {
                                 if (urlBuilder.mode == MODE_IMAGE_SEARCH) {
@@ -598,8 +598,8 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                 // 避让 snackbar 由宿主注入（共享组件不感知宿主布局）
                 modifier = Modifier
                     .snackBarPadding()
-                    // 订阅页悬浮操作栏整体下移，避免与底部导航胶囊之间留白过大。
-                    .thenIf(urlBuilder.mode == MODE_SUBSCRIPTION) { offset(y = 16.dp) },
+                    // 首页/热门/订阅等所有列表页的悬浮操作栏统一下移，避免与底部导航胶囊之间留白过大。
+                    .offset(y = 16.dp),
                 onRefresh = {
                     updateUrlBuilder { setRange(0) }
                 },

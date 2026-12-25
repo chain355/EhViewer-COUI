@@ -70,7 +70,6 @@ import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.basic.TextField
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Hide
@@ -292,24 +291,30 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                             Spacer(modifier = Modifier.height(8.dp))
                             // 辅助入口全宽纵排：横排时中文长文案会折行且高度参差（曾把游客模式挤出屏幕）
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(
-                                    text = stringResource(id = R.string.sign_in_via_webview),
+                                Button(
                                     onClick = { navigate(WebViewSignInScreenDestination) },
+                                    colors = ButtonDefaults.buttonColors(),
                                     modifier = Modifier.fillMaxWidth(),
-                                )
-                                TextButton(
-                                    text = stringResource(id = R.string.sign_in_via_cookie),
+                                ) {
+                                    Text(text = stringResource(id = R.string.sign_in_via_webview))
+                                }
+                                Button(
                                     onClick = { showCookieDialog = true },
+                                    colors = ButtonDefaults.buttonColors(),
                                     modifier = Modifier.fillMaxWidth(),
-                                )
-                                TextButton(
-                                    text = stringResource(id = R.string.guest_mode),
+                                ) {
+                                    Text(text = stringResource(id = R.string.sign_in_via_cookie))
+                                }
+                                Button(
                                     onClick = {
                                         Settings.gallerySite.value = EhUrl.SITE_E
                                         Settings.needSignIn.value = false
                                     },
+                                    colors = ButtonDefaults.buttonColors(),
                                     modifier = Modifier.fillMaxWidth(),
-                                )
+                                ) {
+                                    Text(text = stringResource(id = R.string.guest_mode))
+                                }
                             }
                         }
                     }
@@ -398,24 +403,30 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                             Spacer(modifier = Modifier.height(8.dp))
                             // 辅助入口全宽纵排：横排时中文长文案会折行且高度参差（曾把游客模式挤出屏幕）
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(
-                                    text = stringResource(id = R.string.sign_in_via_webview),
+                                Button(
                                     onClick = { navigate(WebViewSignInScreenDestination) },
+                                    colors = ButtonDefaults.buttonColors(),
                                     modifier = Modifier.fillMaxWidth(),
-                                )
-                                TextButton(
-                                    text = stringResource(id = R.string.sign_in_via_cookie),
+                                ) {
+                                    Text(text = stringResource(id = R.string.sign_in_via_webview))
+                                }
+                                Button(
                                     onClick = { showCookieDialog = true },
+                                    colors = ButtonDefaults.buttonColors(),
                                     modifier = Modifier.fillMaxWidth(),
-                                )
-                                TextButton(
-                                    text = stringResource(id = R.string.guest_mode),
+                                ) {
+                                    Text(text = stringResource(id = R.string.sign_in_via_cookie))
+                                }
+                                Button(
                                     onClick = {
                                         Settings.gallerySite.value = EhUrl.SITE_E
                                         Settings.needSignIn.value = false
                                     },
+                                    colors = ButtonDefaults.buttonColors(),
                                     modifier = Modifier.fillMaxWidth(),
-                                )
+                                ) {
+                                    Text(text = stringResource(id = R.string.guest_mode))
+                                }
                             }
                         }
                     }

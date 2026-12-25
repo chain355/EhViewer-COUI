@@ -75,6 +75,7 @@ import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.TopBarIconButton
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.withExtraBottomPadding
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.Text
@@ -232,7 +233,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                         .readableWidth()
                         .fillMaxHeight()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = scrollBehavior.collapsingContentPadding(paddingValues),
+                    contentPadding = scrollBehavior.collapsingContentPadding(paddingValues).withExtraBottomPadding(32.dp),
                 ) {
                     var showTip = true
                     filters.forEach { (filterMode, filterList) ->

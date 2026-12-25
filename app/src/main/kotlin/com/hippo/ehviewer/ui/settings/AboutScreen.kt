@@ -109,7 +109,8 @@ fun AnimatedVisibilityScope.AboutScreen(navigator: DestinationsNavigator) = Scre
                     .fillMaxWidth()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues))
+                    .padding(bottom = 32.dp),
             ) {
                 Group(title = stringResource(id = R.string.settings_about)){
                     Preference(

@@ -79,7 +79,8 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     .fillMaxHeight()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues))
+                    .padding(bottom = 32.dp),
             ) {
                 Group(title = stringResource(id = R.string.settings_privacy)){
                     val security = Settings.security.asMutableState()

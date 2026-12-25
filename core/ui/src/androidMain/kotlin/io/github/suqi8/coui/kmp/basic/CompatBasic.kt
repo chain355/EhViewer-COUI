@@ -26,6 +26,13 @@ import com.itos.coui.layout.Item as CouiItem
 import com.itos.coui.text.Text as CouiNativeText
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.LocalCouiTextStyle
+import com.itos.coui.theme.LocalCouiContentColor
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.textfield.UnderlinedTextField as CouiUnderlinedTextField
+import com.itos.coui.textfield.CouiTextFieldDefaults
+import com.itos.coui.textfield.CouiUnderlinedTextFieldColors
+import com.itos.coui.floatingactionbutton.CouiFabDefaults
+import androidx.compose.ui.platform.LocalLayoutDirection
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.theme.CouiTheme as NativeCouiTheme
 import androidx.compose.foundation.text.BasicText
@@ -75,6 +82,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -226,15 +234,39 @@ fun Button(
 ) {
     // 主/次按钮统一委托 COUI 标准 Button 样式，不再自绘配色。
     val isPrimary = colors == ButtonDefaults.buttonColorsPrimary()
+    val dark = NativeCouiTheme.isDark
+    val style = if (isPrimary) CouiButtonStyle.Primary else CouiButtonStyle.Secondary
+    // 主按钮使用 COUI 原生主按钮配色（强调色底 + 固定白色文字），次按钮使用原生次按钮配色。
+    val nativeColors = if (isPrimary) {
+        CouiButtonDefaults.primaryColors(COUITheme.colorScheme.primary)
+    } else {
+        CouiButtonDefaults.secondaryColors(dark)
+    }
     CouiButton(
         modifier = modifier.defaultMinSize(minWidth = minWidth, minHeight = minHeight),
         onClick = onClick,
         enabled = enabled,
-        style = if (isPrimary) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
+        dark = dark,
+        style = style,
+        colors = nativeColors,
         contentPadding = PaddingValues(0.dp),
     ) {
+        // 将 COUI 按钮内容槽提供的原生内容色/按钮排版同步给兼容层 Text，
+        // 避免深色主题读取 Material onPrimary 导致主按钮文字变暗。
+        val contentColor = LocalCouiContentColor.current.takeOrElse {
+            if (enabled) nativeColors.content else nativeColors.disabledContent
+        }
+        val buttonStyle = LocalCouiTextStyle.current
+        val baseStyles = LocalTextStyles.current
         CompositionLocalProvider(
-            LocalContentColor provides if (isPrimary) COUITheme.colorScheme.onPrimary else COUITheme.colorScheme.labelPrimary,
+            LocalContentColor provides contentColor,
+            LocalTextStyles provides baseStyles.copy(
+                bodyXL = buttonStyle,
+                bodyL = buttonStyle,
+                buttonL = buttonStyle,
+                buttonM = buttonStyle,
+                buttonS = buttonStyle,
+            ),
         ) {
             Row(
                 modifier = Modifier.padding(insideMargin),
@@ -267,26 +299,38 @@ fun TextButton(
 ) {
     val isPrimary = colors == ButtonDefaults.textButtonColorsPrimary()
     val isTransparent = colors.color == Color.Transparent
+    val dark = NativeCouiTheme.isDark
     val style = when {
         isPrimary -> CouiButtonStyle.Primary
         isTransparent -> CouiButtonStyle.Transparent
         else -> CouiButtonStyle.Secondary
     }
+    val nativeColors = when (style) {
+        CouiButtonStyle.Primary -> CouiButtonDefaults.primaryColors(COUITheme.colorScheme.primary)
+        CouiButtonStyle.Transparent -> CouiButtonDefaults.transparentColors(dark)
+        else -> CouiButtonDefaults.secondaryColors(dark)
+    }
     CouiButton(
         modifier = modifier.defaultMinSize(minWidth = minWidth, minHeight = minHeight),
         onClick = onClick,
         enabled = enabled,
+        dark = dark,
         style = style,
+        colors = nativeColors,
         contentPadding = PaddingValues(0.dp),
     ) {
-        val contentColor = when (style) {
-            CouiButtonStyle.Primary -> COUITheme.colorScheme.onPrimary
-            CouiButtonStyle.Transparent -> COUITheme.colorScheme.primaryText
-            else -> COUITheme.colorScheme.labelPrimary
+        val contentColor = LocalCouiContentColor.current.takeOrElse {
+            if (enabled) nativeColors.content else nativeColors.disabledContent
         }
+        val buttonStyle = LocalCouiTextStyle.current
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             Box(Modifier.padding(insideMargin)) {
-                Text(text, style = textStyle, color = contentColor, maxLines = maxLines)
+                Text(
+                    text,
+                    style = textStyle.copy(color = contentColor, fontWeight = buttonStyle.fontWeight),
+                    color = contentColor,
+                    maxLines = maxLines,
+                )
             }
         }
     }
@@ -469,6 +513,18 @@ fun ScrollBehavior.collapsingContentPadding(padding: PaddingValues): PaddingValu
     return native.state.contentPadding(padding, density)
 }
 
+/** 在页面内容底部追加额外留白，适配大 R 角手机与手势导航条。 */
+@Composable
+fun PaddingValues.withExtraBottomPadding(extra: Dp): PaddingValues {
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = calculateStartPadding(direction),
+        top = calculateTopPadding(),
+        end = calculateEndPadding(direction),
+        bottom = calculateBottomPadding() + extra,
+    )
+}
+
 private class NativeScrollBehaviorHolder(
     override val state: TopAppBarState,
     val native: CouiTopAppBarScrollBehavior,
@@ -633,6 +689,19 @@ object TextFieldDefaults {
 }
 
 @Composable
+private fun underlinedFieldColors(isError: Boolean): CouiUnderlinedTextFieldColors {
+    val base = CouiTextFieldDefaults.underlinedColors()
+    return if (isError) {
+        base.copy(
+            indicator = COUITheme.colorScheme.error,
+            focusedIndicator = COUITheme.colorScheme.error,
+        )
+    } else {
+        base
+    }
+}
+
+@Composable
 fun TextField(
     value: String,
     onValueChange: (String) -> Unit,
@@ -665,24 +734,31 @@ fun TextField(
     interactionSource: MutableInteractionSource? = null,
     cursorBrush: Brush = Brush.linearGradient(listOf(Color.Blue, Color.Blue)),
 ) {
-    OutlinedTextField(
+    val resolvedMinLines = if (singleLine) 1 else minLines.coerceAtLeast(1)
+    val resolvedMaxLines = if (singleLine) 1 else maxLines.coerceAtLeast(resolvedMinLines)
+    val labelText = label.takeIf { it.isNotEmpty() }
+    val asPlaceholder = useLabelAsPlaceholder && labelText != null
+    CouiUnderlinedTextField(
+        modifier = modifier,
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
         enabled = enabled,
         readOnly = readOnly,
-        isError = isError,
-        label = if (label.isNotEmpty()) ({ androidx.compose.material3.Text(label) }) else null,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        textStyle = textStyle,
-        singleLine = singleLine,
-        maxLines = maxLines,
-        minLines = minLines,
+        clearable = showClearButton,
+        minLines = resolvedMinLines,
+        maxLines = resolvedMaxLines,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         interactionSource = interactionSource,
+        colors = underlinedFieldColors(isError),
+        textStyle = textStyle,
+        title = if (asPlaceholder) null else labelText,
+        placeholder = if (asPlaceholder) labelText else null,
+        counter = maxCount?.let { "${value.length}/$it" },
+        counterIsError = maxCount != null && value.length > maxCount,
+        leading = leadingIcon,
+        trailing = trailingIcon,
     )
 }
 
@@ -719,12 +795,37 @@ fun TextField(
     interactionSource: MutableInteractionSource? = null,
     cursorBrush: Brush = Brush.linearGradient(listOf(Color.Blue, Color.Blue)),
 ) {
-    OutlinedTextField(
-        value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, readOnly = readOnly,
-        isError = isError, label = if (label.isNotEmpty()) ({ androidx.compose.material3.Text(label) }) else null,
-        leadingIcon = leadingIcon, trailingIcon = trailingIcon, textStyle = textStyle, singleLine = singleLine,
-        maxLines = maxLines, minLines = minLines, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
-        visualTransformation = visualTransformation, interactionSource = interactionSource,
+    TextField(
+        value = value.text,
+        onValueChange = { onValueChange(TextFieldValue(it)) },
+        modifier = modifier,
+        backgroundMode = backgroundMode,
+        insideMargin = insideMargin,
+        colors = colors,
+        cornerRadius = cornerRadius,
+        minHeight = minHeight,
+        label = label,
+        useLabelAsPlaceholder = useLabelAsPlaceholder,
+        justShowFocusLine = justShowFocusLine,
+        enabled = enabled,
+        readOnly = readOnly,
+        isError = isError,
+        maxCount = maxCount,
+        showClearButton = showClearButton,
+        showPasswordToggle = showPasswordToggle,
+        initialPasswordVisible = initialPasswordVisible,
+        textStyle = textStyle,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        visualTransformation = visualTransformation,
+        onTextLayout = onTextLayout,
+        interactionSource = interactionSource,
+        cursorBrush = cursorBrush,
     )
 }
 
@@ -745,21 +846,31 @@ fun TextField(
     outputTransformation: OutputTransformation? = null,
     isError: Boolean = false,
 ) {
-    OutlinedTextField(
-        state = state,
+    val (resolvedMinLines, resolvedMaxLines) = when (lineLimits) {
+        TextFieldLineLimits.SingleLine -> 1 to 1
+        is TextFieldLineLimits.MultiLine -> {
+            val min = lineLimits.minHeightInLines.coerceAtLeast(1)
+            min to lineLimits.maxHeightInLines.coerceAtLeast(min)
+        }
+        else -> 1 to Int.MAX_VALUE
+    }
+    CouiUnderlinedTextField(
         modifier = modifier,
+        state = state,
         enabled = enabled,
         readOnly = readOnly,
-        textStyle = textStyle,
-        label = label?.let { { androidx.compose.material3.Text(it) } },
-        placeholder = placeholder?.let { { androidx.compose.material3.Text(it) } },
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        isError = isError,
+        clearable = trailingIcon == null,
+        minLines = resolvedMinLines,
+        maxLines = resolvedMaxLines,
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onKeyboardAction,
-        lineLimits = lineLimits,
         outputTransformation = outputTransformation,
+        colors = underlinedFieldColors(isError),
+        textStyle = textStyle,
+        title = label,
+        placeholder = placeholder,
+        leading = leadingIcon,
+        trailing = trailingIcon,
     )
 }
 
@@ -935,10 +1046,18 @@ fun FloatingActionButton(
     if (!visible) return
     val provided = LocalCompatCouiBackdrop.current
     if (android.os.Build.VERSION.SDK_INT >= 34 && provided != null) {
+        val dark = NativeCouiTheme.isDark
+        // 显式使用 COUI 原生 FAB 模糊材质（blurRadius=10f + 主题强调色叠层 + 轮廓光/投影）。
+        val fabMaterial = CouiFabDefaults.material(
+            color = containerColor.copy(alpha = if (dark) 230f / 255f else 229f / 255f),
+            dark = dark,
+        )
         CouiFab(
             modifier = modifier.size(56.dp),
             backdrop = provided,
             onClick = onClick,
+            dark = dark,
+            material = fabMaterial,
             contentColor = contentColor,
         ) { Box(contentAlignment = Alignment.Center) { content() } }
     } else {

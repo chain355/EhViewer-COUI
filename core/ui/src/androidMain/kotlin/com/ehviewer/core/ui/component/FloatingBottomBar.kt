@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -72,18 +73,31 @@ fun IosLiquidGlassNavigationBarWithUiIcons(
         val safeSelectedIndex = selectedIndex.coerceIn(0, items.lastIndex)
         val dark = COUITheme.colorScheme.backgroundWithCard.luminance() < 0.5f
         val base = if (dark) Color.White else Color.Black
-        CouiNavigationBar(
+        // 原生 NavigationBar 内部会为左右附件预留各 68dp（共 136dp），本应用没有左右附件；
+        // 在完全不修改 COUI 胶囊样式/内部间距的前提下，把宿主量测宽度增加 136dp 并居中裁回屏幕，
+        // 让胶囊实际获得「屏幕宽 - 32dp」的宽度，六个按钮不再拥挤。
+        BoxWithConstraints(
             modifier = modifier,
-            backdrop = couiBackdrop,
-            items = navItems,
-            selectedIndex = safeSelectedIndex,
-            selectedColor = base.copy(alpha = 230f / 255f),
-            // 未选中图标压低亮度，和选中项拉开层次（遵循 COUI 指南 45% 未选中浓度）。
-            unselectedColor = base.copy(alpha = 115f / 255f),
-            showLabels = false,
-            showSelectionIndicator = false,
-            onSelection = onItemClick,
-        )
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            val nativeModifier = if (maxWidth.value.isFinite()) {
+                Modifier.requiredWidth(maxWidth + 136.dp)
+            } else {
+                Modifier
+            }
+            CouiNavigationBar(
+                modifier = nativeModifier,
+                backdrop = couiBackdrop,
+                items = navItems,
+                selectedIndex = safeSelectedIndex,
+                selectedColor = base.copy(alpha = 230f / 255f),
+                // 未选中图标压低亮度，和选中项拉开层次（遵循 COUI 指南 45% 未选中浓度）。
+                unselectedColor = base.copy(alpha = 115f / 255f),
+                showLabels = false,
+                showSelectionIndicator = false,
+                onSelection = onItemClick,
+            )
+        }
         return
     }
 

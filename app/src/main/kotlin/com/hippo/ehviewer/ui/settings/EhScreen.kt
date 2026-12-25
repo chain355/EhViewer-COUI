@@ -108,7 +108,8 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     .fillMaxHeight()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues))
+                    .padding(bottom = 32.dp),
             ) {
                 if (hasSignedIn) {
                     val displayName by Settings.displayName.collectAsState()

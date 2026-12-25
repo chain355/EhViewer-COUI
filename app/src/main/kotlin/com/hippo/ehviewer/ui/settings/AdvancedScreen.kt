@@ -94,35 +94,6 @@ import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
 
 context(ctx: Context)
-private fun dumplog(uri: Uri): Unit = with(ctx) {
-    grantUriPermission(BuildConfig.APPLICATION_ID, uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-    contentResolver.openOutputStream(uri)?.use { outputStream ->
-        val files = ArrayList<File>()
-        AppConfig.externalParseErrorDir?.listFiles()?.let { files.addAll(it) }
-        AppConfig.externalCrashDir?.listFiles()?.let { files.addAll(it) }
-        ZipOutputStream(outputStream).use { zipOs ->
-            files.forEach { file ->
-                if (!file.isFile) return@forEach
-                val entry = ZipEntry(file.name)
-                zipOs.putNextEntry(entry)
-                file.inputStream().use { it.copyTo(zipOs) }
-            }
-            val logcatEntry = ZipEntry("logcat-" + ReadableTime.getFilenamableTime() + ".txt")
-            zipOs.putNextEntry(logcatEntry)
-            CrashHandler.collectInfo(zipOs.writer())
-            // 子进程必须回收，否则 logcat 会残留到进程退出
-            val logcatProcess = Runtime.getRuntime().exec("logcat -d")
-            try {
-                logcatProcess.inputStream.use { it.copyTo(zipOs) }
-            } finally {
-                logcatProcess.destroy()
-                logcatProcess.waitFor()
-            }
-        }
-    }
-}
-
-context(ctx: Context)
 private suspend fun exportDatabase(uri: Uri) {
     ctx.grantUriPermission(BuildConfig.APPLICATION_ID, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
     EhDB.exportDB(uri.toOkioPath())
@@ -182,7 +153,8 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     .fillMaxWidth()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues))
+                    .padding(bottom = 32.dp),
             ) {
                 Group(title = stringResource(id = R.string.settings_advanced_app_language_title)){
                     var currentLanguage by remember { mutableStateOf(getAppLanguage()) }
@@ -232,23 +204,6 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         summary = stringResource(id = R.string.settings_advanced_save_crash_log_summary),
                         state = Settings.saveCrashLog.asMutableState(),
                     )
-                    val dumpLogError = stringResource(id = R.string.settings_advanced_dump_logcat_failed)
-                    LauncherPreference(
-                        title = stringResource(id = R.string.settings_advanced_dump_logcat),
-                        summary = stringResource(id = R.string.settings_advanced_dump_logcat_summary),
-                        contract = ActivityResultContracts.CreateDocument("application/zip"),
-                        key = "log-" + ReadableTime.getFilenamableTime() + ".zip",
-                    ) { uri ->
-                        uri?.run {
-                            runCatching {
-                                dumplog(uri)
-                                systemToast(string(R.string.settings_advanced_dump_logcat_to, uri.displayPath))
-                            }.onFailure {
-                                systemToast(dumpLogError)
-                                logcat(it)
-                            }
-                        }
-                    }
                     Preference(
                         title = stringResource(id = R.string.settings_advanced_export_app_log),
                         summary = stringResource(id = R.string.settings_advanced_export_app_log_summary),

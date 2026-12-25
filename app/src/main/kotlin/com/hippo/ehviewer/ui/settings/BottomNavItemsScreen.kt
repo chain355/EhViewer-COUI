@@ -133,7 +133,8 @@ fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigato
                 // padding 必须位于滚动修饰符之后：作为滚动内容的内边距，内容才能滚入顶栏下方供毛玻璃采样
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
-                .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
+                .padding(scrollBehavior.collapsingContentPadding(paddingValues))
+                .padding(bottom = 32.dp),
         ) {
             Group{
                 config.order.forEachIndexed { index, item ->
