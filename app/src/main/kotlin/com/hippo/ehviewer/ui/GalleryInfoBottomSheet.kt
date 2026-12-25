@@ -68,7 +68,7 @@ fun GalleryInfoBottomSheet(detail: GalleryDetail) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(id = R.string.gallery_info),
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 12.dp),
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp),
             style = COUITheme.textStyles.headlineM,
             color = COUITheme.colorScheme.labelPrimary,
         )

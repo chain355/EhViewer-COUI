@@ -587,8 +587,14 @@ private fun NativeTopBarFrame(
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     style = LocalCouiTextStyle.current,
                     onTextLayout = { layout ->
-                        if (nativeBehavior != null && !collapsed && layout.size.height != largeTitleHeightPx) {
-                            largeTitleHeightPx = layout.size.height
+                        if (nativeBehavior != null && largeTitleHeightPx != layout.size.height) {
+                            // 折叠动画过程中标题被收缩约束重排，高度会随帧变化；若此时回写 expandedHeight，
+                            // 原生 updateRange 会 cancelAnimations 并重算 range，导致滚动动画掉帧、不连贯。
+                            // 只在展开静止态记录自然高度，滚动中保持 expandedHeight 稳定。
+                            val fraction = nativeBehavior.state.collapsedFraction
+                            if (fraction <= 0f && layout.size.height > 0) {
+                                largeTitleHeightPx = layout.size.height
+                            }
                         }
                     },
                 )

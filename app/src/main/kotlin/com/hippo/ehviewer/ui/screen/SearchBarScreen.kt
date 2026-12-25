@@ -591,7 +591,8 @@ fun SearchBarScreen(
                     CompositionLocalProvider(LocalBackdrop provides null) {
                         Box(
                             modifier = Modifier
-                                .padding(top = 16.dp, bottom = 16.dp)
+                                // 顶部 16dp 由 WindowBottomSheet 统一提供，这里只补底部留白
+                                .padding(bottom = 16.dp)
                                 // 滚动兜底只能加在弹层这一侧：同一个 filter() 也会作为 LazyColumn 的
                                 // item 渲染，在 item 内嵌 verticalScroll 会因无限高度约束直接抛异常
                                 .verticalScroll(rememberScrollState()),

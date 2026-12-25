@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
@@ -96,7 +97,7 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import eu.kanade.tachiyomi.ui.reader.PageIndicatorText
 import eu.kanade.tachiyomi.ui.reader.ReaderAppBars
 import eu.kanade.tachiyomi.ui.reader.ReaderContentOverlay
-import eu.kanade.tachiyomi.ui.reader.ReaderPageSheetMeta
+import eu.kanade.tachiyomi.ui.reader.ReaderPageMenu
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingModeType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
@@ -113,6 +114,8 @@ import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.layout.WindowBottomSheet
+import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.menu.rememberCouiMenuAnchor
 
 @Serializable
 sealed interface ReaderScreenArgs {
@@ -252,6 +255,9 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
     val pagerState = rememberPagerState(pageLoader.startPage) { pageLoader.size }
     val syncState = rememberSliderPagerDoubleSyncState(lazyListState, pagerState, pageLoader)
     var appbarVisible by remember { mutableStateOf(false) }
+    val pageMenuAnchor = rememberCouiMenuAnchor(horizontalMargin = 16.dp)
+    var pageMenuExpanded by remember { mutableStateOf(false) }
+    var pageMenuPage by remember { mutableStateOf<Page?>(null) }
     val isWebtoon by rememberUpdatedState(ReadingModeType.isWebtoon(readingMode))
     val readerBackdrop = rememberBlurBackdrop()
     val focusRequester = remember { FocusRequester() }
@@ -282,43 +288,8 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
             }
             val onSelectPage = { page: Page ->
                 if (Settings.readerLongTapAction.value) {
-                    launch {
-                        val blocked = page.status is PageStatus.Blocked
-                        dialog { cont ->
-                            fun dispose() = cont.safeResume(Unit)
-                            WindowBottomSheet(
-                                show = true,
-                                onDismissRequest = { dispose() },
-                            ) {
-                                ReaderPageSheetMeta(
-                                    retry = { pageLoader.retryPage(page.index) },
-                                    retryOrigin = { pageLoader.retryPage(page.index, true) },
-                                    share = { launchIO { with(pageLoader) { shareImage(page, info) } } },
-                                    copy = { launchIO { with(pageLoader) { copy(page) } } },
-                                    save = { launchIO { with(pageLoader) { save(page) } } },
-                                    saveTo = { launchIO { with(pageLoader) { saveTo(page) } } },
-                                    searchByImage = {
-                                        launchIO {
-                                            with(pageLoader) {
-                                                searchByImage(page) { hash ->
-                                                    withUIContext {
-                                                        nav.navigate(
-                                                            ListUrlBuilder(
-                                                                mode = ListUrlBuilder.MODE_IMAGE_SEARCH,
-                                                                hash = hash,
-                                                            ).asDst(),
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    },
-                                    showAds = { page.unblock() }.takeIf { blocked },
-                                    dismiss = { dispose() },
-                                )
-                            }
-                        }
-                    }
+                    pageMenuPage = page
+                    pageMenuAnchor.open { pageMenuExpanded = true }
                 }
             }
             Box(
@@ -398,6 +369,7 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
             }
             ReaderAppBars(
                 visible = appbarVisible,
+                backdrop = readerBackdrop,
                 title = pageLoader.title,
                 isRtl = readingMode == ReadingModeType.RIGHT_TO_LEFT,
                 showSeekBar = showSeekbar,
@@ -423,6 +395,42 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
                     }
                 },
             )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(1.dp)
+                    .couiMenuAnchor(pageMenuAnchor),
+            )
+            pageMenuPage?.let { page ->
+                ReaderPageMenu(
+                    expanded = pageMenuExpanded,
+                    onDismissRequest = { pageMenuExpanded = false },
+                    anchor = pageMenuAnchor,
+                    showAds = { page.unblock() }.takeIf { page.status is PageStatus.Blocked },
+                    retry = { pageLoader.retryPage(page.index) },
+                    retryOrigin = { pageLoader.retryPage(page.index, true) },
+                    share = { launchIO { with(pageLoader) { shareImage(page, info) } } },
+                    copy = { launchIO { with(pageLoader) { copy(page) } } },
+                    save = { launchIO { with(pageLoader) { save(page) } } },
+                    saveTo = { launchIO { with(pageLoader) { saveTo(page) } } },
+                    searchByImage = {
+                        launchIO {
+                            with(pageLoader) {
+                                searchByImage(page) { hash ->
+                                    withUIContext {
+                                        nav.navigate(
+                                            ListUrlBuilder(
+                                                mode = ListUrlBuilder.MODE_IMAGE_SEARCH,
+                                                hash = hash,
+                                            ).asDst(),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    },
+                )
+            }
         }
     }
 }

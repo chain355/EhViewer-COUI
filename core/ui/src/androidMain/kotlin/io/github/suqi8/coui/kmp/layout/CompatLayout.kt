@@ -174,12 +174,13 @@ fun WindowBottomSheet(
                 { Text(title) }
             } else null,
         ) {
-            // 统一 16dp 水平内边距，内容由宿主自行滚动；BottomSheet 负责圆角、模糊材质与手势。
+            // 统一 16dp 水平内边距与顶部留白，内容由宿主自行滚动；BottomSheet 负责圆角、模糊材质与手势。
+            // 原生 BottomSheet 只有标题工具栏会自带顶部间距，无标题内容若不吃 top padding 会直接贴住圆角边缘。
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = insideMargin.width)
-                    .padding(bottom = 16.dp),
+                    .padding(top = 16.dp, bottom = 16.dp),
             ) {
                 if (startAction != null || endAction != null) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -688,6 +688,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
         fun navigateToCommentScreen() {
             navigate(GalleryCommentsScreenDestination(galleryDetail.gid, galleryDetail.token))
         }
+        val keylineMargin = dimensionResource(id = com.hippo.ehviewer.R.dimen.keyline_margin)
         CrystalCard {
             commentsList.take(maxShowCount).forEach { item ->
                 GalleryCommentCard(
@@ -711,6 +712,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
                 colors = ButtonDefaults.buttonColors(),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = keylineMargin)
                     .padding(bottom = dimensionResource(id = com.hippo.ehviewer.R.dimen.strip_item_padding_v)),
             ) {
                 Text(text = commentText)
