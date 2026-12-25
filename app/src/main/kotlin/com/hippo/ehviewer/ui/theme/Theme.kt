@@ -52,15 +52,24 @@ internal fun resolveUseDarkTheme(theme: Int, isSystemDarkTheme: Boolean) = when 
     else -> isSystemDarkTheme
 }
 
+// 页面底色与卡片底色走 Material 角色：COUI 把 surfaceBright 映射为卡片，background 映射为页面。
+// 系统动态亮色下 background 与 surfaceBright 都在 neutral 98 附近，直接使用会糊成同色；
+// 按《COUI AI 新应用开发指南》3.3 收敛到 surfaceContainer，让页面略暗、卡片更亮（普通深色同理）。
+@PublishedApi
+internal fun ColorScheme.convergePageSurface() = copy(
+    surface = surfaceContainer,
+    background = surfaceContainer,
+)
+
 @Composable
 fun EhTheme(useDarkTheme: Boolean, content: @Composable () -> Unit) {
     val amoled by Settings.blackDarkTheme.collectAsState()
     val context = LocalContext.current
     val colors = if (isAtLeastS) {
         if (useDarkTheme) {
-            dynamicDarkColorScheme(context).amoled(amoled)
+            dynamicDarkColorScheme(context).convergePageSurface().amoled(amoled)
         } else {
-            dynamicLightColorScheme(context)
+            dynamicLightColorScheme(context).convergePageSurface()
         }
     } else {
         val color = if (isAtLeastOMR1) extractWallPaperPalette() else null
@@ -71,12 +80,12 @@ fun EhTheme(useDarkTheme: Boolean, content: @Composable () -> Unit) {
                 isAmoled = amoled,
                 secondary = color.second,
                 tertiary = color.third,
-            )
+            ).convergePageSurface().amoled(amoled)
         } else {
             if (useDarkTheme) {
-                darkColorScheme().amoled(amoled)
+                darkColorScheme().convergePageSurface().amoled(amoled)
             } else {
-                expressiveLightColorScheme()
+                expressiveLightColorScheme().convergePageSurface()
             }
         }
     }

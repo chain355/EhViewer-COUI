@@ -48,12 +48,44 @@ object StorageCleaner {
     ): List<DownloadInfo> = downloads.filter { isDeadDownload(it, dirExists, archiveExists) }
 
     suspend fun cleanCache() = withIOContext {
-        runSuspendCatching { EhApplication.thumbCache.clear() }
-        runSuspendCatching { AppConfig.tempDir.deleteContent() }
-        runSuspendCatching { AppConfig.externalTempDir?.deleteContent() }
-        cleanTempPersistDir()
-        runSuspendCatching { FileUtils.cleanupDirectory(AppConfig.externalCrashDir) }
-        runSuspendCatching { FileUtils.cleanupDirectory(AppConfig.externalParseErrorDir) }
+        clearThumbInternal()
+        clearImageInternal()
+        clearTempInternal()
+    }
+
+    suspend fun clearAllCaches(): Boolean = withIOContext {
+        val results = listOf(clearThumbInternal(), clearImageInternal(), clearTempInternal())
+        results.all { it }
+    }
+
+    suspend fun clearThumbCache(): Boolean = withIOContext {
+        clearThumbInternal()
+    }
+
+    suspend fun clearImageCache(): Boolean = withIOContext {
+        clearImageInternal()
+    }
+
+    suspend fun clearTempFiles(): Boolean = withIOContext {
+        clearTempInternal()
+    }
+
+    private suspend fun clearThumbInternal(): Boolean = runSuspendCatching {
+        EhApplication.thumbCache.clear()
+    }.isSuccess
+
+    private suspend fun clearImageInternal(): Boolean = runSuspendCatching {
+        com.hippo.ehviewer.spider.clearImageCache()
+    }.isSuccess
+
+    private fun clearTempInternal(): Boolean {
+        var ok = true
+        ok = runSuspendCatching { AppConfig.tempDir.deleteContent() }.isSuccess && ok
+        ok = runSuspendCatching { AppConfig.externalTempDir?.deleteContent() }.isSuccess && ok
+        ok = runSuspendCatching { cleanTempPersistDir() }.isSuccess && ok
+        ok = runSuspendCatching { FileUtils.cleanupDirectory(AppConfig.externalCrashDir) }.isSuccess && ok
+        ok = runSuspendCatching { FileUtils.cleanupDirectory(AppConfig.externalParseErrorDir) }.isSuccess && ok
+        return ok
     }
 
     // externalTempPersistDir 里既有正在下载的任务残留，也有已经结束的垃圾，

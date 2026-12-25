@@ -95,18 +95,6 @@ import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import com.itos.coui.layout.CouiPageDefaults
 
-context(ctx: Context)
-private suspend fun exportDatabase(uri: Uri) {
-    ctx.grantUriPermission(BuildConfig.APPLICATION_ID, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    EhDB.exportDB(uri.toOkioPath())
-}
-
-context(ctx: Context)
-private suspend fun importDatabase(uri: Uri) {
-    ctx.grantUriPermission(BuildConfig.APPLICATION_ID, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    EhDB.importDB(uri.toOkioPath())
-}
-
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = Screen(navigator) {
@@ -191,13 +179,6 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         summary = stringResource(id = R.string.desktop_site_summary),
                         state = Settings.desktopSite.asMutableState(),
                     )
-                    Divider()
-                    SimpleMenuPreferenceInt(
-                        title = stringResource(id = R.string.settings_advanced_read_cache_size),
-                        entry = com.hippo.ehviewer.R.array.read_cache_size_entries,
-                        entryValueRes = com.hippo.ehviewer.R.array.read_cache_size_entry_values,
-                        state = Settings.readCacheSize.asMutableState(),
-                    )
                 }
 
                 Group(title = stringResource(id = R.string.settings_advanced_save_crash_log)){
@@ -211,42 +192,6 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         title = stringResource(id = R.string.settings_advanced_save_crash_log),
                         summary = stringResource(id = R.string.settings_advanced_save_crash_log_summary),
                         state = Settings.saveCrashLog.asMutableState(),
-                    )
-                    Divider()
-                    Preference(
-                        title = stringResource(id = R.string.settings_advanced_export_app_log),
-                        summary = stringResource(id = R.string.settings_advanced_export_app_log_summary),
-                        onClick = {
-                            launch {
-                                AppLog.log("Advanced", "用户触发导出运行日志")
-                                val appContext = appContextForToast
-                                val exported = runSuspendCatching {
-                                    withIOContext { AppLog.exportToDefaultPath(appContext).getOrThrow() }
-                                }
-                                exported.onSuccess { file ->
-                                    systemToast(string(R.string.settings_advanced_export_app_log_to, file.absolutePath))
-                                }.onFailure { error ->
-                                    AppLog.log("Advanced", error)
-                                    val canManage = android.os.Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()
-                                    if (!canManage) {
-                                        // Android 11+ scoped storage 下直接写 /sdcard/000/Cache 需要“所有文件访问权限”
-                                        try {
-                                            appContext.startActivity(
-                                                Intent(
-                                                    android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                                    Uri.parse("package:${appContext.packageName}"),
-                                                ),
-                                            )
-                                        } catch (_: Throwable) {
-                                            appContext.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                                        }
-                                        systemToast(string(R.string.settings_advanced_export_app_log_permission))
-                                    } else {
-                                        systemToast(string(R.string.settings_advanced_export_app_log_failed, error.message ?: error.javaClass.simpleName))
-                                    }
-                                }
-                            }
-                        },
                     )
                 }
 
@@ -312,107 +257,12 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         title = stringResource(id = R.string.preload_thumb_aggressively),
                         state = Settings.preloadThumbAggressively.asMutableState(),
                     )
-                }
-
-                Group(title = stringResource(id = R.string.settings_advanced_export_data)){
-                    val exportFailed = stringResource(id = R.string.settings_advanced_export_data_failed)
-                    LauncherPreference(
-                        title = stringResource(id = R.string.settings_advanced_export_data),
-                        summary = stringResource(id = R.string.settings_advanced_export_data_summary),
-                        contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
-                        key = ReadableTime.getFilenamableTime() + ".db",
-                    ) { uri ->
-                        uri?.let {
-                            // runCatching 会吞掉 CancellationException，挂起调用必须用 runSuspendCatching
-                            runSuspendCatching {
-                                exportDatabase(uri)
-                                launchSnackbar(string(R.string.settings_advanced_export_data_to, uri.displayPath))
-                            }.onFailure {
-                                logcat(it)
-                                launchSnackbar(exportFailed)
-                            }
-                        }
-                    }
-                    Divider()
-                    val importFailed = stringResource(id = R.string.cant_read_the_file)
-                    val importSucceed = stringResource(id = R.string.settings_advanced_import_data_successfully)
-                    LauncherPreference(
-                        title = stringResource(id = R.string.settings_advanced_import_data),
-                        summary = stringResource(id = R.string.settings_advanced_import_data_summary),
-                        contract = ActivityResultContracts.GetContent(),
-                        key = "application/octet-stream",
-                    ) { uri ->
-                        uri?.let {
-                            runSuspendCatching {
-                                importDatabase(uri)
-                                launchSnackbar(importSucceed)
-                            }.onFailure {
-                                logcat(it)
-                                launchSnackbar(importFailed)
-                            }
-                        }
-                    }
-                    val hasSignedIn by Settings.hasSignedIn.collectAsState()
-                    if (hasSignedIn) {
-                        Divider()
-                        val backupNothing = stringResource(id = R.string.settings_advanced_backup_favorite_nothing)
-                        val backupFailed = stringResource(id = R.string.settings_advanced_backup_favorite_failed)
-                        val backupSucceed = stringResource(id = R.string.settings_advanced_backup_favorite_success)
-                        Preference(
-                            title = stringResource(id = R.string.settings_advanced_backup_favorite),
-                            summary = stringResource(id = R.string.settings_advanced_backup_favorite_summary),
-                        ) {
-                            val favListUrlBuilder = FavListUrlBuilder()
-                            var favTotal = 0
-                            var favIndex = 0
-
-                            // 返回是否真的写入过条目：空列表不能当成备份成功
-                            tailrec suspend fun doBackup(): Boolean {
-                                val result = EhEngine.getFavorites(favListUrlBuilder.build())
-                                if (result.galleryInfoList.isEmpty()) return false
-                                if (favTotal == 0) favTotal = result.countArray.sum()
-                                favIndex += result.galleryInfoList.size
-                                val status = "($favIndex/$favTotal)"
-                                EhDB.putLocalFavorites(result.galleryInfoList)
-                                launchSnackbar(string(R.string.settings_advanced_backup_favorite_start, status))
-                                if (result.next == null) return true
-                                delay(Settings.downloadDelay.value.toLong())
-                                favListUrlBuilder.setIndex(result.next, true)
-                                return doBackup()
-                            }
-                            launch {
-                                runSuspendCatching {
-                                    doBackup()
-                                }.onSuccess { backedUp ->
-                                    launchSnackbar(if (backedUp) backupSucceed else backupNothing)
-                                }.onFailure {
-                                    logcat(it)
-                                    launchSnackbar(backupFailed)
-                                }
-                            }
-                        }
-                    }
                     Divider()
                     Preference(title = stringResource(id = R.string.open_by_default)) {
                         openByDefaultSettings()
                     }
-                    Divider()
-                    WorkPreference(
-                        title = stringResource(id = R.string.settings_advanced_deep_clean),
-                        summary = stringResource(id = R.string.settings_advanced_deep_clean_summary),
-                        confirm = {
-                            awaitConfirmationOrCancel(
-                                confirmText = R.string.clear_all,
-                                title = R.string.settings_advanced_deep_clean,
-                            ) {
-                                Text(text = stringResource(id = R.string.settings_advanced_deep_clean_confirm))
-                            }
-                        },
-                    ) {
-                        val result = StorageCleaner.performDeepClean()
-                        launchSnackbar(string(R.string.settings_advanced_deep_clean_done, result.deadDownloadsCount))
-                    }
                 }
+
             }
         }
     }

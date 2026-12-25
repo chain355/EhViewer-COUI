@@ -422,6 +422,10 @@ private val sCache by lazy {
         maxSizeBytes(Settings.readCacheSize.value.coerceIn(320, 5120).toLong() * 1024 * 1024)
     }
 }
+
+suspend fun clearImageCache() {
+    sCache.clear()
+}
 private const val TEMP_SUFFIX = ".tmp"
 private val FileNameRegex = Regex("^\\d{8}\\.\\w{3,4}")
 private val FileHashRegex = Regex("/h/([0-9a-f]{40})")

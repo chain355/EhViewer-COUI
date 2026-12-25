@@ -145,6 +145,7 @@ fun SimpleMenuPreferenceInt(
     @ArrayRes entry: Int,
     @ArrayRes entryValueRes: Int,
     state: MutableState<Int>,
+    icon: (@Composable () -> Unit)? = null,
 ) {
     val entryArray = stringArrayResource(id = entry)
     val valuesArray = integerArrayResource(id = entryValueRes)
@@ -155,6 +156,7 @@ fun SimpleMenuPreferenceInt(
         summary = summary,
         items = entryArray.toList(),
         selectedIndex = selectedIndex,
+        startAction = icon,
         // 未显式给出说明时必须展示当前选中项，否则用户看不到自己选了什么
         showValue = true,
         onSelectedIndexChange = { index ->

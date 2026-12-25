@@ -152,6 +152,7 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                         navigator = navigator,
                     )
                 }
+                DataManagementSection()
                 // 大屏导航栏样式：平板/横屏下可在侧边栏与悬浮底栏间切换，Auto 按窗口尺寸判定
                 Group{
                     SimpleMenuPreferenceInt(
