@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
@@ -255,7 +254,8 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
     val pagerState = rememberPagerState(pageLoader.startPage) { pageLoader.size }
     val syncState = rememberSliderPagerDoubleSyncState(lazyListState, pagerState, pageLoader)
     var appbarVisible by remember { mutableStateOf(false) }
-    val pageMenuAnchor = rememberCouiMenuAnchor(horizontalMargin = 16.dp)
+    // 普通锚点模式：由根容器上的 couiMenuAnchor 记录长按触点，菜单围绕手指位置展开/收起。
+    val pageMenuAnchor = rememberCouiMenuAnchor()
     var pageMenuExpanded by remember { mutableStateOf(false) }
     var pageMenuPage by remember { mutableStateOf<Page?>(null) }
     val isWebtoon by rememberUpdatedState(ReadingModeType.isWebtoon(readingMode))
@@ -268,7 +268,8 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
                 volumeKeysInverted = { volumeKeysInverted },
                 movePrevious = { launch { if (isWebtoon) lazyListState.scrollUp() else pagerState.moveToPrevious() } },
                 moveNext = { launch { if (isWebtoon) lazyListState.scrollDown() else pagerState.moveToNext() } },
-            ).focusRequester(focusRequester).focusable().thenIf(keepScreenOn) { keepScreenOn() },
+            ).focusRequester(focusRequester).focusable().thenIf(keepScreenOn) { keepScreenOn() }
+                .couiMenuAnchor(pageMenuAnchor),
         ) {
             LaunchedEffect(Unit) {
                 focusRequester.requestFocus()
@@ -394,12 +395,6 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
                         }
                     }
                 },
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .size(1.dp)
-                    .couiMenuAnchor(pageMenuAnchor),
             )
             pageMenuPage?.let { page ->
                 ReaderPageMenu(
