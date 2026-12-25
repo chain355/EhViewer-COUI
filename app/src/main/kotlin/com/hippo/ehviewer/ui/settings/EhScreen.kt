@@ -1,5 +1,9 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
+import io.github.suqi8.coui.kmp.menu.OverlayDropdownMenu
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
@@ -28,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
 import com.ehviewer.core.ui.component.BlurredBar
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.AdaptiveBreakpoints
@@ -55,23 +59,24 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.datetime.LocalTime
 import moe.tarsin.navigate
 import moe.tarsin.snackbar
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Copy
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Copy
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = COUIScrollBehavior()
     fun launchSnackBar(content: String) = launch { snackbar(content) }
     val hasSignedIn by Settings.hasSignedIn.collectAsState()
     val backdrop = rememberBlurBackdrop()
@@ -85,7 +90,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     title = stringResource(id = R.string.settings_eh),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                 )
             }
         },
@@ -94,8 +99,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MiuixTheme.colorScheme.surface)
-                .blurBackdropSource(backdrop),
+                .background(COUITheme.colorScheme.backgroundWithCard),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -104,12 +108,11 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     .fillMaxHeight()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
             ) {
                 if (hasSignedIn) {
                     val displayName by Settings.displayName.collectAsState()
-                    SmallTitle(text = stringResource(id = R.string.account_name))
-                    Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                    Group(title = stringResource(id = R.string.account_name)){
                         Preference(
                             title = stringResource(id = R.string.account_name),
                             summary = displayName,
@@ -139,7 +142,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                                                         if (!isAtLeastT) launchSnackBar(copiedToClipboard)
                                                     },
                                                 ) {
-                                                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Copy, contentDescription = null)
+                                                    CouiIcon(symbol = COUIIcons.Copy, contentDescription = null)
                                                 }
                                             },
                                         )
@@ -166,8 +169,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     }
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_eh_list_mode))
-                Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Group(title = stringResource(id = R.string.settings_eh_list_mode)){
                     var defaultFavSlot by Settings.defaultFavSlot.asMutableState()
                     val disabled = stringResource(id = R.string.disabled_nav)
                     val localFav = stringResource(id = R.string.local_favorites)
@@ -176,25 +178,29 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         in 0..9 -> Settings.favCat[defaultFavSlot]
                         else -> stringResource(id = R.string.default_favorites_warning)
                     }
-                    Preference(
-                        title = stringResource(id = R.string.default_favorites_collection),
-                        summary = summary,
-                    ) {
-                        launch {
-                            val items = buildList {
-                                add(disabled)
-                                add(localFav)
-                                if (hasSignedIn) {
-                                    addAll(Settings.favCat)
-                                }
-                            }
-                            defaultFavSlot = awaitSelectItem(
-                                items = items,
-                                title = R.string.default_favorites_collection,
-                                selected = defaultFavSlot + 2,
-                            ) - 2
+                    val items = buildList {
+                        add(disabled)
+                        add(localFav)
+                        if (hasSignedIn) {
+                            addAll(Settings.favCat)
                         }
                     }
+                    val selectedIndex = (defaultFavSlot + 2).coerceIn(0, items.lastIndex)
+                    OverlayDropdownMenu(
+                        entries = listOf(
+                            DropdownEntry(
+                                items = items.mapIndexed { index, text ->
+                                    DropdownItem(
+                                        text = text,
+                                        selected = index == selectedIndex,
+                                        onClick = { defaultFavSlot = index - 2 },
+                                    )
+                                },
+                            ),
+                        ),
+                        title = stringResource(id = R.string.default_favorites_collection),
+                        summary = summary,
+                    )
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_eh_launch_page),
                         entry = com.hippo.ehviewer.R.array.launch_page_entries,
@@ -261,8 +267,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.dark_theme))
-                Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Group(title = stringResource(id = R.string.dark_theme)){
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.dark_theme),
                         entry = com.hippo.ehviewer.R.array.night_mode_entries,
@@ -279,8 +284,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_eh_show_gallery_comments))
-                Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Group(title = stringResource(id = R.string.settings_eh_show_gallery_comments)){
                     val showComments = Settings.showComments.asMutableState()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_gallery_comments),
@@ -294,6 +298,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                             title = stringResource(id = R.string.settings_eh_show_gallery_comment_threshold),
                             summary = stringResource(id = R.string.settings_eh_show_gallery_comment_threshold_summary),
                             state = Settings.commentThreshold.asMutableState(),
+                            continuous = true,
                         )
                     }
                     if (hasSignedIn) {
@@ -324,8 +329,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     }
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_eh_filter))
-                Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Group(title = stringResource(id = R.string.settings_eh_filter)){
                     if (EhTagDatabase.translatable) {
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_show_tag_translations),

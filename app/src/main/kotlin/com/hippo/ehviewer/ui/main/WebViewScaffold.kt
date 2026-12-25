@@ -29,9 +29,9 @@ import com.google.accompanist.web.WebView
 import com.google.accompanist.web.WebViewNavigator
 import com.google.accompanist.web.WebViewState
 import com.google.accompanist.web.rememberWebViewNavigator
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private val WebViewTopBlurRadius = 20.dp
 
@@ -130,7 +130,7 @@ fun WebViewScaffold(
         WebViewScaffoldFallback(title, state, onCreated, navigationIcon, modifier, navigator, actions)
         return
     }
-    val surface = MiuixTheme.colorScheme.surface
+    val surface = COUITheme.colorScheme.backgroundWithCard
     val radiusPx = with(LocalDensity.current) { WebViewTopBlurRadius.toPx() }
     var layerSize by remember { mutableStateOf(IntSize.Zero) }
     val effectHolder = remember { WebViewBlurEffectHolder() }
@@ -186,14 +186,14 @@ private fun WebViewScaffoldFallback(
         TopAppBar(
             title = title,
             navigationIcon = navigationIcon,
-            color = MiuixTheme.colorScheme.surface,
+            color = COUITheme.colorScheme.backgroundWithCard,
             actions = actions,
         )
     }) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MiuixTheme.colorScheme.background),
+                .background(COUITheme.colorScheme.background),
         ) {
             WebView(
                 state = state,

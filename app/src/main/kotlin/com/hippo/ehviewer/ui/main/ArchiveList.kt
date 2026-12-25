@@ -20,11 +20,11 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.hippo.ehviewer.client.parser.Archive
 import com.hippo.ehviewer.client.parser.Funds
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun ArchiveList(
@@ -37,7 +37,7 @@ fun ArchiveList(
     val archiveFree = stringResource(R.string.archive_free)
     val archiveOriginal = stringResource(R.string.archive_original)
     val archiveResample = stringResource(R.string.archive_resample)
-    val fundsStyle = MiuixTheme.textStyles.body2
+    val fundsStyle = COUITheme.textStyles.bodyL
     val (hath, nonHath) = remember(items) { items.partition { it.isHath } }
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -97,7 +97,7 @@ private fun ArchiveItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val labelStyle = MiuixTheme.textStyles.footnote1
+    val labelStyle = COUITheme.textStyles.bodyS
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = cost,

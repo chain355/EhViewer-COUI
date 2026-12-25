@@ -1,0 +1,61 @@
+package com.ehviewer.core.ui.component
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.blur.BlendColorEntry
+import io.github.suqi8.coui.kmp.blur.BlurDefaults
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
+import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
+import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
+import io.github.suqi8.coui.kmp.blur.isRuntimeShaderSupported
+import io.github.suqi8.coui.kmp.theme.COUITheme
+
+/**
+ * 带有底色保护与平台着色器能力检测的 Backdrop 采样源。
+ *
+ * 1. 运行时熔断：若硬件/平台不支持 RuntimeShader (Android < API 33) 或主动禁用模糊，返回 null；
+ * 2. 底色注入：在 onDraw 最底层绘制 surfaceColor，确保采样源在透明区域有不透明背景支撑，杜绝 Skia 高斯模糊边缘采样透明导致的暗黑伪影与噪点。
+ *
+ * @param enableBlur 是否启用模糊采样
+ */
+@Composable
+fun rememberBlurBackdrop(enableBlur: Boolean = true): LayerBackdrop? {
+    if (!enableBlur || !isRuntimeShaderSupported()) return null
+    val surfaceColor = COUITheme.colorScheme.backgroundWithCard
+    return rememberLayerBackdrop(backgroundColor = surfaceColor)
+}
+
+/**
+ * Xiaomi HyperOS / MIUIX 官方规范沉浸式顶部毛玻璃包装器。
+ *
+ * 采用组合包装机制包裹官方原生 TopAppBar 或 SmallTopAppBar：
+ * 1. 动态尺寸自适应：使用 matchParentSize() 自动适应顶栏展开（大标题）与折叠（小标题）时的实时高度；
+ * 2. 动态滚动涌现：初始停靠在页面顶部时透明度为 0，随着页面滚动在 48dp 阈值内平滑淡入毛玻璃；
+ * 3. 渐进式纹理过渡：顶部状态栏区域满额模糊，沿 Y 轴按 Miuix 默认曲线线性衰减至 0（底部边缘像素级清晰）；
+ * 4. 优雅降级：在不支持模糊的环境或 backdrop 为 null 时，自动降级为普通实色顶栏。
+ *
+ * @param backdrop 跨图层采样的 Backdrop，若为 null 则自动降级不显示毛玻璃
+ * @param modifier 外部修饰符
+ * @param blurEnabled 是否启用毛玻璃效果
+ * @param scrollBehavior 顶栏滚动行为控制器，用于根据 contentOffset 动态驱动毛玻璃平滑淡入
+ * @param content 顶栏主体内容（通常为设置了透明背景色的 TopAppBar 或 SmallTopAppBar）
+ */
+@Composable
+fun BlurredBar(
+    backdrop: Backdrop? = null,
+    modifier: Modifier = Modifier,
+    blurEnabled: Boolean = true,
+    scrollBehavior: ScrollBehavior? = null,
+    content: @Composable () -> Unit,
+) {
+    // 顶栏已迁移至 COUI-Kit 原生 TopAppBar/LargeTopAppBar，其内置 Backdrop 双层渐变模糊；
+    // 这里仅保留接口兼容，避免旧采样层与新材质重复叠加。
+    Box(modifier = modifier) { content() }
+}

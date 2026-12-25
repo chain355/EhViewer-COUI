@@ -25,6 +25,7 @@ import com.ehviewer.core.util.logcat
 import com.hippo.ehviewer.ui.openBrowser
 import com.hippo.ehviewer.ui.tools.safeResume
 import com.hippo.ehviewer.util.ProgressDialog
+import com.hippo.ehviewer.util.AppLog
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.ramcosta.composedestinations.spec.DirectionDestinationSpec
 import kotlin.concurrent.atomics.AtomicReference
@@ -34,12 +35,14 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
-import top.yukonga.miuix.kmp.preference.SliderPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.TimeoutCancellationException
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
+import io.github.suqi8.coui.kmp.preference.SliderPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun PreferenceHeader(
@@ -54,7 +57,7 @@ fun PreferenceHeader(
             UiIconRenderer(
                 icon = icon,
                 contentDescription = null,
-                tint = MiuixTheme.colorScheme.primary,
+                tint = COUITheme.colorScheme.primary,
             )
         },
         onClick = { navigator.navigate(childRoute) },
@@ -74,7 +77,10 @@ fun Preference(title: String, summary: String? = null, onClick: () -> Unit = {})
 fun SwitchPreference(title: String, summary: String? = null, state: MutableState<Boolean>, enabled: Boolean = true) {
     SwitchPreference(
         checked = state.value,
-        onCheckedChange = { state.value = it },
+        onCheckedChange = {
+            state.value = it
+            AppLog.log("Settings", "开关 $title = $it")
+        },
         title = title,
         summary = summary,
         enabled = enabled,
@@ -90,6 +96,7 @@ fun IntSliderPreference(
     summary: String? = null,
     state: MutableState<Int>,
     enabled: Boolean = true,
+    continuous: Boolean = false,
     display: (Int) -> Int = { it },
 ) {
     // 拖动过程中只更新本地状态，松手时才写回偏好设置，避免每帧写一次 DataStore
@@ -98,11 +105,16 @@ fun IntSliderPreference(
     SliderPreference(
         value = sliderValue,
         onValueChange = { sliderValue = it },
-        onValueChangeFinished = { state.value = sliderValue.toInt() },
+        onValueChangeFinished = {
+            val newValue = sliderValue.toInt()
+            state.value = newValue
+            AppLog.log("Settings", "滑块 $title = $newValue")
+        },
         title = title,
         summary = summary,
         valueRange = minValue.toFloat()..maxValue.toFloat(),
-        steps = step,
+        steps = if (continuous) 0 else step,
+        showKeyPoints = !continuous,
         valueText = "${display(sliderValue.toInt())}",
         enabled = enabled,
     )
@@ -154,7 +166,12 @@ fun SimpleMenuPreferenceInt(
 }
 
 @Composable
-fun WorkPreference(title: String, summary: String? = null, work: suspend CoroutineScope.() -> Unit) {
+fun WorkPreference(
+    title: String,
+    summary: String? = null,
+    confirm: (suspend () -> Unit)? = null,
+    work: suspend CoroutineScope.() -> Unit,
+) {
     val coroutineScope = rememberCoroutineScope { Dispatchers.IO }
     var completed by remember { mutableStateOf(true) }
     if (!completed) {
@@ -165,10 +182,17 @@ fun WorkPreference(title: String, summary: String? = null, work: suspend Corouti
         summary = summary,
         onClick = {
             if (completed) {
-                completed = false
                 coroutineScope.launch {
                     try {
-                        work()
+                        confirm?.invoke()
+                        withContext(Dispatchers.Main.immediate) { completed = false }
+                        AppLog.log("Work", "开始执行: $title")
+                        val finished = withTimeoutOrNull(120_000L) { work() }
+                        if (finished == null) {
+                            AppLog.log("Work", "执行超时: $title")
+                        } else {
+                            AppLog.log("Work", "执行完成: $title")
+                        }
                     } finally {
                         // completed 是 Compose 状态，只能在主线程写，不能从 IO worker 直接改
                         withContext(NonCancellable + Dispatchers.Main.immediate) { completed = true }

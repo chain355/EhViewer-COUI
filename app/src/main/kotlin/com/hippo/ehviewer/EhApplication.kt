@@ -23,8 +23,12 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.runtime.Composer
 import androidx.compose.runtime.tooling.ComposeStackTraceMode
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.coroutineScope
+import com.itos.coui.material3.CouiMaterial3Style
+import com.itos.coui.theme.Coui
 import coil3.EventListener
 import coil3.SingletonImageLoader
 import coil3.asImage
@@ -73,10 +77,12 @@ import com.hippo.ehviewer.ui.keepNoMediaFileStatus
 import com.hippo.ehviewer.ui.screen.detailCache
 import com.hippo.ehviewer.ui.tools.dataStateFlow
 import com.hippo.ehviewer.util.AppConfig
+import com.hippo.ehviewer.util.AppLog
 import com.hippo.ehviewer.util.CrashHandler
 import com.hippo.ehviewer.util.FavouriteStatusRouter
 import com.hippo.ehviewer.util.FileUtils
 import com.hippo.ehviewer.util.OSUtils
+import com.hippo.ehviewer.util.StartupGuard
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.Dispatchers
@@ -93,7 +99,41 @@ private val lifecycle = ProcessLifecycleOwner.get().lifecycle
 private val lifecycleScope = lifecycle.coroutineScope
 
 class EhApplication : Application(), SingletonImageLoader.Factory {
-    override fun onCreate() = with(lifecycleScope) {
+    private var normalStartupStarted = false
+
+    override fun onCreate() {
+        super.onCreate()
+        // 日志与崩溃捕获必须最先安装，覆盖后续主题/数据库/网络初始化的早期异常。
+        AppLog.init(applicationContext)
+        CrashHandler.install()
+        if (StartupGuard.pendingCrashLog(applicationContext) == null) {
+            startNormalStartup()
+        } else {
+            // 上次启动未完成：跳过数据库/网络/COUI 初始化，等用户在阻断页确认后继续。
+            AppLog.log("Startup", "检测到上次启动未正常完成，暂停正常启动并等待用户确认")
+        }
+    }
+
+    /** 正常初始化入口；冷启动经过阻断页时由用户确认后再调用。 */
+    fun startNormalStartup() {
+        if (normalStartupStarted) return
+        normalStartupStarted = true
+        StartupGuard.beginStartup(applicationContext)
+        // 只有正常退到后台才清除“启动中”标记；前台闪退（含原生崩溃）下次启动一定进入阻断页。
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                if (StartupGuard.hasPendingStartup(applicationContext)) {
+                    AppLog.log("Lifecycle", "应用正常退到后台，清除启动中标记")
+                    StartupGuard.markStartupCompleted(applicationContext)
+                }
+            }
+        })
+        with(lifecycleScope) {
+        AppLog.log("Startup", "startNormalStartup begin")
+        AppLog.log("Startup", "Coui.initialize begin")
+        Coui.initialize(defaultStyle = CouiMaterial3Style())
+        AppLog.log("Startup", "Coui.initialize done")
+        AppLog.log("App", "EhApplication.onCreate version=${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         initSETConnection()
         // Initialize Settings on first access
         launchIO {
@@ -112,9 +152,9 @@ class EhApplication : Application(), SingletonImageLoader.Factory {
                 }
             }
         }
-        CrashHandler.install()
-        super.onCreate()
+        AppLog.log("Startup", "System.loadLibrary begin")
         System.loadLibrary("ehviewer")
+        AppLog.log("Startup", "System.loadLibrary done")
         launch {
             FavouriteStatusRouter.collect { info ->
                 detailCache[info.gid]?.apply {
@@ -125,23 +165,29 @@ class EhApplication : Application(), SingletonImageLoader.Factory {
             }
         }
         launchIO {
+            AppLog.log("Startup", "IO updateDownloadShortcuts begin")
             this@EhApplication.updateDownloadShortcuts()
+            AppLog.log("Startup", "IO updateDownloadShortcuts done")
             EhTagDatabase.launchUpdate()
+            AppLog.log("Startup", "IO launchUpdate done")
             // 已登录时把 e-hentai 的身份 Cookie 同步到 exhentai（原先藏在 hasSignedIn() 的副作用里，
             // 会在 Settings 初始化时于调用线程同步写盘）
             if (Settings.hasSignedIn.value) {
                 launch { EhCookieStore.syncExCookies() }
             }
+            AppLog.log("Startup", "IO pre-EhDB")
             @Suppress("UNUSED_EXPRESSION")
-            launch { EhDB }
-            launch { dataStateFlow.value }
-            launch { OSUtils.totalMemory }
+            launch { EhDB; AppLog.log("Startup", "IO EhDB initialized") }
+            launch { dataStateFlow.value; AppLog.log("Startup", "IO dataStateFlow") }
+            launch { OSUtils.totalMemory; AppLog.log("Startup", "IO totalMemory") }
             launch {
                 if (DownloadManager.labelList.isNotEmpty() && Settings.downloadFilterMode !in Settings.snapshot()) {
                     Settings.downloadFilterMode.value = DownloadsFilterMode.CUSTOM.flag
                 }
                 initialized = true
+                AppLog.log("Startup", "IO initialized=true")
                 DownloadManager.readMetadataFromLocal()
+                AppLog.log("Startup", "IO metadata loaded")
             }
             launch {
                 FileUtils.cleanupDirectory(AppConfig.externalCrashDir)
@@ -157,6 +203,8 @@ class EhApplication : Application(), SingletonImageLoader.Factory {
             Composer.setDiagnosticStackTraceMode(ComposeStackTraceMode.SourceInformation)
         } else {
             Composer.setDiagnosticStackTraceMode(ComposeStackTraceMode.Auto)
+        }
+        AppLog.log("Startup", "startNormalStartup scheduled")
         }
     }
 

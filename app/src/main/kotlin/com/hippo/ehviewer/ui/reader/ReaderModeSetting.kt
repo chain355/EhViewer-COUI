@@ -25,9 +25,9 @@ import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.asMutableState
 import eu.kanade.tachiyomi.ui.reader.setting.OrientationType
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingModeType
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun ReaderModeSetting(isWebtoon: Boolean) = Column(
@@ -75,8 +75,8 @@ private fun PagerSetting() = Column {
     Text(
         text = stringResource(id = R.string.pager_viewer),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        style = MiuixTheme.textStyles.body2,
+        color = COUITheme.colorScheme.labelSecondaryVariant,
+        style = COUITheme.textStyles.bodyL,
     )
     val pagerNav = Settings.readerPagerNav.asMutableState()
     SpinnerChoice(
@@ -129,8 +129,8 @@ private fun WebtoonSetting() = Column {
     Text(
         text = stringResource(id = R.string.webtoon_viewer),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        style = MiuixTheme.textStyles.body2,
+        color = COUITheme.colorScheme.labelSecondaryVariant,
+        style = COUITheme.textStyles.bodyL,
     )
     val webtoonNav = Settings.readerWebtoonNav.asMutableState()
     SpinnerChoice(

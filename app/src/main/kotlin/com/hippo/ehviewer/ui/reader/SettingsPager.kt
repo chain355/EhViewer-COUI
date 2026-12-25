@@ -11,8 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.ehviewer.core.i18n.R
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.TabRowWithContour
-import top.yukonga.miuix.kmp.utils.springAnimateToPage
+import io.github.suqi8.coui.kmp.basic.TabRowWithContour
 
 private val tabs = intArrayOf(
     R.string.pref_category_reading_mode,
@@ -34,7 +33,7 @@ fun SettingsPager(isWebtoon: Boolean, modifier: Modifier = Modifier, onPageSelec
         tabs = tabTitles,
         selectedTabIndex = pagerState.currentPage,
         onTabSelected = { index ->
-            scope.launch { pagerState.springAnimateToPage(index) }
+            scope.launch { pagerState.animateScrollToPage(index) }
         },
     )
     HorizontalPager(

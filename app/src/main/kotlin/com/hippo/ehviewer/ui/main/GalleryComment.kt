@@ -23,9 +23,9 @@ import com.ehviewer.core.model.GalleryComment
 import com.hippo.ehviewer.ui.legacy.CoilImageGetter
 import com.hippo.ehviewer.ui.legacy.LinkifyTextView
 import com.hippo.ehviewer.util.ReadableTime
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun GalleryCommentCard(
@@ -57,17 +57,17 @@ fun GalleryCommentCard(
             Text(
                 text = userText,
                 modifier = Modifier.clickable(role = Role.Button, onClick = onUserClick),
-                style = MiuixTheme.textStyles.body2,
-                color = if (uploader) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
+                style = COUITheme.textStyles.bodyL,
+                color = if (uploader) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelPrimary,
             )
             Text(
                 text = ReadableTime.getTimeAgo(time),
-                style = MiuixTheme.textStyles.footnote1,
-                color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                style = COUITheme.textStyles.bodyS,
+                color = COUITheme.colorScheme.labelSecondary,
             )
         }
-        val textColor = MiuixTheme.colorScheme.onSurface.toArgb()
-        val linkTextColor = MiuixTheme.colorScheme.primary.toArgb()
+        val textColor = COUITheme.colorScheme.labelPrimary.toArgb()
+        val linkTextColor = COUITheme.colorScheme.primary.toArgb()
         // 图片加载完成只触发重绘：若把完成事件写成 Compose 状态，每加载一张图都会重组并
         // 重新解析一遍整段 HTML 注释
         val viewRef = remember { arrayOfNulls<LinkifyTextView>(1) }

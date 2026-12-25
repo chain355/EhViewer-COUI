@@ -20,7 +20,7 @@ coil = "3.7.0"
 compose-bom = "2026.08.00"
 compose-multiplatform = "1.13.0"
 compose-destinations = "2.3.0"
-miuix = "0.9.5-rc06"
+coui = "17.0.2"
 java = "21"
 kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
@@ -44,12 +44,9 @@ benchmark = "1.5.0-rc01"
 profileinstaller = "1.4.1"
 
 [libraries]
-miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui", version.ref = "miuix" }
-miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference", version.ref = "miuix" }
-miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol", version.ref = "miuix" }
-miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur", version.ref = "miuix" }
-miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material", version.ref = "miuix" }
-miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav", version.ref = "miuix" }
+coui = { module = "io.github.itoseo:coui", version.ref = "coui" }
+coui-material3 = { module = "io.github.itoseo:coui-material3", version.ref = "coui" }
+coui-icons = { module = "io.github.itoseo:coui-icons", version.ref = "coui" }
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 accompanist-drawable-painter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanist" }
@@ -88,6 +85,7 @@ coil-network = { module = "io.coil-kt.coil3:coil-network-ktor3" }
 compose-bom = { module = "androidx.compose:compose-bom-alpha", version.ref = "compose-bom" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version = "1.7.3" }
+compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version = "1.7.3" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.9.0" }
 compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version = "1.2.0" }
 compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "compose-multiplatform" }

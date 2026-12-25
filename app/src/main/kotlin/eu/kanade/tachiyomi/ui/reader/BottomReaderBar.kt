@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
-import com.ehviewer.core.ui.component.LiquidGlassSurface
+import com.ehviewer.core.ui.component.CouiGlassSurface
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
@@ -28,21 +28,21 @@ import com.hippo.ehviewer.collectAsState
 import eu.kanade.tachiyomi.ui.reader.setting.OrientationType
 import eu.kanade.tachiyomi.ui.reader.setting.PreferenceType
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingModeType
-import top.yukonga.miuix.kmp.basic.DropdownEntry
-import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.menu.WindowIconDropdownMenu
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun BottomReaderBar(
     onClickSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MiuixTheme.colorScheme.surfaceContainer,
-) = LiquidGlassSurface(
+    containerColor: Color = COUITheme.colorScheme.cardBackground,
+) = CouiGlassSurface(
     modifier = modifier
         .fillMaxWidth()
         .height(56.dp),
@@ -81,7 +81,7 @@ fun BottomReaderBar(
         )
         ActionButton(
             onClick = onClickSettings,
-            icon = UiIcon.Symbol(MiuixIcons.Symbol.Settings),
+            icon = UiIcon.Symbol(COUIIcons.Settings),
             contentDescription = stringResource(R.string.action_settings),
         )
     }

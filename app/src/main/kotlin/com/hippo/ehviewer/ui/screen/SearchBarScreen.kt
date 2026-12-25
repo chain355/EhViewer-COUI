@@ -1,6 +1,16 @@
 package com.hippo.ehviewer.ui.screen
 
+import com.ehviewer.core.ui.component.CouiMaterialEffects
+import io.github.suqi8.coui.kmp.basic.SearchBarType
+import androidx.compose.foundation.layout.fillMaxHeight
+import io.github.suqi8.coui.kmp.basic.CancelButton
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -26,7 +36,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,9 +77,9 @@ import com.ehviewer.core.database.dao.SearchDao
 import com.ehviewer.core.database.model.Search
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.TagNamespace
-import com.ehviewer.core.ui.component.LiquidGlassSurface
+import com.ehviewer.core.ui.component.CouiGlassSurface
 import com.ehviewer.core.ui.component.LocalBackdrop
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
@@ -98,27 +107,28 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import moe.tarsin.navigate
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InputField
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SearchBar
-import top.yukonga.miuix.kmp.basic.SearchBarDefaults
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.BlendColorEntry
-import top.yukonga.miuix.kmp.blur.BlurDefaults
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.Image
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Search
-import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.InputField
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SearchBar
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.SearchBarDefaults
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.BlendColorEntry
+import io.github.suqi8.coui.kmp.blur.BlurDefaults
+import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
+import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.icon.extended.Image
+import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.Search
+import io.github.suqi8.coui.kmp.blur.isRuntimeShaderSupported
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.WindowBottomSheet
 
 fun interface SuggestionProvider {
     suspend fun providerSuggestions(text: String): List<Suggestion>
@@ -250,6 +260,7 @@ fun SearchBarScreen(
 
     CompositionLocalProvider(LocalBackdrop provides backdrop) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val containerMaxWidth = maxWidth
             val density = LocalDensity.current
             val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val subHeaderHeight = if (subHeader != null) 40.dp else 0.dp
@@ -285,13 +296,13 @@ fun SearchBarScreen(
                                             blurRadius = 20f,
                                             colors = BlurDefaults.blurColors(
                                                 blendColors = listOf(
-                                                    BlendColorEntry(color = MiuixTheme.colorScheme.surface.copy(alpha = 0.3f)),
+                                                    BlendColorEntry(color = COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.3f)),
                                                 ),
                                             ),
                                         ),
                                 )
                             } else {
-                                val scrim = MiuixTheme.colorScheme.background.scrim()
+                                val scrim = COUITheme.colorScheme.background.scrim()
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -335,34 +346,39 @@ fun SearchBarScreen(
             val query = searchFieldState.text.toString()
             val contentActive by activeState.state
             val placeholder = title.takeUnless { expanded || contentActive } ?: searchFieldHint
-            val searchBg = MiuixTheme.colorScheme.background
-            if (expanded) {
+            val searchBg = COUITheme.colorScheme.background
+            AnimatedVisibility(
+                visible = expanded,
+                enter = fadeIn(tween(180)),
+                exit = fadeOut(tween(140)),
+            ) {
                 Box(
                     Modifier
                         .fillMaxSize()
                         .background(searchBg),
                 )
             }
+            CouiMaterialEffects(backdrop = backdrop) {
             CompositionLocalProvider(LocalBackdrop provides null) {
-                SearchBar(
+                Row(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .windowInsetsPadding(WindowInsets.statusBars)
                         .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                        .fillMaxSize()
                         .thenIf(!expanded) {
                             offset { IntOffset(0, searchBarOffsetY()) }
                                 .graphicsLayer {
                                     // alpha 在 collapseProgress 2/3 时已归零，无需再用位移瞬移隐藏
                                     alpha = (1f - collapseProgress() * 1.5f).coerceIn(0f, 1f)
                                 }
-                        }
-                        .thenIf(expanded) { fillMaxSize() },
-                    inputField = {
-                        val inputFieldModifier = Modifier
-                            .widthIn(max = (maxWidth - SearchBarHorizontalPadding * 2).coerceAtMost(SearchBarMaxWidth))
-                            .fillMaxWidth()
-
-                        val inputContent = @Composable {
+                        },
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    SearchBar(
+                        modifier = Modifier
+                            .weight(1f),
+                        inputField = {
                             InputField(
                                 query = query,
                                 onQueryChange = { searchFieldState.setTextAndPlaceCursorAtEnd(it) },
@@ -372,77 +388,16 @@ fun SearchBarScreen(
                                 },
                                 expanded = expanded,
                                 onExpandedChange = onExpandedChange,
-                                modifier = if (!expanded) Modifier.fillMaxWidth() else inputFieldModifier,
+                                // 搜索胶囊自身负责展开/收起宽度动画，外部约束保持稳定，避免边界瞬变产生胶囊重影。
+                                modifier = Modifier.fillMaxWidth(),
                                 label = placeholder,
-                                color = if (expanded) MiuixTheme.colorScheme.surfaceContainer else Color.Transparent,
-                                leadingIcon = {
-                                    if (expanded) {
-                                        IconButton(onClick = { hideSearchView() }) {
-                                            MiuixSymbolIcon(MiuixIcons.Symbol.Back, contentDescription = null)
-                                        }
-                                    } else {
-                                        IconButton(onClick = { onExpandedChange(true) }) {
-                                            MiuixSymbolIcon(MiuixIcons.Symbol.Search, contentDescription = null)
-                                        }
-                                    }
-                                },
-                                trailingIcon = {
-                                    if (expanded) {
-                                        AnimatedContent(targetState = query.isNotEmpty()) { hasText ->
-                                            if (hasText) {
-                                                IconButton(onClick = { searchFieldState.clearText() }) {
-                                                    MiuixSymbolIcon(MiuixIcons.Symbol.Close1, contentDescription = null)
-                                                }
-                                            } else {
-                                                IconButton(onClick = { navigate(ImageSearchScreenDestination) }) {
-                                                    MiuixSymbolIcon(MiuixIcons.Symbol.Image, contentDescription = null)
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            if (filter != null) {
-                                                IconButton(onClick = { showFilterSheet = true }) {
-                                                    MiuixSymbolIcon(
-                                                        MiuixIcons.Symbol.More,
-                                                        contentDescription = stringResource(R.string.more_actions),
-                                                    )
-                                                }
-                                            }
-                                            trailingIcon()
-                                        }
-                                    }
-                                },
                             )
-                        }
-
-                        if (!expanded) {
-                            LiquidGlassSurface(
-                                shape = CircleShape,
-                                elevation = 4.dp,
-                                refractionHeight = 16.dp,
-                                refractionAmount = 16.dp,
-                                containerColor = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                modifier = inputFieldModifier,
-                                backdrop = backdrop,
-                            ) {
-                                inputContent()
-                            }
-                        } else {
-                            inputContent()
-                        }
-                    },
-                    expanded = expanded,
-                    onExpandedChange = onExpandedChange,
-                    outsideEndAction = {
-                        TextButton(
-                            text = stringResource(id = android.R.string.cancel),
-                            onClick = { hideSearchView() },
-                            modifier = Modifier.padding(end = 12.dp),
-                        )
-                    },
-                ) {
-                    activeState.Anchor()
+                        },
+                        expanded = expanded,
+                        onExpandedChange = onExpandedChange,
+                        type = SearchBarType.NonInstant,
+                    ) {
+                        activeState.Anchor()
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues(),
@@ -474,20 +429,20 @@ fun SearchBarScreen(
                                             imageVector = EhIcons.Default.MenuBook,
                                             contentDescription = null,
                                             modifier = Modifier.padding(end = 12.dp).size(20.dp),
-                                            tint = MiuixTheme.colorScheme.primary,
+                                            tint = COUITheme.colorScheme.primary,
                                         )
                                     }
                                     Column(modifier = Modifier.fillMaxWidth()) {
                                         Text(
                                             text = it.keyword,
-                                            color = MiuixTheme.colorScheme.onSurface,
-                                            style = MiuixTheme.textStyles.body1,
+                                            color = COUITheme.colorScheme.labelPrimary,
+                                            style = COUITheme.textStyles.bodyXL,
                                         )
                                         if (it.hint != null) {
                                             Text(
                                                 text = it.hint!!,
-                                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                style = MiuixTheme.textStyles.body2,
+                                                color = COUITheme.colorScheme.labelSecondaryVariant,
+                                                style = COUITheme.textStyles.bodyL,
                                             )
                                         }
                                     }
@@ -497,10 +452,10 @@ fun SearchBarScreen(
                                         onClick = { deleteKeyword(it.keyword) },
                                         modifier = Modifier.padding(end = 8.dp),
                                     ) {
-                                        MiuixSymbolIcon(
-                                            symbol = MiuixIcons.Symbol.Close1,
+                                        CouiIcon(
+                                            symbol = COUIIcons.Close,
                                             contentDescription = stringResource(id = R.string.delete),
-                                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                            tint = COUITheme.colorScheme.labelTertiary,
                                             modifier = Modifier.size(20.dp),
                                         )
                                     }
@@ -508,7 +463,39 @@ fun SearchBarScreen(
                             }
                         }
                     }
+                    }
+                    // 右侧操作区用 animateContentSize 自动测量并弹簧过渡真实宽度：
+                    // 收起态始终保留调用方全部按钮（收藏/头像/订阅书签等），不再依赖 onSizeChanged 反馈导致冷启动宽度归零。
+                    Box(
+                        modifier = Modifier
+                            // 与搜索胶囊实际总高（52dp 胶囊 + 上下 4dp 内边距）严格同高，保证右侧按钮垂直中线对齐。
+                            .height(SearchBarDefaults.InputFieldMinHeight + 12.dp)
+                            .animateContentSize(
+                                animationSpec = spring(dampingRatio = 0.78f, stiffness = 650f),
+                            )
+                            .padding(end = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (expanded) {
+                            TopBarIconButton(onClick = { navigate(ImageSearchScreenDestination) }) {
+                                CouiIcon(COUIIcons.Image, contentDescription = null)
+                            }
+                        } else {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (filter != null) {
+                                    TopBarIconButton(onClick = { showFilterSheet = true }) {
+                                        CouiIcon(
+                                            COUIIcons.More,
+                                            contentDescription = stringResource(R.string.more_actions),
+                                        )
+                                    }
+                                }
+                                trailingIcon()
+                            }
+                        }
+                    }
                 }
+            }
             }
 
             if (!expanded && subHeader != null) {
@@ -548,8 +535,8 @@ fun SearchBarScreen(
                     if (title != null) {
                         Text(
                             text = title,
-                            style = MiuixTheme.textStyles.title2,
-                            color = MiuixTheme.colorScheme.onSurface,
+                            style = COUITheme.textStyles.displayXS,
+                            color = COUITheme.colorScheme.labelPrimary,
                             modifier = Modifier
                                 .align(Alignment.CenterStart)
                                 .padding(start = 24.dp)
@@ -573,20 +560,20 @@ fun SearchBarScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (collapsedActionVisible) {
-                            IconButton(
+                            TopBarIconButton(
                                 onClick = { onExpandedChange(true) },
                             ) {
-                                MiuixSymbolIcon(
-                                    symbol = MiuixIcons.Symbol.Search,
+                                CouiIcon(
+                                    symbol = COUIIcons.Search,
                                     contentDescription = null,
                                 )
                             }
                             if (filter != null) {
-                                IconButton(
+                                TopBarIconButton(
                                     onClick = { showFilterSheet = true },
                                 ) {
-                                    MiuixSymbolIcon(
-                                        symbol = MiuixIcons.Symbol.More,
+                                    CouiIcon(
+                                        symbol = COUIIcons.More,
                                         contentDescription = stringResource(R.string.more_actions),
                                     )
                                 }
@@ -604,7 +591,7 @@ fun SearchBarScreen(
                     CompositionLocalProvider(LocalBackdrop provides null) {
                         Box(
                             modifier = Modifier
-                                .padding(bottom = 16.dp)
+                                .padding(top = 16.dp, bottom = 16.dp)
                                 // 滚动兜底只能加在弹层这一侧：同一个 filter() 也会作为 LazyColumn 的
                                 // item 渲染，在 item 内嵌 verticalScroll 会因无限高度约束直接抛异常
                                 .verticalScroll(rememberScrollState()),

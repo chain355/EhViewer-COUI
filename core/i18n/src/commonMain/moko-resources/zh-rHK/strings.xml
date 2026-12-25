@@ -696,4 +696,9 @@
     <string name="update_pref_restore_summary"> (點擊恢復提醒)</string>
     <string name="update_msg_restore_alert">已恢復版本 %1$s 的更新提醒</string>
     <string name="update_msg_ignore_alert">已忽略版本 %1$s</string>
+    <string name="settings_advanced_export_app_log">匯出執行日誌</string>
+    <string name="settings_advanced_export_app_log_summary">詳細行為日誌將儲存到 /sdcard/000/Cache/</string>
+    <string name="settings_advanced_export_app_log_to">日誌已匯出到 %s</string>
+    <string name="settings_advanced_export_app_log_failed">匯出日誌失敗：%s</string>
+    <string name="settings_advanced_export_app_log_permission">請先授予「所有檔案存取權限」，返回後再次點擊匯出執行日誌</string>
 </resources>

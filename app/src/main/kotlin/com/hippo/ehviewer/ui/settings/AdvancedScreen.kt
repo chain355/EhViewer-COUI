@@ -1,9 +1,11 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.os.Environment
 import android.net.Uri
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS
@@ -30,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -63,6 +66,7 @@ import com.hippo.ehviewer.util.AppConfig
 import com.hippo.ehviewer.util.CrashHandler
 import com.hippo.ehviewer.util.ReadableTime
 import com.hippo.ehviewer.util.StorageCleaner
+import com.hippo.ehviewer.util.AppLog
 import com.hippo.ehviewer.util.displayPath
 import com.hippo.ehviewer.util.getAppLanguage
 import com.hippo.ehviewer.util.getLanguages
@@ -79,14 +83,15 @@ import kotlinx.coroutines.flow.merge
 import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.snackbar
 import moe.tarsin.string
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 context(ctx: Context)
 private fun dumplog(uri: Uri): Unit = with(ctx) {
@@ -132,9 +137,19 @@ private suspend fun importDatabase(uri: Uri) {
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
-    val colorScheme = MiuixTheme.colorScheme
+    val scrollBehavior = COUIScrollBehavior()
+    val colorScheme = COUITheme.colorScheme
     fun launchSnackbar(message: String) = launch { snackbar(message) }
+    val appContextForToast = LocalContext.current
+    fun systemToast(message: String) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(
+                appContextForToast.applicationContext,
+                message,
+                android.widget.Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
 
     val backdrop = rememberBlurBackdrop()
 
@@ -149,7 +164,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     title = stringResource(id = R.string.settings_advanced),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard,
                 )
             }
         },
@@ -157,8 +172,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorScheme.surface)
-                .blurBackdropSource(backdrop),
+                .background(colorScheme.backgroundWithCard),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -168,14 +182,9 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     .fillMaxWidth()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
             ) {
-                SmallTitle(text = stringResource(id = R.string.settings_advanced_app_language_title))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group(title = stringResource(id = R.string.settings_advanced_app_language_title)){
                     var currentLanguage by remember { mutableStateOf(getAppLanguage()) }
                     val languages = remember { getLanguages() }
                     val languageKeys = remember(languages) { languages.keys.toList() }
@@ -212,12 +221,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_advanced_save_crash_log))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group(title = stringResource(id = R.string.settings_advanced_save_crash_log)){
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_advanced_save_parse_error_body),
                         summary = stringResource(id = R.string.settings_advanced_save_parse_error_body_summary),
@@ -238,21 +242,51 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         uri?.run {
                             runCatching {
                                 dumplog(uri)
-                                launchSnackbar(string(R.string.settings_advanced_dump_logcat_to, uri.displayPath))
+                                systemToast(string(R.string.settings_advanced_dump_logcat_to, uri.displayPath))
                             }.onFailure {
-                                launchSnackbar(dumpLogError)
+                                systemToast(dumpLogError)
                                 logcat(it)
                             }
                         }
                     }
+                    Preference(
+                        title = stringResource(id = R.string.settings_advanced_export_app_log),
+                        summary = stringResource(id = R.string.settings_advanced_export_app_log_summary),
+                        onClick = {
+                            launch {
+                                AppLog.log("Advanced", "用户触发导出运行日志")
+                                val appContext = appContextForToast
+                                val exported = runSuspendCatching {
+                                    withIOContext { AppLog.exportToDefaultPath(appContext).getOrThrow() }
+                                }
+                                exported.onSuccess { file ->
+                                    systemToast(string(R.string.settings_advanced_export_app_log_to, file.absolutePath))
+                                }.onFailure { error ->
+                                    AppLog.log("Advanced", error)
+                                    val canManage = android.os.Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()
+                                    if (!canManage) {
+                                        // Android 11+ scoped storage 下直接写 /sdcard/000/Cache 需要“所有文件访问权限”
+                                        try {
+                                            appContext.startActivity(
+                                                Intent(
+                                                    android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                                    Uri.parse("package:${appContext.packageName}"),
+                                                ),
+                                            )
+                                        } catch (_: Throwable) {
+                                            appContext.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                                        }
+                                        systemToast(string(R.string.settings_advanced_export_app_log_permission))
+                                    } else {
+                                        systemToast(string(R.string.settings_advanced_export_app_log_failed, error.message ?: error.javaClass.simpleName))
+                                    }
+                                }
+                            }
+                        },
+                    )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_advanced))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group(title = stringResource(id = R.string.settings_advanced)){
                     val stripAds = Settings.stripExtraneousAds.asMutableState()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_block_extraneous_ads),
@@ -311,12 +345,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_advanced_export_data))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group(title = stringResource(id = R.string.settings_advanced_export_data)){
                     val exportFailed = stringResource(id = R.string.settings_advanced_export_data_failed)
                     LauncherPreference(
                         title = stringResource(id = R.string.settings_advanced_export_data),
@@ -398,13 +427,15 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     WorkPreference(
                         title = stringResource(id = R.string.settings_advanced_deep_clean),
                         summary = stringResource(id = R.string.settings_advanced_deep_clean_summary),
+                        confirm = {
+                            awaitConfirmationOrCancel(
+                                confirmText = R.string.clear_all,
+                                title = R.string.settings_advanced_deep_clean,
+                            ) {
+                                Text(text = stringResource(id = R.string.settings_advanced_deep_clean_confirm))
+                            }
+                        },
                     ) {
-                        awaitConfirmationOrCancel(
-                            confirmText = R.string.clear_all,
-                            title = R.string.settings_advanced_deep_clean,
-                        ) {
-                            Text(text = stringResource(id = R.string.settings_advanced_deep_clean_confirm))
-                        }
                         val result = StorageCleaner.performDeepClean()
                         launchSnackbar(string(R.string.settings_advanced_deep_clean_done, result.deadDownloadsCount))
                     }

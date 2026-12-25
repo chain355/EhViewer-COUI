@@ -44,13 +44,13 @@ import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.readableWidth
 import dev.icerock.moko.resources.compose.stringResource
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 导航项自定义页（设计文档 §4.5 / §6.6）：勾选显示哪些导航项 + 拖拽 ≡ 排序。
 // 配置以 DesktopNavItems 编码串持久化，主壳的侧栏/悬浮底栏按此列表渲染。
@@ -70,7 +70,7 @@ fun NavItemsScreen(onBack: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MiuixTheme.colorScheme.background),
+            .background(COUITheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -89,28 +89,28 @@ fun NavItemsScreen(onBack: () -> Unit) {
                     modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
                 ) {
                     MiuixSymbolIcon(
-                        symbol = MiuixIcons.Symbol.Back,
+                        symbol = COUIIcons.Back,
                         contentDescription = stringResource(MR.strings.desktop_a11y_back),
-                        tint = MiuixTheme.colorScheme.onSurface,
+                        tint = COUITheme.colorScheme.labelPrimary,
                     )
                 }
                 Text(
                     text = stringResource(MR.strings.desktop_nav_items_title),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 12.dp),
                 )
                 DesktopHoverPill(
                     onClick = { persist(DesktopNavItems.defaultConfig()) },
-                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(
                         text = stringResource(MR.strings.desktop_nav_items_reset),
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -168,7 +168,7 @@ fun NavItemsScreen(onBack: () -> Unit) {
                     }
                     Text(
                         text = stringResource(MR.strings.desktop_nav_items_hint),
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
                     )
@@ -201,9 +201,9 @@ private fun NavItemConfigRow(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val background = when {
-        dragging -> MiuixTheme.colorScheme.primary.copy(alpha = 0.16f)
-        hovered -> MiuixTheme.colorScheme.primary.copy(alpha = 0.06f)
-        else -> MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0f)
+        dragging -> COUITheme.colorScheme.primary.copy(alpha = 0.16f)
+        hovered -> COUITheme.colorScheme.primary.copy(alpha = 0.06f)
+        else -> COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0f)
     }
     Row(
         modifier = modifier
@@ -242,14 +242,14 @@ private fun NavItemConfigRow(
         ) {
             Text(
                 text = "≡",
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
         Text(
             text = stringResource(item.titleRes),
-            color = if (visible) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            color = if (visible) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelSecondaryVariant,
             fontSize = 15.sp,
             modifier = Modifier.weight(1f),
         )
@@ -258,16 +258,16 @@ private fun NavItemConfigRow(
                 .clip(SquircleShape(6.dp))
                 .background(
                     if (visible) {
-                        MiuixTheme.colorScheme.primary.copy(alpha = 0.15f)
+                        COUITheme.colorScheme.primary.copy(alpha = 0.15f)
                     } else {
-                        MiuixTheme.colorScheme.surfaceContainerHighest
+                        COUITheme.colorScheme.surfaceContainerHighest
                     },
                 )
                 .padding(horizontal = 10.dp, vertical = 3.dp),
         ) {
             Text(
                 text = if (visible) "✓" else "○",
-                color = if (visible) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = if (visible) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
             )

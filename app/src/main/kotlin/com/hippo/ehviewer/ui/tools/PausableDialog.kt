@@ -43,9 +43,9 @@ import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.WindowDialog
 
 fun lerp(start: IntOffset, stop: IntOffset, fraction: Float) = IntOffset(
     lerp(start.x, stop.x, fraction),
@@ -73,7 +73,7 @@ fun BoxScope.PausableAlertDialog(
         show = showDialog,
         onDismissRequest = { showDialog = false },
     ) {
-        androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxWidth()) {
+        androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 title()
             }
@@ -128,12 +128,12 @@ fun BoxScope.PausableAlertDialog(
                 }
             },
         ),
-        backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+        backgroundColor = COUITheme.colorScheme.cardPressed,
         cornerRadius = 20.dp,
         minWidth = 40.dp,
         minHeight = 40.dp,
     ) {
-        UiIconRenderer(icon = idleIcon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+        UiIconRenderer(icon = idleIcon, contentDescription = null, tint = COUITheme.colorScheme.labelPrimary)
     }
 }
 

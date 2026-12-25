@@ -1,5 +1,7 @@
 package com.hippo.ehviewer.ui.update
 
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,13 +48,13 @@ import com.hippo.ehviewer.updater.Release
 import com.hippo.ehviewer.util.FileUtils
 import com.hippo.ehviewer.util.requestInstallPermission
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.LinearProgressIndicator
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.WindowDialog
 
 private val DialogNotesMaxHeight = 240.dp
 private val DialogNotesFade = 40.dp
@@ -104,7 +106,7 @@ fun UpdateDialog(
         summary = summaryText,
         onDismissRequest = onDismiss,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)) {
             // 轻量通道标识：正式 / CI / 沙盒仍是用户判断来源的保留信息
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -120,8 +122,8 @@ fun UpdateDialog(
                 if (release.apkSize > 0L) {
                     Text(
                         text = FileUtils.humanReadableByteCount(release.apkSize),
-                        style = MiuixTheme.textStyles.footnote2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = COUITheme.textStyles.bodyXS,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                     )
                 }
             }
@@ -150,8 +152,8 @@ fun UpdateDialog(
                 Spacer(modifier = Modifier.height(DialogSectionSpacing))
                 Text(
                     text = plan.errorText,
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.error,
+                    style = COUITheme.textStyles.bodyXS,
+                    color = COUITheme.colorScheme.error,
                 )
             }
 
@@ -159,12 +161,10 @@ fun UpdateDialog(
                 Spacer(modifier = Modifier.height(DialogSectionSpacing))
                 Text(
                     text = stringResource(R.string.update_dialog_ready_install),
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.primary,
+                    style = COUITheme.textStyles.bodyXS,
+                    color = COUITheme.colorScheme.primary,
                 )
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             DialogActions(
                 plan = plan,
@@ -208,8 +208,8 @@ private fun NotesSection(
     if (!plan.hasNotes) {
         Text(
             text = stringResource(R.string.update_dialog_no_changelog),
-            style = MiuixTheme.textStyles.footnote2,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            style = COUITheme.textStyles.bodyXS,
+            color = COUITheme.colorScheme.labelSecondaryVariant,
         )
         return
     }
@@ -224,9 +224,9 @@ private fun NotesSection(
 
     Text(
         text = stringResource(R.string.update_dialog_notes_title),
-        style = MiuixTheme.textStyles.body1,
+        style = COUITheme.textStyles.bodyXL,
         fontWeight = FontWeight.SemiBold,
-        color = MiuixTheme.colorScheme.onSurface,
+        color = COUITheme.colorScheme.labelPrimary,
     )
     Spacer(modifier = Modifier.height(6.dp))
 
@@ -235,7 +235,7 @@ private fun NotesSection(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.3f))
+            .background(COUITheme.colorScheme.cardBackground.copy(alpha = 0.3f))
             .padding(12.dp),
     ) {
         Box(
@@ -295,8 +295,8 @@ private fun DownloadProgress(plan: UpdateDialogPlan) {
     Spacer(modifier = Modifier.height(4.dp))
     Text(
         text = detail,
-        style = MiuixTheme.textStyles.footnote2,
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        style = COUITheme.textStyles.bodyXS,
+        color = COUITheme.colorScheme.labelSecondaryVariant,
     )
 }
 
@@ -310,56 +310,37 @@ private fun DialogActions(
 ) {
     when (plan.primary) {
         UpdatePrimaryAction.Downloading -> {
-            Button(
-                onClick = {},
-                enabled = false,
-                colors = ButtonDefaults.buttonColorsPrimary(),
+            Text(
+                text = stringResource(R.string.update_dialog_btn_downloading, plan.downloadPercent),
+                style = COUITheme.textStyles.bodyL,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = stringResource(R.string.update_dialog_btn_downloading, plan.downloadPercent),
-                    style = MiuixTheme.textStyles.button,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TextButton(
+            )
+            DialogButtonBar(
+                negative = null,
+                neutral = DialogButtonBarAction(
                     text = stringResource(R.string.update_dialog_btn_cancel_download),
                     onClick = { UpdateDownloadManager.cancel() },
-                    colors = ButtonDefaults.textButtonColors(textColor = MiuixTheme.colorScheme.error),
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(
+                ),
+                positive = DialogButtonBarAction(
                     text = stringResource(R.string.update_dialog_btn_background_download),
+                    recommended = true,
                     onClick = onDismiss,
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+                ),
+            )
         }
         UpdatePrimaryAction.Retry -> {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = onStartDownload,
-                    colors = ButtonDefaults.buttonColorsPrimary(),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(
-                        text = stringResource(R.string.update_dialog_btn_retry),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
-                TextButton(
+            DialogButtonBar(
+                negative = DialogButtonBarAction(
                     text = stringResource(R.string.update_dialog_btn_browser),
                     onClick = onOpenBrowser,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+                ),
+                positive = DialogButtonBarAction(
+                    text = stringResource(R.string.update_dialog_btn_retry),
+                    recommended = true,
+                    onClick = onStartDownload,
+                ),
+            )
             TextButton(
                 text = stringResource(R.string.update_dialog_btn_later),
                 onClick = onDismiss,
@@ -367,34 +348,25 @@ private fun DialogActions(
             )
         }
         else -> {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
+            DialogButtonBar(
+                negative = DialogButtonBarAction(
+                    text = stringResource(R.string.update_dialog_btn_later),
+                    onClick = onDismiss,
+                ),
+                positive = DialogButtonBarAction(
+                    text = when (plan.primary) {
+                        UpdatePrimaryAction.Install -> stringResource(R.string.update_dialog_btn_install)
+                        UpdatePrimaryAction.OpenRelease -> stringResource(R.string.update_dialog_btn_open_release)
+                        else -> stringResource(R.string.update_dialog_btn_update_now)
+                    },
+                    recommended = true,
                     onClick = when (plan.primary) {
                         UpdatePrimaryAction.Install -> onInstall
                         UpdatePrimaryAction.OpenRelease -> onOpenBrowser
                         else -> onStartDownload
                     },
-                    colors = ButtonDefaults.buttonColorsPrimary(),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(
-                        text = when (plan.primary) {
-                            UpdatePrimaryAction.Install -> stringResource(R.string.update_dialog_btn_install)
-                            UpdatePrimaryAction.OpenRelease -> stringResource(R.string.update_dialog_btn_open_release)
-                            else -> stringResource(R.string.update_dialog_btn_update_now)
-                        },
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
-                TextButton(
-                    text = stringResource(R.string.update_dialog_btn_later),
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+                ),
+            )
         }
     }
 }
@@ -403,11 +375,11 @@ private fun DialogActions(
 private fun ChannelChip(text: String) {
     Text(
         text = text,
-        style = MiuixTheme.textStyles.footnote2,
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        style = COUITheme.textStyles.bodyXS,
+        color = COUITheme.colorScheme.labelSecondaryVariant,
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f))
+            .background(COUITheme.colorScheme.cardBackground.copy(alpha = 0.5f))
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }

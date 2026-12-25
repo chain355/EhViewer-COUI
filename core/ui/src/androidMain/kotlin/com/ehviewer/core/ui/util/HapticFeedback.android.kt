@@ -10,7 +10,7 @@ import com.ehviewer.core.util.isAtLeastR
 import com.ehviewer.core.util.isAtLeastU
 
 @Composable
-actual fun rememberHapticFeedback(): HapticFeedback {
+fun rememberHapticFeedback(): HapticFeedback {
     val view = LocalView.current
     return remember(view) { AndroidHapticFeedback(view) }
 }

@@ -1,5 +1,7 @@
 package com.hippo.ehviewer.ui.login
 
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,17 +28,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import com.ehviewer.core.ui.component.CouiIcon
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.WindowDialog
 
 @Composable
 fun CookieSignInDialog(
@@ -81,12 +81,13 @@ fun CookieSignInDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             Text(
                 text = stringResource(R.string.cookie_sign_in_tip),
-                style = MiuixTheme.textStyles.body2,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = COUITheme.textStyles.bodyL,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
 
@@ -159,32 +160,30 @@ fun CookieSignInDialog(
                     modifier = Modifier.padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MiuixSymbolIcon(
-                        symbol = MiuixIcons.Symbol.Info,
+                    CouiIcon(
+                        symbol = COUIIcons.Info,
                         contentDescription = null,
-                        tint = MiuixTheme.colorScheme.error,
+                        tint = COUITheme.colorScheme.error,
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(errorResId!!),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.error,
+                        style = COUITheme.textStyles.bodyL,
+                        color = COUITheme.colorScheme.error,
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TextButton(
+            DialogButtonBar(
+                negative = DialogButtonBarAction(
                     text = stringResource(android.R.string.cancel),
                     onClick = onDismissRequest,
-                    modifier = Modifier.weight(1f),
-                )
-                Button(
+                ),
+                positive = DialogButtonBarAction(
+                    text = stringResource(R.string.sign_in),
+                    recommended = true,
                     onClick = {
                         val parsed = CookieLoginHelper.validateAndFormat(
                             memberId = memberIdState.text.toString(),
@@ -201,12 +200,8 @@ fun CookieSignInDialog(
                             )
                         }
                     },
-                    colors = ButtonDefaults.buttonColorsPrimary(),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(text = stringResource(R.string.sign_in))
-                }
-            }
+                ),
+            )
         }
     }
 }

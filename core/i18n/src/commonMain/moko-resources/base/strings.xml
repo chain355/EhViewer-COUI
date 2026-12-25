@@ -419,7 +419,7 @@
     <string name="settings_advanced_deep_clean_confirm">Are you sure you want to perform deep cleaning? This will clear caches, remove dead download records whose files are missing, and compact the database.</string>
     <string name="settings_advanced_deep_clean_done">Deep clean completed: %d dead downloads removed</string>
     <string name="settings_about">About</string>
-    <string name="settings_about_declaration_summary">EhViewer MIUIX is not affiliated with E-Hentai.org in any way</string>
+    <string name="settings_about_declaration_summary">EhViewer COUI is not affiliated with E-Hentai.org in any way</string>
     <string name="settings_about_disclaimer">Disclaimer</string>
     <string name="settings_about_disclaimer_content">1. Academic Research: This project is a non-commercial open-source exploration for studying modern Android UI architectures and graphic rendering paradigms.\n2. Client-Only: The application is purely a client tool and does not host, provide, or distribute copyrighted media resources.\n3. No Affiliation: This project is not affiliated with, authorized, or sponsored by E-Hentai.org or ExHentai.org.\n4. User Responsibility: Users must strictly comply with local laws and regulations. Any legal consequences arising from the use of this software are solely the user\'s responsibility.\n5. AS-IS: In accordance with GPLv3, this software is provided on an "AS-IS" basis without warranties of any kind.</string>
     <string name="settings_about_author">Author</string>
@@ -848,4 +848,9 @@
     <string name="desktop_ui_scale_summary">Scale the whole interface; fallback when system DPI scaling is unavailable</string>
     <string name="desktop_a11y_menu">More</string>
     <!-- Tachiyomi Reader End-->
+    <string name="settings_advanced_export_app_log">Export app log</string>
+    <string name="settings_advanced_export_app_log_summary">Save runtime behavior log to /sdcard/000/Cache/</string>
+    <string name="settings_advanced_export_app_log_to">Log exported to %s</string>
+    <string name="settings_advanced_export_app_log_failed">Export app log failed: %s</string>
+    <string name="settings_advanced_export_app_log_permission">Please grant All files access and tap Export app log again</string>
 </resources>

@@ -3,10 +3,8 @@ plugins {
 }
 
 kotlin {
-    jvm("desktop")
-
     sourceSets {
-        commonMain {
+        androidMain {
             dependencies {
                 api(projects.core.common)
                 api(projects.core.data)
@@ -14,22 +12,11 @@ kotlin {
                 api(projects.core.ui)
                 api(libs.androidx.paging.compose)
                 api(libs.material.kolor)
-                implementation(libs.miuix.material)
                 implementation(project.dependencies.platform(libs.coil.bom))
                 implementation(libs.coil.compose)
                 implementation(libs.moko.resources.compose)
                 implementation(libs.compose.ui.backhandler)
                 implementation(libs.compose.ui.tooling.preview)
-            }
-        }
-        commonTest {
-            dependencies {
-                implementation(kotlin("test"))
-            }
-        }
-
-        androidMain {
-            dependencies {
                 api(project.dependencies.platform(libs.compose.bom))
                 api(libs.compose.foundation)
                 implementation(libs.androidx.activity.compose)

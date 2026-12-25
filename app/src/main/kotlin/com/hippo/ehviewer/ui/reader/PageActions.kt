@@ -37,7 +37,7 @@ import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.snackbar
 import moe.tarsin.string
 import splitties.systemservices.clipboardManager
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 
 context(loader: PageLoader, ctx: Context)
 private fun provideImage(index: Int): Uri? {

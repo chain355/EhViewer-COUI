@@ -25,17 +25,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.ehviewer.core.ui.component.scrollbarStyle
-import com.ehviewer.core.ui.theme.rememberMiuixThemeController
 import com.ehviewer.core.util.isAtLeastOMR1
 import com.ehviewer.core.util.isAtLeastS
 import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.collectAsState
 import com.materialkolor.dynamicColorScheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.TextStyles
-
-val TextStyles.titleLarge get() = title3
-val TextStyles.bodyMedium get() = body2
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.theme.LocalCouiDarkTheme
 
 fun ColorScheme.amoled(amoled: Boolean) = if (amoled) {
     copy(
@@ -85,17 +81,16 @@ fun EhTheme(useDarkTheme: Boolean, content: @Composable () -> Unit) {
         }
     }
 
-    val miuixController = rememberMiuixThemeController(useDarkTheme, amoled)
-
-    MiuixTheme(controller = miuixController) {
-        MaterialTheme(colorScheme = colors, motionScheme = CustomMotionScheme) {
+    MaterialTheme(colorScheme = colors, motionScheme = CustomMotionScheme) {
+        COUITheme {
             // 移动端滚动条沿用单一主色（静息与悬停同色，保持既有行为）
             val scrollbarStyle = scrollbarStyle(
-                thumbColor = MiuixTheme.colorScheme.primary,
-                hoverThumbColor = MiuixTheme.colorScheme.primary,
+                thumbColor = COUITheme.colorScheme.primary,
+                hoverThumbColor = COUITheme.colorScheme.primary,
             )
             CompositionLocalProvider(
-                LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+                LocalContentColor provides COUITheme.colorScheme.labelPrimary,
+                LocalCouiDarkTheme provides useDarkTheme,
                 LocalScrollbarStyle provides scrollbarStyle,
                 content = content,
             )
@@ -125,7 +120,7 @@ fun SyncSystemBarAppearance(useDarkTheme: Boolean) {
 }
 
 @Composable
-fun Color.scrim() = copy(alpha = if (MiuixTheme.colorScheme.surface.luminance() < 0.5f) 0.5f else 0.9f)
+fun Color.scrim() = copy(alpha = if (COUITheme.colorScheme.backgroundWithCard.luminance() < 0.5f) 0.5f else 0.9f)
 
 typealias WallPaperPalette = Triple<Color, Color?, Color?>
 

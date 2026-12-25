@@ -93,7 +93,7 @@ import com.ehviewer.core.ui.component.FilledTertiaryIconButton
 import com.ehviewer.core.ui.component.FilledTertiaryIconToggleButton
 import com.ehviewer.core.ui.component.GalleryDetailRating
 import com.ehviewer.core.ui.component.GalleryRatingBar
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
@@ -178,18 +178,18 @@ import moe.tarsin.coroutines.runSwallowingWithUI
 import moe.tarsin.navigate
 import moe.tarsin.snackbar
 import moe.tarsin.string
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Folder
-import top.yukonga.miuix.kmp.icon.symbol.Search
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Folder
+import io.github.suqi8.coui.kmp.icon.extended.Search
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.WindowBottomSheet
 
 /** 画廊详情布局模式：跟随方向。 */
 const val GALLERY_DETAIL_LAYOUT_AUTO = 0
@@ -322,9 +322,9 @@ fun GalleryDetailContent(
                                 .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Search, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+                            CouiIcon(symbol = COUIIcons.Search, contentDescription = null, tint = COUITheme.colorScheme.labelPrimary)
                             Spacer(modifier = Modifier.size(32.dp))
-                            Text(text = stringResource(id = R.string.image_search), style = MiuixTheme.textStyles.body1)
+                            Text(text = stringResource(id = R.string.image_search), style = COUITheme.textStyles.bodyXL)
                         }
                     }
                 }
@@ -397,9 +397,9 @@ fun GalleryDetailContent(
             )
             val dividerColor by animateColorAsState(
                 targetValue = if (isDraggingDivider) {
-                    MiuixTheme.colorScheme.primary
+                    COUITheme.colorScheme.primary
                 } else {
-                    MiuixTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+                    COUITheme.colorScheme.labelPrimary.copy(alpha = 0.2f)
                 },
                 label = "DividerColor",
             )
@@ -784,7 +784,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
             Text(text = favButtonText)
         }
         EhIconButton(
-            icon = UiIcon.Symbol(MiuixIcons.Symbol.Search),
+            icon = UiIcon.Symbol(COUIIcons.Search),
             text = stringResource(id = R.string.similar_gallery),
             onClick = {
                 val keyword = EhUtils.extractTitle(galleryDetail.title)
@@ -856,7 +856,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
             }
         }
         EhIconButton(
-            icon = UiIcon.Symbol(MiuixIcons.Symbol.Folder),
+            icon = UiIcon.Symbol(COUIIcons.Folder),
             text = stringResource(id = R.string.archive),
             onClick = ::showArchiveDialog,
         )
@@ -928,7 +928,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
             val pendingRating = awaitResult(galleryDetail.rating.coerceAtLeast(.5f), title = R.string.rate) {
                 Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     var text by remember { mutableIntStateOf(getRatingText(expectedValue)) }
-                    Text(text = stringResource(id = text), style = MiuixTheme.textStyles.body1)
+                    Text(text = stringResource(id = text), style = COUITheme.textStyles.bodyXL)
                     Spacer(modifier = Modifier.size(keylineMargin))
                     GalleryRatingBar(
                         rating = expectedValue,

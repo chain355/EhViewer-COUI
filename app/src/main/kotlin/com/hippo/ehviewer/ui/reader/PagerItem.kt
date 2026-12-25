@@ -57,11 +57,11 @@ import com.hippo.ehviewer.util.AdsPlaceholderFile
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun PagerItem(
@@ -167,7 +167,7 @@ fun PagerItem(
                         text = state.message ?: defaultError,
                         modifier = Modifier.padding(8.dp),
                         textAlign = TextAlign.Center,
-                        style = MiuixTheme.textStyles.body2,
+                        style = COUITheme.textStyles.bodyL,
                     )
                     Button(
                         onClick = {

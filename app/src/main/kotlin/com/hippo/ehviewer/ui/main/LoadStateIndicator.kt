@@ -7,7 +7,7 @@ import androidx.paging.LoadState
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.ErrorTip
 import com.hippo.ehviewer.util.displayString
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import io.github.suqi8.coui.kmp.basic.LinearProgressIndicator
 
 @Composable
 fun LoadStateIndicator(

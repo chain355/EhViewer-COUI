@@ -21,6 +21,9 @@ object CrashHandler {
     fun install() {
         val handler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            // 闪退统一自动导出到 /sdcard/000/Cache/（无权限时回退到应用日志目录）
+            runCatching { AppLog.log("Crash", "未捕获异常 thread=${t.name}: ${e.javaClass.name}: ${e.message}") }
+            runCatching { AppLog.exportCrashLog(t, e) }
             if (Settings.saveCrashLog.value) {
                 runCatching { saveCrashLog(e) }
             }

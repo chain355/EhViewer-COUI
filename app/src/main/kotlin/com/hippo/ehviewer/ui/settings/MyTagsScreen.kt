@@ -16,7 +16,7 @@ import com.hippo.ehviewer.util.setDefaultSettings
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 
 @Destination<RootGraph>
 @Composable

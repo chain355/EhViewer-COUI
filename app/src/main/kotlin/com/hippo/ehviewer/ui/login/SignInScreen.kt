@@ -41,8 +41,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
-import com.ehviewer.core.ui.component.LiquidGlassSurface
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiGlassSurface
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.LocalWindowLayout
 import com.ehviewer.core.ui.util.LocalWindowSizeClass
@@ -64,19 +64,19 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Job
 import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.navigate
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Hide
-import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.icon.symbol.Show
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Hide
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.icon.extended.Show
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>(start = true)
 @Composable
@@ -179,7 +179,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             lineLimits = TextFieldLineLimits.SingleLine,
             trailingIcon = if (showUsernameError) {
-                { MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Info, contentDescription = null, tint = MiuixTheme.colorScheme.error) }
+                { CouiIcon(symbol = COUIIcons.Info, contentDescription = null, tint = COUITheme.colorScheme.error) }
             } else {
                 null
             },
@@ -187,8 +187,8 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
         if (showUsernameError) {
             Text(
                 text = stringResource(R.string.error_username_cannot_empty),
-                color = MiuixTheme.colorScheme.error,
-                style = MiuixTheme.textStyles.body2,
+                color = COUITheme.colorScheme.error,
+                style = COUITheme.textStyles.bodyL,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, bottom = 8.dp),
             )
         } else {
@@ -205,11 +205,11 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
             outputTransformation = if (passwordHidden) OutputTransformation { replace(0, length, "\u2022".repeat(length)) } else null,
             trailingIcon = {
                 if (showPasswordError) {
-                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Info, contentDescription = null, tint = MiuixTheme.colorScheme.error)
+                    CouiIcon(symbol = COUIIcons.Info, contentDescription = null, tint = COUITheme.colorScheme.error)
                 } else {
                     IconButton(onClick = { passwordHidden = !passwordHidden }) {
-                        val visibilityIcon = if (passwordHidden) MiuixIcons.Symbol.Show else MiuixIcons.Symbol.Hide
-                        MiuixSymbolIcon(symbol = visibilityIcon, contentDescription = null)
+                        val visibilityIcon = if (passwordHidden) COUIIcons.Show else COUIIcons.Hide
+                        CouiIcon(symbol = visibilityIcon, contentDescription = null)
                     }
                 }
             },
@@ -217,8 +217,8 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
         if (showPasswordError) {
             Text(
                 text = stringResource(R.string.error_password_cannot_empty),
-                color = MiuixTheme.colorScheme.error,
-                style = MiuixTheme.textStyles.body2,
+                color = COUITheme.colorScheme.error,
+                style = COUITheme.textStyles.bodyL,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, bottom = 8.dp),
             )
         } else {
@@ -238,7 +238,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    LiquidGlassSurface(
+                    CouiGlassSurface(
                         modifier = Modifier
                             .widthIn(max = cardMaxWidth)
                             .fillMaxWidth(),
@@ -261,13 +261,13 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                             Text(
                                 text = stringResource(id = R.string.app_warning),
                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                style = MiuixTheme.textStyles.body2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                style = COUITheme.textStyles.bodyL,
+                                color = COUITheme.colorScheme.labelSecondaryVariant,
                             )
                             Text(
                                 text = stringResource(id = R.string.app_warning_2),
                                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                                style = MiuixTheme.textStyles.title4,
+                                style = COUITheme.textStyles.headlineS,
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Row(
@@ -325,7 +325,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    LiquidGlassSurface(
+                    CouiGlassSurface(
                         modifier = Modifier
                             // 两栏都按可用宽度均分并设上限，避免 480dp 说明栏 + 表单在中等宽屏下横向溢出
                             .weight(1f, fill = false)
@@ -349,18 +349,18 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                             Text(
                                 text = stringResource(id = R.string.app_warning),
                                 modifier = Modifier.fillMaxWidth(),
-                                style = MiuixTheme.textStyles.body2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                style = COUITheme.textStyles.bodyL,
+                                color = COUITheme.colorScheme.labelSecondaryVariant,
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = stringResource(id = R.string.app_warning_2),
                                 modifier = Modifier.fillMaxWidth(),
-                                style = MiuixTheme.textStyles.title3,
+                                style = COUITheme.textStyles.headlineM,
                             )
                         }
                     }
-                    LiquidGlassSurface(
+                    CouiGlassSurface(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .widthIn(max = cardMaxWidth)

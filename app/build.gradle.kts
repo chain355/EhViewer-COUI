@@ -84,7 +84,7 @@ android {
 
     val commitSha = gitValue("unknown", "rev-parse", "--short=7", "HEAD")
     val commitTime = gitValue("0", "log", "-1", "--format=%ct")
-    val repoName = gitValue("137458/EhViewer-Miuix", "remote", "get-url", "origin")
+    val repoName = gitValue("chain355/EhViewer-COUI", "remote", "get-url", "origin")
         .removePrefix("https://github.com/").removePrefix("git@github.com:").removeSuffix(".git")
 
     val snapshot = !hasProperty("release")
@@ -109,9 +109,10 @@ android {
 
     productFlavors {
         create("default") {
-            minSdk = 26
-            applicationIdSuffix = ".miuix"
-            versionNameSuffix = "-miuix"
+            // COUI 17 的材质模糊（coui-blur）要求 minSdk 33；default 变体面向 Android 13+（一加 15 / Android 17）
+            minSdk = 33
+            applicationIdSuffix = ".coui"
+            versionNameSuffix = "-COUI"
         }
         create("marshmallow") {
             applicationIdSuffix = ".m"
@@ -211,7 +212,6 @@ dependencies {
     implementation(projects.core.shell)
     implementation(projects.core.ui)
 
-    implementation(libs.miuix.material)
 
     // https://developer.android.com/jetpack/androidx/releases/activity
     implementation(libs.androidx.activity.compose)

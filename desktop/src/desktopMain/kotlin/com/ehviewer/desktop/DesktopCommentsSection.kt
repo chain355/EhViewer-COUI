@@ -43,9 +43,9 @@ import com.hippo.ehviewer.client.parser.GalleryDetailParser
 import dev.icerock.moko.resources.compose.stringResource
 import java.nio.ByteBuffer
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 评论显示模型：上传者评论置顶（组内保持原相对顺序）；折叠态最多展示 3 条
 private val URL_REGEX = Regex("""https?://[^\s<>"')\]]+""")
@@ -152,20 +152,20 @@ fun DesktopCommentsSection(
                 ) {
                     Text(
                         text = headerText,
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
                     )
                     if (!comments.isNullOrEmpty()) {
                         Box(
                             modifier = Modifier
                                 .clip(SquircleShape(4.dp))
-                                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                .background(COUITheme.colorScheme.primary.copy(alpha = 0.12f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
                                 text = "${comments.size}",
-                                color = MiuixTheme.colorScheme.primary,
+                                color = COUITheme.colorScheme.primary,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                             )
@@ -176,12 +176,12 @@ fun DesktopCommentsSection(
             if (!comments.isNullOrEmpty() && comments.size > 3) {
                 DesktopHoverPill(
                     onClick = { expanded = !expanded },
-                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
                 ) {
                     Text(
                         text = if (expanded) "▲" else "▼",
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -191,21 +191,21 @@ fun DesktopCommentsSection(
         if (votingCommentId != null) {
             Text(
                 text = loadingText,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 12.sp,
             )
         }
         votedScore?.let { score ->
             Text(
                 text = stringResource(MR.strings.desktop_comment_vote_score, score),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 12.sp,
             )
         }
         voteError?.let { message ->
             Text(
                 text = stringResource(MR.strings.desktop_comment_vote_error, message),
-                color = MiuixTheme.colorScheme.error,
+                color = COUITheme.colorScheme.error,
                 fontSize = 12.sp,
             )
         }
@@ -218,17 +218,17 @@ fun DesktopCommentsSection(
             ) {
                 Text(
                     text = loadFailedText,
-                    color = MiuixTheme.colorScheme.error,
+                    color = COUITheme.colorScheme.error,
                     fontSize = 12.sp,
                 )
                 DesktopHoverPill(
                     onClick = onRetry,
-                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = retryText,
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -236,12 +236,12 @@ fun DesktopCommentsSection(
             }
             loaded == null -> Text(
                 text = loadingText,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 12.sp,
             )
             loaded.isEmpty() -> Text(
                 text = noCommentsText,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 12.sp,
             )
             else -> {
@@ -275,12 +275,12 @@ fun DesktopCommentsSection(
                             onClick = { expanded = true },
                             modifier = Modifier.fillMaxWidth(),
                             shape = SquircleShape(8.dp),
-                            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                             contentPadding = PaddingValues(vertical = 8.dp),
                         ) {
                             Text(
                                 text = "$moreText (${loaded.size})",
-                                color = MiuixTheme.colorScheme.primary,
+                                color = COUITheme.colorScheme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                             )
@@ -290,12 +290,12 @@ fun DesktopCommentsSection(
                             onClick = { expanded = false },
                             modifier = Modifier.fillMaxWidth(),
                             shape = SquircleShape(8.dp),
-                            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                             contentPadding = PaddingValues(vertical = 8.dp),
                         ) {
                             Text(
                                 text = "▲",
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                color = COUITheme.colorScheme.labelSecondaryVariant,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                             )
@@ -317,16 +317,16 @@ private fun CommentActionButton(
     DesktopHoverPill(
         onClick = onClick,
         enabled = enabled,
-        containerColor = if (active) MiuixTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent,
-        hoverOverlayColor = if (active) Color.Transparent else MiuixTheme.colorScheme.primary.copy(alpha = 0.08f),
+        containerColor = if (active) COUITheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent,
+        hoverOverlayColor = if (active) Color.Transparent else COUITheme.colorScheme.primary.copy(alpha = 0.08f),
     ) { hovered ->
         Text(
             text = text,
             color = when {
-                active -> MiuixTheme.colorScheme.primary
-                !enabled -> MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.4f)
-                hovered -> MiuixTheme.colorScheme.primary
-                else -> MiuixTheme.colorScheme.onSurfaceVariantSummary
+                active -> COUITheme.colorScheme.primary
+                !enabled -> COUITheme.colorScheme.labelSecondaryVariant.copy(alpha = 0.4f)
+                hovered -> COUITheme.colorScheme.primary
+                else -> COUITheme.colorScheme.labelSecondaryVariant
             },
             fontSize = 11.sp,
             fontWeight = if (active || hovered) FontWeight.Medium else FontWeight.Normal,
@@ -349,7 +349,7 @@ private fun CommentItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(SquircleShape(8.dp))
-            .background(MiuixTheme.colorScheme.surfaceContainerHighest)
+            .background(COUITheme.colorScheme.surfaceContainerHighest)
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -361,7 +361,7 @@ private fun CommentItem(
         ) {
             Text(
                 text = comment.user.orEmpty().ifEmpty { anonymousText },
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -371,12 +371,12 @@ private fun CommentItem(
                 Box(
                     modifier = Modifier
                         .clip(SquircleShape(4.dp))
-                        .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f))
+                        .background(COUITheme.colorScheme.primary.copy(alpha = 0.12f))
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 ) {
                     Text(
                         text = stringResource(MR.strings.key_uploader),
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -384,14 +384,14 @@ private fun CommentItem(
             }
             Text(
                 text = DesktopCommentsModel.formatCommentTime(comment.time),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 11.sp,
             )
         }
 
         Text(
             text = comment.comment,
-            color = MiuixTheme.colorScheme.onSurface,
+            color = COUITheme.colorScheme.labelPrimary,
             fontSize = 12.sp,
         )
 
@@ -415,7 +415,7 @@ private fun CommentItem(
                 val urlHovered by urlHover.collectIsHoveredAsState()
                 Text(
                     text = url,
-                    color = MiuixTheme.colorScheme.primary,
+                    color = COUITheme.colorScheme.primary,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -454,9 +454,9 @@ private fun CommentItem(
                             .clip(SquircleShape(4.dp))
                             .background(
                                 if (comment.score > 0) {
-                                    MiuixTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                    COUITheme.colorScheme.primary.copy(alpha = 0.12f)
                                 } else {
-                                    MiuixTheme.colorScheme.surfaceContainer
+                                    COUITheme.colorScheme.cardBackground
                                 },
                             )
                             .padding(horizontal = 6.dp, vertical = 2.dp),
@@ -465,9 +465,9 @@ private fun CommentItem(
                         Text(
                             text = DesktopCommentsModel.formatScore(comment.score),
                             color = if (comment.score > 0) {
-                                MiuixTheme.colorScheme.primary
+                                COUITheme.colorScheme.primary
                             } else {
-                                MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                COUITheme.colorScheme.labelSecondaryVariant
                             },
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,

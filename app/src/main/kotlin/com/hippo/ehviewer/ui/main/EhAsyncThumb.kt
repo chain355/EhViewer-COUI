@@ -33,8 +33,8 @@ import com.ehviewer.core.ui.util.TransitionsVisibilityScope
 import com.ehviewer.core.ui.util.thenIf
 import com.hippo.ehviewer.ktbuilder.imageRequest
 import com.hippo.ehviewer.ui.tools.shouldCrop
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 @NonRestartableComposable
@@ -99,7 +99,7 @@ fun EhThumbCard(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = alpha)),
+                        .background(COUITheme.colorScheme.cardBackground.copy(alpha = alpha)),
                 )
             }
             Image(

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -71,7 +72,7 @@ import com.ehviewer.core.ui.component.FAB_ANIMATE_TIME
 import com.ehviewer.core.ui.component.FabLayout
 import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.LocalSideSheetState
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.dismissDeleteAction
@@ -138,15 +139,16 @@ import moe.tarsin.snackbar
 import moe.tarsin.string
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Help
-import top.yukonga.miuix.kmp.icon.symbol.Sort1
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Help
+import io.github.suqi8.coui.kmp.icon.extended.Sort
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
@@ -171,9 +173,10 @@ fun AnimatedVisibilityScope.GalleryListScreen(
     navigator: DestinationsNavigator,
     viewModel: GalleryListViewModel = viewModel { GalleryListViewModel(lub, createSavedStateHandle()) },
 ) = Screen(navigator) {
+    runCatching { com.hippo.ehviewer.util.AppLog.log("Startup", "GalleryListScreen composition start") }
     val searchFieldState = rememberTextFieldState()
     var urlBuilder by viewModel.urlBuilder
-    var searchBarExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchBarExpanded by remember { mutableStateOf(false) }
     var searchBarOffsetY by remember { mutableIntStateOf(0) }
     var fabHidden by remember { mutableStateOf(false) }
 
@@ -235,15 +238,15 @@ fun AnimatedVisibilityScope.GalleryListScreen(
         ProvideSideSheetContent { sheetState ->
             SmallTopAppBar(
                 title = stringResource(id = R.string.toplist),
-                color = MiuixTheme.colorScheme.surface,
+                color = COUITheme.colorScheme.backgroundWithCard,
                 defaultWindowInsetsPadding = false,
             )
             // 有意的设计差异：榜单选择是单选列表，不是设置项分组，因此不套 Card，
             // 选中态由行底色表达；与设置页的 Card 分组是两套语义，不要按"缺 Card"处理。
             toplists.forEach { (name, keyword) ->
                 val isSelected = urlBuilder.keyword == keyword
-                val bgColor = if (isSelected) MiuixTheme.colorScheme.primaryContainer else Color.Transparent
-                val textColor = if (isSelected) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurface
+                val bgColor = if (isSelected) COUITheme.colorScheme.containerTheme else Color.Transparent
+                val textColor = if (isSelected) COUITheme.colorScheme.primaryText else COUITheme.colorScheme.labelPrimary
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -281,7 +284,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
             }
             SmallTopAppBar(
                 title = stringResource(id = R.string.quick_search),
-                color = MiuixTheme.colorScheme.surface,
+                color = COUITheme.colorScheme.backgroundWithCard,
                 defaultWindowInsetsPadding = false,
                 actions = {
                     IconButton(
@@ -293,8 +296,8 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                             }
                         },
                     ) {
-                        MiuixSymbolIcon(
-                            symbol = MiuixIcons.Symbol.Help,
+                        CouiIcon(
+                            symbol = COUIIcons.Help,
                             contentDescription = stringResource(id = R.string.readme),
                         )
                     }
@@ -346,8 +349,8 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                         },
                         enabled = data.loadState.isIdle,
                     ) {
-                        MiuixSymbolIcon(
-                            symbol = MiuixIcons.Symbol.Add,
+                        CouiIcon(
+                            symbol = COUIIcons.Add,
                             contentDescription = stringResource(id = R.string.add),
                         )
                     }
@@ -405,9 +408,9 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                                 onDismiss = { deleteAction() },
                             ) {
                                 val itemBg = if (isDragging) {
-                                    MiuixTheme.colorScheme.surfaceContainerHigh
+                                    COUITheme.colorScheme.cardPressed
                                 } else {
-                                    MiuixTheme.colorScheme.surfaceContainer
+                                    COUITheme.colorScheme.cardBackground
                                 }
                                 Row(
                                     modifier = Modifier
@@ -435,7 +438,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                                 ) {
                                     Text(
                                         text = item.name,
-                                        color = MiuixTheme.colorScheme.onSurface,
+                                        color = COUITheme.colorScheme.labelPrimary,
                                         modifier = Modifier.weight(1f),
                                     )
                                     IconButton(
@@ -459,10 +462,10 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                                             },
                                         ),
                                     ) {
-                                        MiuixSymbolIcon(
-                                            symbol = MiuixIcons.Symbol.Sort1,
+                                        CouiIcon(
+                                            symbol = COUIIcons.Sort,
                                             contentDescription = null,
-                                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                            tint = COUITheme.colorScheme.labelTertiary,
                                         )
                                     }
                                 }
@@ -545,12 +548,12 @@ fun AnimatedVisibilityScope.GalleryListScreen(
         searchBarOffsetY = { searchBarOffsetY },
         trailingIcon = {
             val sheetState = LocalSideSheetState.current
-            IconButton(onClick = { launch { sheetState.open() } }) {
+            TopBarIconButton(onClick = { launch { sheetState.open() } }) {
                 Icon(imageVector = EhIcons.Default.Bookmarks, contentDescription = stringResource(id = R.string.quick_search))
             }
             // 手机端底部栏只有 6 项，排行榜没有入口，在热门页补一个
             if (urlBuilder.mode == MODE_WHATS_HOT) {
-                IconButton(onClick = { navigate(ToplistScreenDestination) }) {
+                TopBarIconButton(onClick = { navigate(ToplistScreenDestination) }) {
                     Icon(imageVector = EhIcons.Default.FormatListNumbered, contentDescription = stringResource(id = R.string.toplist))
                 }
             }
@@ -593,7 +596,10 @@ fun AnimatedVisibilityScope.GalleryListScreen(
             HomeFloatingActionCapsule(
                 visible = !fabHidden,
                 // 避让 snackbar 由宿主注入（共享组件不感知宿主布局）
-                modifier = Modifier.snackBarPadding(),
+                modifier = Modifier
+                    .snackBarPadding()
+                    // 订阅页悬浮操作栏整体下移，避免与底部导航胶囊之间留白过大。
+                    .thenIf(urlBuilder.mode == MODE_SUBSCRIPTION) { offset(y = 16.dp) },
                 onRefresh = {
                     updateUrlBuilder { setRange(0) }
                 },

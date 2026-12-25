@@ -23,9 +23,9 @@ import com.ehviewer.core.shell.list.FilterDropdownSpec
 import com.ehviewer.core.shell.list.FilterToggleSpec
 import com.ehviewer.core.shell.list.SearchFilterPanel
 import dev.icerock.moko.resources.compose.stringResource
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 桌面在线搜索过滤面板：共享 SearchFilterPanel 的桌面数据面宿主。
 // 语义与移动端一致——面板内改动只更新状态不触发搜索，Enter 提交查询串时经 DesktopSearchUrl 生效。
@@ -186,7 +186,7 @@ private fun DesktopPagesDialog(
                 modifier = Modifier.width(100.dp).padding(8.dp),
                 singleLine = true,
             )
-            Text(text = toLabel, color = MiuixTheme.colorScheme.onSurface)
+            Text(text = toLabel, color = COUITheme.colorScheme.labelPrimary)
             TextField(
                 value = toText,
                 onValueChange = { toText = it.filter(Char::isDigit).take(4) },
@@ -197,7 +197,7 @@ private fun DesktopPagesDialog(
         if (error != null) {
             Text(
                 text = error,
-                color = MiuixTheme.colorScheme.error,
+                color = COUITheme.colorScheme.error,
                 fontSize = 12.sp,
             )
         }
@@ -212,20 +212,20 @@ private fun DesktopPagesDialog(
             ) {
                 Text(
                     text = cancelLabel,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 13.sp,
                 )
             }
             DesktopHoverPill(
                 enabled = error == null,
                 onClick = { onConfirm(from, to) },
-                containerColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.15f),
-                hoverOverlayColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                containerColor = COUITheme.colorScheme.primary.copy(alpha = 0.15f),
+                hoverOverlayColor = COUITheme.colorScheme.primary.copy(alpha = 0.12f),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 7.dp),
             ) {
                 Text(
                     text = confirmLabel,
-                    color = if (error == null) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = if (error == null) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                 )

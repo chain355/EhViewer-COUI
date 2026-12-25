@@ -18,8 +18,8 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import eu.kanade.tachiyomi.ui.reader.viewer.NavigationRegions
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun NavigationOverlay(
@@ -33,7 +33,7 @@ fun NavigationOverlay(
         exit = fadeOut(AnimationSpec),
     ) {
         BoxWithConstraints(modifier) {
-            val fontSize = MiuixTheme.textStyles.title2.fontSize
+            val fontSize = COUITheme.textStyles.displayXS.fontSize
             val style = TextStyle(
                 color = Color.White,
                 fontSize = fontSize,

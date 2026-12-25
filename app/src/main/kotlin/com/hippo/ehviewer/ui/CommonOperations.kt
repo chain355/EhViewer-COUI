@@ -83,14 +83,14 @@ import moe.tarsin.string
 import moe.tarsin.tip
 import okio.Path
 import splitties.init.appCtx
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
-import top.yukonga.miuix.kmp.icon.symbol.MoveFile
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
+import io.github.suqi8.coui.kmp.icon.extended.MoveFile
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private fun removeNoMediaFile(downloadDir: Path) {
     (downloadDir / ".nomedia").delete()
@@ -114,7 +114,7 @@ suspend fun keepNoMediaFileStatus(downloadDir: Path = downloadLocation, mediaSca
     }
 }
 
-fun getFavoriteIcon(favorited: Boolean) = UiIcon.Symbol(if (favorited) MiuixIcons.Symbol.FavoritesFill else MiuixIcons.Symbol.Favorites)
+fun getFavoriteIcon(favorited: Boolean) = UiIcon.Symbol(if (favorited) COUIIcons.FavoritesFill else COUIIcons.Favorites)
 
 context(_: DialogState, _: MainActivity)
 suspend fun startDownload(forceDefault: Boolean, vararg galleryInfos: BaseGalleryInfo) {
@@ -283,19 +283,19 @@ suspend fun doGalleryInfoAction(info: BaseGalleryInfo) {
     val items = buildList {
         add(UiIcon.Vector(EhIcons.Default.MenuBook) to R.string.read)
         val download = if (downloaded) {
-            UiIcon.Symbol(MiuixIcons.Symbol.Delete) to R.string.delete_downloads
+            UiIcon.Symbol(COUIIcons.Delete) to R.string.delete_downloads
         } else {
-            UiIcon.Symbol(MiuixIcons.Symbol.Download) to R.string.download
+            UiIcon.Symbol(COUIIcons.Download) to R.string.download
         }
         add(download)
         val favorite = if (favorited) {
             UiIcon.Vector(EhIcons.Default.HeartBroken) to R.string.remove_from_favourites
         } else {
-            UiIcon.Symbol(MiuixIcons.Symbol.Favorites) to R.string.add_to_favourites
+            UiIcon.Symbol(COUIIcons.Favorites) to R.string.add_to_favourites
         }
         add(favorite)
         if (downloaded) {
-            add(UiIcon.Symbol(MiuixIcons.Symbol.MoveFile) to R.string.download_move_dialog_title)
+            add(UiIcon.Symbol(COUIIcons.MoveFile) to R.string.download_move_dialog_title)
         }
     }
     val selected = awaitSelectItemWithIcon(items, EhUtils.getSuitableTitle(info))
@@ -339,7 +339,7 @@ private suspend fun confirmRemoveDownload(text: String): Boolean {
         Column {
             Text(
                 text = text,
-                style = MiuixTheme.textStyles.title4,
+                style = COUITheme.textStyles.headlineS,
             )
             Spacer(modifier = Modifier.height(16.dp))
             LabeledCheckbox(

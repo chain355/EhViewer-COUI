@@ -1,5 +1,6 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,26 +50,27 @@ import com.hippo.ehviewer.ui.titleRes
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.icon.symbol.Lock
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Tune
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.icon.extended.Lock
+import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.Tune
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
-    val colorScheme = MiuixTheme.colorScheme
+    val scrollBehavior = COUIScrollBehavior()
+    val colorScheme = COUITheme.colorScheme
     val backdrop = rememberBlurBackdrop()
 
     Scaffold(
@@ -80,9 +82,8 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
             ) {
                 TopAppBar(
                     title = stringResource(id = R.string.settings),
-                    navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard,
                 )
             }
         },
@@ -90,8 +91,7 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorScheme.surface)
-                .blurBackdropSource(backdrop),
+                .background(colorScheme.backgroundWithCard),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -102,13 +102,9 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                     // padding 必须位于滚动修饰符之后：作为滚动内容的内边距，内容才能滚入顶栏下方供毛玻璃采样
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
             ) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group{
                     PreferenceHeader(
                         icon = UiIcon.Vector(EhIcons.Default.SadPanda),
                         title = R.string.settings_eh,
@@ -116,42 +112,38 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Download),
+                        icon = UiIcon.Symbol(COUIIcons.Download),
                         title = R.string.settings_download,
                         childRoute = DownloadScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Lock),
+                        icon = UiIcon.Symbol(COUIIcons.Lock),
                         title = R.string.settings_privacy,
                         childRoute = PrivacyScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Tune),
+                        icon = UiIcon.Symbol(COUIIcons.Tune),
                         title = R.string.settings_advanced,
                         childRoute = AdvancedScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Info),
+                        icon = UiIcon.Symbol(COUIIcons.Info),
                         title = R.string.settings_about,
                         childRoute = AboutScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = UiIcon.Symbol(MiuixIcons.Symbol.More),
+                        icon = UiIcon.Symbol(COUIIcons.More),
                         title = R.string.desktop_nav_items_title,
                         childRoute = BottomNavItemsScreenDestination,
                         navigator = navigator,
                     )
                 }
                 // 大屏导航栏样式：平板/横屏下可在侧边栏与悬浮底栏间切换，Auto 按窗口尺寸判定
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group{
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.desktop_nav_bar_style),
                         summary = stringResource(id = R.string.desktop_nav_bar_style_summary),
@@ -167,15 +159,8 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                     config.order.filter { it in config.hidden }
                 }
                 if (hiddenNavItems.isNotEmpty()) {
-                    SmallTitle(
-                        text = stringResource(id = R.string.settings_hidden_pages),
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                    )
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                    ) {
+                    Group(title = stringResource(id = R.string.settings_hidden_pages),
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),){
                         hiddenNavItems.forEach { item ->
                             ArrowPreference(
                                 title = stringResource(id = item.titleRes),
@@ -183,7 +168,7 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                                     UiIconRenderer(
                                         icon = item.icon(),
                                         contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.primary,
+                                        tint = COUITheme.colorScheme.primary,
                                     )
                                 },
                                 onClick = { navigator.navigate(item.direction) },

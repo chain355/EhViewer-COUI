@@ -16,6 +16,7 @@ import com.hippo.ehviewer.download.archiveFile
 import com.hippo.ehviewer.download.downloadDir
 import com.hippo.ehviewer.download.downloadLocation
 import moe.tarsin.coroutines.runSuspendCatching
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class CleanResult(
     val deadDownloadsCount: Int,
@@ -87,21 +88,25 @@ object StorageCleaner {
     }
 
     suspend fun vacuumDatabases(): Boolean = withIOContext {
-        val r1 = runCatching { EhDB.vacuumDB() }.isSuccess
-        val r2 = runCatching {
-            EhApplication.searchDatabase.useWriterConnection { conn ->
-                conn.execSQL("PRAGMA wal_checkpoint(FULL)")
-                conn.execSQL("VACUUM")
-            }
-        }.isSuccess
+        val r1 = withTimeoutOrNull(20_000L) { runCatching { EhDB.vacuumDB() }.isSuccess } ?: false
+        val r2 = withTimeoutOrNull(20_000L) {
+            runCatching {
+                EhApplication.searchDatabase.useWriterConnection { conn ->
+                    conn.execSQL("PRAGMA wal_checkpoint(FULL)")
+                    conn.execSQL("VACUUM")
+                }
+            }.isSuccess
+        } ?: false
         // 两个数据库都必须整理成功才算成功，否则其中一个的失败会被另一个掩盖
         r1 && r2
     }
 
     suspend fun performDeepClean(): CleanResult = withIOContext {
+        com.hippo.ehviewer.util.AppLog.log("StorageCleaner", "开始深度存储清理")
         cleanCache()
         val deadCount = cleanDeadDownloads()
         val vacuumOk = vacuumDatabases()
+        com.hippo.ehviewer.util.AppLog.log("StorageCleaner", "深度存储清理完成 dead=$deadCount vacuum=$vacuumOk")
         CleanResult(deadDownloadsCount = deadCount, vacuumSuccess = vacuumOk)
     }
 }

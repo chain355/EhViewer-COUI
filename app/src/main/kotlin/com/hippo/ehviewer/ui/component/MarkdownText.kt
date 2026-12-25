@@ -36,8 +36,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ehviewer.core.ui.component.SquircleShape
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 /**
  * 官方 Miuix / HyperOS 视觉规范 Markdown 杂志感富文本排版组件。
@@ -72,26 +72,26 @@ fun MarkdownText(
                                     .width(3.5.dp)
                                     .height(if (block.level == 1) 18.dp else 15.dp)
                                     .clip(SquircleShape(2.dp))
-                                    .background(MiuixTheme.colorScheme.primary),
+                                    .background(COUITheme.colorScheme.primary),
                             )
                         }
                         Text(
                             text = buildAnnotatedContent(block.text),
                             style = when (block.level) {
-                                1 -> MiuixTheme.textStyles.title3.copy(
+                                1 -> COUITheme.textStyles.headlineM.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = (baseFontSize + 4).sp,
                                 )
-                                2 -> MiuixTheme.textStyles.title4.copy(
+                                2 -> COUITheme.textStyles.headlineS.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = (baseFontSize + 2).sp,
                                 )
-                                else -> MiuixTheme.textStyles.body1.copy(
+                                else -> COUITheme.textStyles.bodyXL.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = (baseFontSize + 1).sp,
                                 )
                             },
-                            color = if (block.level <= 2) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
+                            color = if (block.level <= 2) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelPrimary,
                         )
                     }
                 }
@@ -100,7 +100,7 @@ fun MarkdownText(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(SquircleShape(8.dp))
-                            .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.45f))
+                            .background(COUITheme.colorScheme.cardBackground.copy(alpha = 0.45f))
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -109,16 +109,16 @@ fun MarkdownText(
                                 .width(3.dp)
                                 .height(16.dp)
                                 .clip(SquircleShape(1.5.dp))
-                                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.7f)),
+                                .background(COUITheme.colorScheme.primary.copy(alpha = 0.7f)),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = buildAnnotatedContent(block.text),
-                            style = MiuixTheme.textStyles.body2.copy(
+                            style = COUITheme.textStyles.bodyL.copy(
                                 fontSize = baseFontSize.sp,
                                 lineHeight = (baseFontSize + 6).sp,
                             ),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            color = COUITheme.colorScheme.labelSecondaryVariant,
                         )
                     }
                 }
@@ -134,15 +134,15 @@ fun MarkdownText(
                                 .padding(top = 7.dp, end = 8.dp)
                                 .size(5.dp)
                                 .clip(CircleShape)
-                                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.85f)),
+                                .background(COUITheme.colorScheme.primary.copy(alpha = 0.85f)),
                         )
                         Text(
                             text = buildAnnotatedContent(block.text),
-                            style = MiuixTheme.textStyles.body2.copy(
+                            style = COUITheme.textStyles.bodyL.copy(
                                 fontSize = baseFontSize.sp,
                                 lineHeight = (baseFontSize + 6).sp,
                             ),
-                            color = MiuixTheme.colorScheme.onSurface,
+                            color = COUITheme.colorScheme.labelPrimary,
                         )
                     }
                 }
@@ -155,36 +155,36 @@ fun MarkdownText(
                     ) {
                         Text(
                             text = "${block.number}. ",
-                            style = MiuixTheme.textStyles.body2.copy(
+                            style = COUITheme.textStyles.bodyL.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = baseFontSize.sp,
                                 lineHeight = (baseFontSize + 6).sp,
                             ),
-                            color = MiuixTheme.colorScheme.primary,
+                            color = COUITheme.colorScheme.primary,
                         )
                         Text(
                             text = buildAnnotatedContent(block.text),
-                            style = MiuixTheme.textStyles.body2.copy(
+                            style = COUITheme.textStyles.bodyL.copy(
                                 fontSize = baseFontSize.sp,
                                 lineHeight = (baseFontSize + 6).sp,
                             ),
-                            color = MiuixTheme.colorScheme.onSurface,
+                            color = COUITheme.colorScheme.labelPrimary,
                         )
                     }
                 }
                 is MarkdownBlock.Paragraph -> {
                     Text(
                         text = buildAnnotatedContent(block.text),
-                        style = MiuixTheme.textStyles.body2.copy(
+                        style = COUITheme.textStyles.bodyL.copy(
                             fontSize = baseFontSize.sp,
                             lineHeight = (baseFontSize + 6).sp,
                         ),
-                        color = MiuixTheme.colorScheme.onSurface,
+                        color = COUITheme.colorScheme.labelPrimary,
                     )
                 }
                 is MarkdownBlock.Divider -> {
                     // 柔和向两侧渐隐的微质感渐变分割线
-                    val dividerColor = MiuixTheme.colorScheme.dividerLine
+                    val dividerColor = COUITheme.colorScheme.divider
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -222,7 +222,7 @@ fun MarkdownText(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(SquircleShape(8.dp))
-                                .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.35f))
+                                .background(COUITheme.colorScheme.cardBackground.copy(alpha = 0.35f))
                                 .horizontalScroll(scrollState),
                         ) {
                             Column(
@@ -234,7 +234,7 @@ fun MarkdownText(
                                 Row(
                                     modifier = Modifier
                                         .clip(SquircleShape(6.dp))
-                                        .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                        .background(COUITheme.colorScheme.primary.copy(alpha = 0.12f))
                                         .padding(horizontal = TableRowHorizontalPadding, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -243,11 +243,11 @@ fun MarkdownText(
                                         val widthDp = colWidths.getOrElse(colIndex) { 100f }.dp
                                         Text(
                                             text = buildAnnotatedContent(header),
-                                            style = MiuixTheme.textStyles.body2.copy(
+                                            style = COUITheme.textStyles.bodyL.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = baseFontSize.sp,
                                             ),
-                                            color = MiuixTheme.colorScheme.primary,
+                                            color = COUITheme.colorScheme.primary,
                                             modifier = Modifier.width(widthDp),
                                         )
                                     }
@@ -255,7 +255,7 @@ fun MarkdownText(
                                 // 数据行
                                 block.rows.forEachIndexed { rowIndex, row ->
                                     val rowBg = if (rowIndex % 2 == 1) {
-                                        MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.25f)
+                                        COUITheme.colorScheme.cardBackground.copy(alpha = 0.25f)
                                     } else {
                                         Color.Transparent
                                     }
@@ -272,11 +272,11 @@ fun MarkdownText(
                                             val widthDp = colWidths.getOrElse(colIndex) { 100f }.dp
                                             Text(
                                                 text = buildAnnotatedContent(cellText),
-                                                style = MiuixTheme.textStyles.body2.copy(
+                                                style = COUITheme.textStyles.bodyL.copy(
                                                     fontSize = (baseFontSize - 1).sp,
                                                     lineHeight = (baseFontSize + 5).sp,
                                                 ),
-                                                color = MiuixTheme.colorScheme.onSurface,
+                                                color = COUITheme.colorScheme.labelPrimary,
                                                 modifier = Modifier.width(widthDp),
                                             )
                                         }

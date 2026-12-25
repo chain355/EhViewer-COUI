@@ -5,8 +5,8 @@ import androidx.annotation.StringRes
 import com.hippo.ehviewer.ui.MainActivity
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.ramcosta.composedestinations.spec.Direction
-import top.yukonga.miuix.kmp.basic.SnackbarDuration
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarDuration
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 
 context(nav: DestinationsNavigator)
 fun navigate(direction: Direction) = nav.navigate(direction)

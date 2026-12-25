@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -31,7 +32,7 @@ import arrow.core.some
 import coil3.compose.AsyncImage
 import coil3.network.HttpException
 import com.ehviewer.core.i18n.R
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.RollingNumber
 import com.ehviewer.core.ui.component.RollingNumberPlaceholder
 import com.ehviewer.core.util.launch
@@ -57,18 +58,18 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import moe.tarsin.coroutines.runSwallowingWithUI
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Contacts
-import top.yukonga.miuix.kmp.icon.symbol.RemoveContact
-import top.yukonga.miuix.kmp.icon.symbol.Reset
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.LinearProgressIndicator
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Contacts
+import io.github.suqi8.coui.kmp.icon.extended.RemoveContact
+import io.github.suqi8.coui.kmp.icon.extended.Reset
 
 private val limitScope = CoroutineScope(Dispatchers.IO)
 private val refreshEvent = MutableSharedFlow<Unit>()
@@ -93,7 +94,7 @@ fun AvatarIcon() {
     if (hasSignedIn) {
         val placeholder = stringResource(id = R.string.please_wait)
         val result by limitFlow.collectAsState()
-        IconButton(
+        TopBarIconButton(
             onClick = {
                 launch {
                     refreshEvent.emit(Unit)
@@ -164,8 +165,8 @@ fun AvatarIcon() {
                                                 colors = ButtonDefaults.buttonColorsPrimary(),
                                                 modifier = Modifier.align(Alignment.CenterHorizontally),
                                             ) {
-                                                MiuixSymbolIcon(
-                                                    symbol = MiuixIcons.Symbol.Reset,
+                                                CouiIcon(
+                                                    symbol = COUIIcons.Reset,
                                                     contentDescription = stringResource(id = R.string.reset),
                                                 )
                                                 Spacer(modifier = Modifier.size(4.dp))
@@ -183,7 +184,7 @@ fun AvatarIcon() {
             val avatar by Settings.avatar.collectAsState()
             AnimatedContent(targetState = avatar == null) { noAvatar ->
                 if (noAvatar) {
-                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Contacts, contentDescription = null)
+                    CouiIcon(symbol = COUIIcons.Contacts, contentDescription = null)
                 } else {
                     AsyncImage(
                         model = avatar,
@@ -201,19 +202,19 @@ fun AvatarIcon() {
             }
         }
     } else {
-        IconButton(
+        TopBarIconButton(
             onClick = {
                 launch {
                     awaitConfirmationOrCancel(
                         confirmText = R.string.sign_in,
                         showCancelButton = false,
-                        text = { Text(text = stringResource(id = R.string.settings_eh_identity_cookies_guest)) },
+                        text = { Text(text = stringResource(id = R.string.settings_eh_identity_cookies_guest), modifier = Modifier.padding(top = 16.dp)) },
                     )
                     EhUtils.signOut()
                 }
             },
         ) {
-            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.RemoveContact, contentDescription = null)
+            CouiIcon(symbol = COUIIcons.RemoveContact, contentDescription = null)
         }
     }
 }

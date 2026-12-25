@@ -21,9 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.hippo.ehviewer.client.parser.Torrent
 import com.hippo.ehviewer.client.parser.format
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun TorrentList(
@@ -36,8 +36,8 @@ fun TorrentList(
         modifier = modifier.padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = title, style = MiuixTheme.textStyles.title3)
-        val labelStyle = MiuixTheme.textStyles.footnote1
+        Text(text = title, style = COUITheme.textStyles.headlineM)
+        val labelStyle = COUITheme.textStyles.bodyS
         LazyColumn(
             contentPadding = PaddingValues(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -53,7 +53,7 @@ fun TorrentList(
                             spacing = MarqueeSpacing(16.dp),
                             velocity = 60.dp,
                         ),
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -62,7 +62,7 @@ fun TorrentList(
                         Text(
                             text = it.posted,
                             modifier = Modifier.weight(2.5f),
-                            color = if (it.outdated) MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.onSurfaceSecondary,
+                            color = if (it.outdated) COUITheme.colorScheme.error else COUITheme.colorScheme.labelSecondary,
                             style = labelStyle,
                         )
                         Text(

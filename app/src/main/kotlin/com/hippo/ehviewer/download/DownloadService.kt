@@ -15,6 +15,7 @@
  */
 package com.hippo.ehviewer.download
 
+import com.hippo.ehviewer.util.AppLog
 import android.Manifest
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
@@ -32,6 +33,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.content.ContextCompat
 import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
@@ -71,18 +73,27 @@ class DownloadService :
     private val downloadingNotification by unsafeLazy { initDownloadingNotification() }
     private val downloadedNotification by lazy { initDownloadedNotification() }
     private val fatalNotification by lazy { initFatalNotification() }
-    private val channelId by unsafeLazy { "$packageName.download" }
+    private val channelId by unsafeLazy { "$packageName.download.live" }
 
     override fun onCreate() {
         notifyManager.createNotificationChannel(
-            NotificationChannelCompat.Builder(channelId, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName(getString(R.string.download_service)).build(),
+            NotificationChannelCompat.Builder(channelId, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(getString(R.string.download_service))
+                .setDescription(getString(R.string.download_service_label))
+                .setShowBadge(false)
+                .setSound(null, null)
+                .setVibrationEnabled(false)
+                .build(),
         )
         downloadingNotification.builder.runCatching {
             setContentTitle(getString(R.string.download_service))
                 .setContentText(null)
                 .setSubText(null)
                 .setProgress(0, 0, true)
+                .setShortCriticalText(getString(R.string.download_service).take(7))
+                .setStyle(buildLiveProgressStyle(total = 0, finished = 0, indeterminate = true))
+                .setRequestPromotedOngoing(true)
+                .setOnlyAlertOnce(true)
             val fgType = if (isAtLeastU) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
             ServiceCompat.startForeground(this@DownloadService, ID_DOWNLOADING, build(), fgType)
         }.onFailure {
@@ -130,6 +141,7 @@ class DownloadService :
     private suspend fun handleIntent(intent: Intent?) {
         when (intent?.action) {
             ACTION_START -> {
+                AppLog.log("Download", "收到下载命令: ${intent.action}")
                 val gi = intent.getBundleExtra(KEY_GALLERY_INFO) ?: return
                 val label = intent.getStringExtra(KEY_LABEL)
                 deferredMgr.await().startDownload(decodeFromSavedState(gi), label)
@@ -140,14 +152,42 @@ class DownloadService :
                     deferredMgr.await().startRangeDownload(gidList)
                 }
             }
-            ACTION_START_ALL -> deferredMgr.await().startAllDownload()
-            ACTION_STOP_ALL -> deferredMgr.await().stopAllDownload()
-            ACTION_CLEAR -> clear()
+            ACTION_START_ALL -> {
+                AppLog.log("Download", "开始全部下载")
+                deferredMgr.await().startAllDownload()
+            }
+            ACTION_STOP_ALL -> {
+                AppLog.log("Download", "停止全部下载")
+                deferredMgr.await().stopAllDownload()
+            }
+            ACTION_CLEAR -> {
+                AppLog.log("Download", "清理下载记录")
+                clear()
+            }
         }
         checkStopSelf()
     }
 
     override fun onBind(intent: Intent) = null
+
+private fun buildLiveProgressStyle(
+    total: Int,
+    finished: Int,
+    indeterminate: Boolean,
+): NotificationCompat.ProgressStyle {
+    val isIndeterminate = indeterminate || total <= 0 || finished < 0
+    val percent = if (isIndeterminate) 0 else ((finished.toLong() * 100L) / total.toLong()).toInt().coerceIn(0, 100)
+    val tracker = if (isIndeterminate) null else IconCompat.createWithResource(
+        this@DownloadService.applicationContext,
+        android.R.drawable.stat_sys_download,
+    )
+    return DownloadLiveUpdate.progressStyle(
+        true,
+        isIndeterminate,
+        percent,
+        tracker,
+    )
+}
 
     private fun initDownloadingNotification(): NotificationHandler {
         val stopAllIntent = Intent(this, DownloadService::class.java)
@@ -159,6 +199,10 @@ class DownloadService :
             .setOngoing(true)
             .setAutoCancel(false)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setOnlyAlertOnce(true)
+            .setRequestPromotedOngoing(true)
+            .setShortCriticalText(getString(R.string.download_service).take(7))
+            .setStyle(buildLiveProgressStyle(total = 0, finished = 0, indeterminate = true))
             .addAction(
                 com.hippo.ehviewer.R.drawable.v_pause_x24,
                 getString(R.string.stat_download_action_stop_all),
@@ -240,6 +284,9 @@ class DownloadService :
                 .setContentText(null)
                 .setSubText(null)
                 .setProgress(0, 0, true)
+                .setShortCriticalText(getString(R.string.download_service).take(7))
+                .setStyle(buildLiveProgressStyle(total = 0, finished = 0, indeterminate = true))
+                .setRequestPromotedOngoing(true)
                 .setContentIntent(piActivity)
             startForeground()
         }
@@ -255,12 +302,20 @@ class DownloadService :
         } else {
             getString(R.string.download_speed_text, speedText)
         }
+        val determinate = info.total > 0 && info.finished >= 0
+        val percent = if (determinate) {
+            ((info.finished.toLong() * 100L) / info.total.toLong()).toInt().coerceIn(0, 100)
+        } else {
+            0
+        }
         downloadingNotification.run {
             builder.setContentTitle(EhUtils.getSuitableTitle(info))
                 .setContentText(text)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setSubText(if (info.total == -1 || info.finished == -1) null else info.finished.toString() + "/" + info.total)
-                .setProgress(info.total, info.finished, false)
+                .setSubText(if (!determinate) null else "${info.finished}/${info.total}")
+                .setProgress(if (determinate) 100 else 0, percent, !determinate)
+                .setShortCriticalText(if (determinate) "$percent%" else getString(R.string.download_service).take(7))
+                .setStyle(buildLiveProgressStyle(info.total, info.finished, !determinate))
+                .setRequestPromotedOngoing(true)
             startForeground()
         }
     }

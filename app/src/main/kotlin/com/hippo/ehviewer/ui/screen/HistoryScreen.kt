@@ -40,7 +40,7 @@ import androidx.paging.map
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.DismissDeleteBackground
 import com.ehviewer.core.ui.component.FastScrollLazyColumn
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.dismissDeleteAction
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.big.History
@@ -65,12 +65,13 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import moe.tarsin.navigate
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
@@ -79,7 +80,7 @@ fun AnimatedVisibilityScope.HistoryScreen(navigator: DestinationsNavigator) = Sc
     val hint = stringResource(R.string.search_bar_hint, title)
     val animateItems by Settings.animateItems.collectAsState()
 
-    var searchBarExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchBarExpanded by remember { mutableStateOf(false) }
     var searchBarOffsetY by remember { mutableIntStateOf(0) }
     var keyword by rememberSaveable { mutableStateOf("") }
 
@@ -114,7 +115,7 @@ fun AnimatedVisibilityScope.HistoryScreen(navigator: DestinationsNavigator) = Sc
         searchFieldHint = hint,
         searchBarOffsetY = { searchBarOffsetY },
         trailingIcon = {
-            IconButton(
+            TopBarIconButton(
                 onClick = {
                     launch {
                         awaitConfirmationOrCancel(
@@ -128,7 +129,7 @@ fun AnimatedVisibilityScope.HistoryScreen(navigator: DestinationsNavigator) = Sc
                     }
                 },
             ) {
-                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Delete, contentDescription = null)
+                CouiIcon(symbol = COUIIcons.Delete, contentDescription = null)
             }
         },
     ) { paddingValues ->
@@ -206,7 +207,7 @@ fun AnimatedVisibilityScope.HistoryScreen(navigator: DestinationsNavigator) = Sc
                         imageVector = EhIcons.Big.Default.History,
                         contentDescription = null,
                         modifier = Modifier.padding(16.dp),
-                        tint = MiuixTheme.colorScheme.primary,
+                        tint = COUITheme.colorScheme.primary,
                     )
                     val emptyHint = if (keyword.isEmpty()) {
                         stringResource(id = R.string.no_history)
@@ -215,7 +216,7 @@ fun AnimatedVisibilityScope.HistoryScreen(navigator: DestinationsNavigator) = Sc
                     }
                     Text(
                         text = emptyHint,
-                        style = MiuixTheme.textStyles.title2,
+                        style = COUITheme.textStyles.displayXS,
                     )
                 }
             }

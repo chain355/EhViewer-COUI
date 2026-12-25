@@ -76,14 +76,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 大画廊的详情页会分页（?p=N）：最多追这么多页，防异常页面导致无限抓取
 private const val MAX_DETAIL_PAGES = 10
@@ -298,7 +298,7 @@ fun ReaderScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MiuixTheme.colorScheme.background)
+                .background(COUITheme.colorScheme.background)
                 .onPreviewKeyEvent { event ->
                     // 阅读器键盘翻页：←/→ 与 PageUp/PageDown/Space 相对翻页（随阅读方向反转）、Home/End 恒跳首/末页
                     // （仅 KeyDown 响应一次；跳页输入框打开时让位给文本编辑）
@@ -374,7 +374,7 @@ fun ReaderScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MiuixTheme.colorScheme.surface)
+                    .background(COUITheme.colorScheme.backgroundWithCard)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -386,14 +386,14 @@ fun ReaderScreen(
                         .pointerHoverIcon(PointerIcon.Hand),
                 ) {
                     MiuixSymbolIcon(
-                        symbol = MiuixIcons.Symbol.Back,
+                        symbol = COUIIcons.Back,
                         contentDescription = stringResource(MR.strings.desktop_a11y_back),
-                        tint = MiuixTheme.colorScheme.onSurface,
+                        tint = COUITheme.colorScheme.labelPrimary,
                     )
                 }
                 Text(
                     text = displayTitle,
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -405,12 +405,12 @@ fun ReaderScreen(
                             jumpFieldState.setTextAndPlaceCursorAtEnd(page.toString())
                             showJumpInput = !showJumpInput
                         },
-                        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     ) {
                         Text(
                             text = stringResource(MR.strings.desktop_reader_page_progress, page, pageLinks.size),
-                            color = MiuixTheme.colorScheme.onSurface,
+                            color = COUITheme.colorScheme.labelPrimary,
                             fontSize = 12.sp,
                         )
                     }
@@ -429,7 +429,7 @@ fun ReaderScreen(
                     Row(
                         modifier = Modifier
                             .clip(SquircleShape(8.dp))
-                            .background(MiuixTheme.colorScheme.surfaceContainerHighest)
+                            .background(COUITheme.colorScheme.surfaceContainerHighest)
                             .padding(start = 6.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -460,25 +460,25 @@ fun ReaderScreen(
                         )
                         DesktopHoverPill(
                             onClick = { executeJump() },
-                            containerColor = MiuixTheme.colorScheme.primary,
+                            containerColor = COUITheme.colorScheme.primary,
                             hoverOverlayColor = Color.White.copy(alpha = 0.12f),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         ) {
                             Text(
                                 text = stringResource(MR.strings.go_to),
-                                color = MiuixTheme.colorScheme.onPrimary,
+                                color = COUITheme.colorScheme.labelOnColor,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
                         DesktopHoverPill(
                             onClick = { showJumpInput = false },
-                            containerColor = MiuixTheme.colorScheme.surfaceContainer,
+                            containerColor = COUITheme.colorScheme.cardBackground,
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                         ) {
                             Text(
                                 text = stringResource(MR.strings.desktop_action_cancel),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                color = COUITheme.colorScheme.labelSecondaryVariant,
                                 fontSize = 12.sp,
                             )
                         }
@@ -488,7 +488,7 @@ fun ReaderScreen(
                     onClick = {
                         DesktopSettings.readingDirection.value = readingDirection.toggle().name
                     },
-                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(
@@ -497,7 +497,7 @@ fun ReaderScreen(
                         } else {
                             stringResource(MR.strings.settings_reading_direction_ltr)
                         },
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -509,9 +509,9 @@ fun ReaderScreen(
                         .pointerHoverIcon(PointerIcon.Hand),
                 ) {
                     MiuixSymbolIcon(
-                        symbol = MiuixIcons.Symbol.Close1,
+                        symbol = COUIIcons.Close,
                         contentDescription = stringResource(MR.strings.desktop_a11y_close),
-                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        tint = COUITheme.colorScheme.labelSecondaryVariant,
                     )
                 }
             }
@@ -658,7 +658,7 @@ fun ReaderScreen(
                     linksState != null && imageState == null -> Box(
                         modifier = Modifier
                             .clip(SquircleShape(12.dp))
-                            .background(MiuixTheme.colorScheme.surface.copy(alpha = 0.85f))
+                            .background(COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.85f))
                             .padding(horizontal = 24.dp, vertical = 20.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -669,21 +669,21 @@ fun ReaderScreen(
                             Text(
                                 text = linksState!!,
                                 color = if (linksStateIsError) {
-                                    MiuixTheme.colorScheme.error
+                                    COUITheme.colorScheme.error
                                 } else {
-                                    MiuixTheme.colorScheme.onSurface
+                                    COUITheme.colorScheme.labelPrimary
                                 },
                                 fontSize = 13.sp,
                             )
                             if (linksStateIsError) {
                                 DesktopHoverPill(
                                     onClick = { linksReloadKey += 1 },
-                                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                                 ) {
                                     Text(
                                         text = retryLabel,
-                                        color = MiuixTheme.colorScheme.primary,
+                                        color = COUITheme.colorScheme.primary,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
                                     )
@@ -694,7 +694,7 @@ fun ReaderScreen(
                     imageState != null -> Box(
                         modifier = Modifier
                             .clip(SquircleShape(12.dp))
-                            .background(MiuixTheme.colorScheme.surface.copy(alpha = 0.85f))
+                            .background(COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.85f))
                             .padding(horizontal = 24.dp, vertical = 20.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -705,9 +705,9 @@ fun ReaderScreen(
                             Text(
                                 text = imageState!!,
                                 color = if (imageStateIsError) {
-                                    MiuixTheme.colorScheme.error
+                                    COUITheme.colorScheme.error
                                 } else {
-                                    MiuixTheme.colorScheme.onSurface
+                                    COUITheme.colorScheme.labelPrimary
                                 },
                                 fontSize = 13.sp,
                             )
@@ -715,12 +715,12 @@ fun ReaderScreen(
                             if (imageStateIsError) {
                                 DesktopHoverPill(
                                     onClick = { reloadKey += 1 },
-                                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                                 ) {
                                     Text(
                                         text = retryLabel,
-                                        color = MiuixTheme.colorScheme.primary,
+                                        color = COUITheme.colorScheme.primary,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
                                     )
@@ -731,13 +731,13 @@ fun ReaderScreen(
                     else -> Box(
                         modifier = Modifier
                             .clip(SquircleShape(8.dp))
-                            .background(MiuixTheme.colorScheme.surface.copy(alpha = 0.75f))
+                            .background(COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.75f))
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = loadingText,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            color = COUITheme.colorScheme.labelSecondaryVariant,
                             fontSize = 13.sp,
                         )
                     }
@@ -748,7 +748,7 @@ fun ReaderScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MiuixTheme.colorScheme.surface)
+                    .background(COUITheme.colorScheme.backgroundWithCard)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -764,12 +764,12 @@ fun ReaderScreen(
                             jumpFieldState.setTextAndPlaceCursorAtEnd(page.toString())
                             showJumpInput = !showJumpInput
                         },
-                        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     ) {
                         Text(
                             text = "$page / ${pageLinks.size}",
-                            color = MiuixTheme.colorScheme.onSurface,
+                            color = COUITheme.colorScheme.labelPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                         )
@@ -840,18 +840,18 @@ private fun ReaderNavPill(
         enabled = enabled,
         shape = SquircleShape(8.dp),
         containerColor = if (enabled) {
-            MiuixTheme.colorScheme.surfaceContainerHighest
+            COUITheme.colorScheme.surfaceContainerHighest
         } else {
-            MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
+            COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
         },
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
     ) { _ ->
         Text(
             text = text,
             color = if (enabled) {
-                MiuixTheme.colorScheme.primary
+                COUITheme.colorScheme.primary
             } else {
-                MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.4f)
+                COUITheme.colorScheme.labelSecondaryVariant.copy(alpha = 0.4f)
             },
             fontSize = 13.sp,
         )

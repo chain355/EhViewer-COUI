@@ -25,7 +25,7 @@ import com.ehviewer.core.shell.list.FilterActionSpec
 import com.ehviewer.core.shell.list.FilterDropdownSpec
 import com.ehviewer.core.shell.list.FilterToggleSpec
 import com.ehviewer.core.shell.list.SearchFilterPanel
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.util.launch
 import com.ehviewer.core.util.toIntOrDefault
 import com.hippo.ehviewer.client.EhTagDatabase
@@ -33,12 +33,12 @@ import com.hippo.ehviewer.client.EhUtils
 import com.hippo.ehviewer.ui.tools.DialogState
 import com.hippo.ehviewer.ui.tools.awaitResult
 import kotlinx.coroutines.CoroutineScope
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private val categoryTable = arrayOf(
     EhUtils.DOUJINSHI to R.string.doujinshi,
@@ -170,7 +170,7 @@ fun SearchFilter(
                                     )
                                     Text(
                                         text = stringResource(id = R.string.search_sp_to),
-                                        color = MiuixTheme.colorScheme.onSurface,
+                                        color = COUITheme.colorScheme.labelPrimary,
                                     )
                                     TextField(
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -183,7 +183,7 @@ fun SearchFilter(
                                     )
                                     Text(
                                         text = stringResource(id = R.string.search_sp_suffix),
-                                        color = MiuixTheme.colorScheme.onSurface,
+                                        color = COUITheme.colorScheme.labelPrimary,
                                     )
                                 }
                                 if (error != null) {
@@ -192,16 +192,16 @@ fun SearchFilter(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
-                                        MiuixSymbolIcon(
-                                            symbol = MiuixIcons.Symbol.Info,
+                                        CouiIcon(
+                                            symbol = COUIIcons.Info,
                                             contentDescription = null,
-                                            tint = MiuixTheme.colorScheme.error,
+                                            tint = COUITheme.colorScheme.error,
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Text(
                                             text = error,
-                                            color = MiuixTheme.colorScheme.error,
-                                            style = MiuixTheme.textStyles.body2,
+                                            color = COUITheme.colorScheme.error,
+                                            style = COUITheme.textStyles.bodyL,
                                         )
                                     }
                                 }

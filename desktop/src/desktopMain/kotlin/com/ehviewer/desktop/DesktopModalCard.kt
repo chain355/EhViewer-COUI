@@ -42,12 +42,12 @@ import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.VerticalScrollbar
 import dev.icerock.moko.resources.compose.stringResource
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 桌面模态对话框统一骨架：半透明遮罩点击关闭 + Miuix surface 超椭圆 Squircle 卡片 + 标题行与关闭钮。
 // 内容区限高滚动：卡片整体不超过窗口，标题与关闭钮恒可见，调用方内容再多也无需自处理溢出。
@@ -85,7 +85,7 @@ fun DesktopModalCard(
             modifier = modifier
                 .width(cardWidth)
                 .clip(SquircleShape(16.dp))
-                .background(MiuixTheme.colorScheme.surface)
+                .background(COUITheme.colorScheme.backgroundWithCard)
                 // A real nested click target keeps card clicks from dismissing the scrim while
                 // still allowing child buttons to receive and handle their own clicks.
                 .clickable(onClick = {}),
@@ -101,7 +101,7 @@ fun DesktopModalCard(
                     text = title,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                 )
                 IconButton(
                     onClick = onDismiss,
@@ -110,13 +110,13 @@ fun DesktopModalCard(
                         .pointerHoverIcon(PointerIcon.Hand),
                 ) {
                     MiuixSymbolIcon(
-                        symbol = MiuixIcons.Symbol.Close1,
+                        symbol = COUIIcons.Close,
                         contentDescription = stringResource(MR.strings.desktop_a11y_close),
-                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        tint = COUITheme.colorScheme.labelSecondaryVariant,
                     )
                 }
             }
-            HorizontalDivider(color = MiuixTheme.colorScheme.outline.copy(alpha = 0.15f))
+            HorizontalDivider(color = COUITheme.colorScheme.outline.copy(alpha = 0.15f))
             // 内容区限高滚动并挂载 Miuix 配色滚动条（由根节点 LocalScrollbarStyle 提供样式），仅在内容溢出时挂载避免不可滚动弹窗出现全高假滚动条
             val contentScrollState = rememberScrollState()
             Row(modifier = Modifier.fillMaxWidth()) {

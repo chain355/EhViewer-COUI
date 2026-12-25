@@ -29,8 +29,8 @@ import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.client.EhTagDatabase
 import com.hippo.ehviewer.collectAsState
 import com.hippo.ehviewer.ui.tools.includeFontPadding
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 context(_: Context)
@@ -74,8 +74,8 @@ fun GalleryTags(
                                 Text(
                                     text = vote.display,
                                     modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 2.dp),
-                                    color = MiuixTheme.colorScheme.error,
-                                    style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp),
+                                    color = COUITheme.colorScheme.error,
+                                    style = COUITheme.textStyles.bodyXS.copy(fontSize = 10.sp),
                                 )
                             }
                         }
@@ -95,14 +95,14 @@ private fun BaseRoundText(
     isGroup: Boolean = false,
 ) {
     val bgColor = if (isGroup) {
-        MiuixTheme.colorScheme.primaryContainer
+        COUITheme.colorScheme.containerTheme
     } else {
-        MiuixTheme.colorScheme.surfaceContainerHigh
+        COUITheme.colorScheme.cardPressed
     }
     val contentColor = if (isGroup) {
-        MiuixTheme.colorScheme.onPrimaryContainer
+        COUITheme.colorScheme.primaryText
     } else {
-        MiuixTheme.colorScheme.onSurface
+        COUITheme.colorScheme.labelPrimary
     }
     Box(
         modifier = Modifier
@@ -113,8 +113,8 @@ private fun BaseRoundText(
         Text(
             text = text,
             modifier = modifier.padding(horizontal = 12.dp, vertical = 4.dp).width(IntrinsicSize.Max),
-            color = if (weak) MiuixTheme.colorScheme.onSurfaceVariantSummary else contentColor,
-            style = MiuixTheme.textStyles.footnote1.includeFontPadding,
+            color = if (weak) COUITheme.colorScheme.labelSecondaryVariant else contentColor,
+            style = COUITheme.textStyles.bodyS.includeFontPadding,
             textDecoration = if (solid) TextDecoration.Underline else null,
         )
     }

@@ -29,8 +29,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ehviewer.core.ui.component.SquircleShape
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 桌面端通用悬停胶囊操作钮：Squircle 裁切 + 常态衬底 + primary 半透明悬停叠加 + Hand 光标。
 // 全库"文本胶囊微交互"（评论区操作栏、阅读器导航/跳转、设置字段、详情行动作、预览控制栏）共用同一交互 token，
@@ -42,7 +42,7 @@ internal fun DesktopHoverPill(
     enabled: Boolean = true,
     shape: Shape = SquircleShape(6.dp),
     containerColor: Color = Color.Transparent,
-    hoverOverlayColor: Color = MiuixTheme.colorScheme.primary.copy(alpha = 0.08f),
+    hoverOverlayColor: Color = COUITheme.colorScheme.primary.copy(alpha = 0.08f),
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
     content: @Composable BoxScope.(hovered: Boolean) -> Unit,
 ) {
@@ -74,8 +74,8 @@ internal fun DesktopLiquidGlassPill(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = SquircleShape(32.dp),
-    containerColor: Color = MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
-    borderColor: Color = MiuixTheme.colorScheme.outline.copy(alpha = 0.25f),
+    containerColor: Color = COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+    borderColor: Color = COUITheme.colorScheme.outline.copy(alpha = 0.25f),
     contentPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
     content: @Composable BoxScope.(hovered: Boolean) -> Unit,
 ) {
@@ -88,7 +88,7 @@ internal fun DesktopLiquidGlassPill(
             .background(if (hovered && enabled) containerColor.copy(alpha = 0.95f) else containerColor)
             .border(
                 1.dp,
-                if (hovered && enabled) MiuixTheme.colorScheme.primary.copy(alpha = 0.6f) else borderColor,
+                if (hovered && enabled) COUITheme.colorScheme.primary.copy(alpha = 0.6f) else borderColor,
                 shape,
             )
             .pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
@@ -116,7 +116,7 @@ internal fun DesktopNotificationBubble(
         onClick = onDismiss,
         modifier = modifier,
         shape = SquircleShape(12.dp),
-        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f),
+        containerColor = COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Row(
@@ -125,7 +125,7 @@ internal fun DesktopNotificationBubble(
         ) {
             Text(
                 text = notice.message,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 fontSize = 12.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -135,7 +135,7 @@ internal fun DesktopNotificationBubble(
                 val actionHovered by actionHover.collectIsHoveredAsState()
                 Text(
                     text = notice.actionLabel,
-                    color = MiuixTheme.colorScheme.primary,
+                    color = COUITheme.colorScheme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     textDecoration = if (actionHovered) TextDecoration.Underline else null,

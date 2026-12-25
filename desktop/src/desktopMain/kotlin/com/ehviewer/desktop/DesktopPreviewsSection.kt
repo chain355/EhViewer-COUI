@@ -33,9 +33,9 @@ import com.ehviewer.core.model.V1GalleryPreview
 import com.ehviewer.core.model.V2GalleryPreview
 import com.ehviewer.core.ui.component.SquircleShape
 import dev.icerock.moko.resources.compose.stringResource
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 预览条：详情页预览横向滚动展示。
 // V1 直链直接按框裁切显示；V2 雪碧图按 DesktopPreviewSprite 几何位移裁出单元格。
@@ -57,7 +57,7 @@ fun DesktopPreviewsSection(
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
         Text(
             text = headerText,
-            color = MiuixTheme.colorScheme.primary,
+            color = COUITheme.colorScheme.primary,
             fontWeight = FontWeight.Medium,
         )
         val previews = previewList
@@ -70,18 +70,18 @@ fun DesktopPreviewsSection(
             ) {
                 Text(
                     text = loadFailedText,
-                    color = MiuixTheme.colorScheme.error,
+                    color = COUITheme.colorScheme.error,
                     fontSize = 12.sp,
                 )
                 if (onRetry != null) {
                     DesktopHoverPill(
                         onClick = onRetry,
-                        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
                         Text(
                             text = retryText,
-                            color = MiuixTheme.colorScheme.primary,
+                            color = COUITheme.colorScheme.primary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                         )
@@ -90,12 +90,12 @@ fun DesktopPreviewsSection(
             }
             previews == null -> Text(
                 text = loadingText,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 12.sp,
             )
             previews.isEmpty() -> Text(
                 text = stringResource(MR.strings.desktop_no_previews),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 12.sp,
             )
             else -> Row(
@@ -205,7 +205,7 @@ private fun PreviewHoverOverlay(hovered: Boolean) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                .background(COUITheme.colorScheme.primary.copy(alpha = 0.18f)),
         )
     }
 }

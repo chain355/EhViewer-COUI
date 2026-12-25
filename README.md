@@ -1,18 +1,18 @@
-# EhViewer-Miuix
+# EhViewer-COUI
 
-<img src="docs/images/launcher_icon.png" width="96" height="96" alt="EhViewer-Miuix 应用图标">
+<img src="docs/images/launcher_icon.png" width="96" height="96" alt="EhViewer-COUI 应用图标">
 
 简体中文 | [English](docs/README/en.md) | [正體中文](docs/README/zh-tw.md) | [日本語](docs/README/ja.md)
 
-采用 Miuix / HyperOS 风格界面的非官方 E-Hentai / ExHentai 客户端。Android 版提供浏览、阅读与下载功能；仓库同时包含复用共享核心的 Compose Desktop 实现。
+采用 COUI 17 风格界面的非官方 E-Hentai / ExHentai 客户端。Android 版提供浏览、阅读与下载功能；仓库同时包含复用共享核心的 Compose Desktop 实现。
 
 ## 下载与安装
 
-从本仓库的 [GitHub Releases](https://github.com/137458/EhViewer-Miuix/releases) 下载 APK，以对应发布的说明和附件为准。
+从本仓库的 [GitHub Releases](https://github.com/chain355/EhViewer-COUI/releases) 下载 APK，以对应发布的说明和附件为准。
 
 | Android 变体 | 最低系统 | CPU 架构 | 应用 ID |
 | --- | --- | --- | --- |
-| `default` | Android 8.0（API 26） | ARM64（`arm64-v8a`） | `moe.tarsin.ehviewer.miuix` |
+| `default` | Android 13（API 33） | ARM64（`arm64-v8a`） | `moe.tarsin.ehviewer.coui` |
 | `marshmallow` | Android 7.0（API 24） | ARM64（`arm64-v8a`） | `moe.tarsin.ehviewer.m` |
 
 优先选择 `default`；Android 7.x 设备选择 `marshmallow`。两种变体使用不同应用 ID，分别安装和保存数据。当前 Release 构建仅包含 ARM64 原生库，不支持 32 位 ARM 或 x86 设备。混淆映射文件不是安装包。
@@ -24,7 +24,7 @@
 - 画廊浏览与搜索：关键词、标签、分类筛选、以图搜图、历史记录与收藏。
 - 阅读器：从左到右、从右到左、垂直翻页、条漫与连续垂直滚动，支持缩放和预加载。
 - 下载管理：下载队列、暂停与恢复、自定义下载目录，以及已完成画廊的 CBZ 导出。
-- 界面设置：浅色与深色主题、Miuix 组件、导航项显隐与排序、宽屏布局和导航样式选择。
+- 界面设置：浅色与深色主题、COUI 组件、导航项显隐与排序、宽屏布局和导航样式选择。
 - 更新：检查新版本、下载进度、取消与后台下载；安装前检查包名与签名，发布提供摘要时核对文件摘要。
 
 部分模糊和折射效果依赖 Android 13 及以上的图形能力，旧版系统使用降级显示。应用不要求 Xiaomi 设备，功能范围以所用版本和设置为准。
@@ -63,7 +63,7 @@
 
 ## 问题反馈
 
-通过本仓库的 [Issues](https://github.com/137458/EhViewer-Miuix/issues) 提交可复现的问题。提供完整应用版本、变体、系统版本、设备型号、复现步骤、预期与实际结果；桌面端还应说明 DLL 的准备方式。
+通过本仓库的 [Issues](https://github.com/chain355/EhViewer-COUI/issues) 提交可复现的问题。提供完整应用版本、变体、系统版本、设备型号、复现步骤、预期与实际结果；桌面端还应说明 DLL 的准备方式。
 
 Android 日志从「设置 → 高级 → 导出日志」获取。桌面日志路径可在「关于」中查看。上传前检查并遮盖 Cookie、账号信息、私人链接和本机路径。无需为提交问题而卸载应用或清空数据。
 

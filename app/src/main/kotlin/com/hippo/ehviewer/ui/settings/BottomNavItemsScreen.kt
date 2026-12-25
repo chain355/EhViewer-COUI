@@ -1,5 +1,6 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -65,30 +66,31 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.Switch
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.Recent
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.Switch
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Recent
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 internal fun MainNavItem.icon(): UiIcon = when (this) {
     MainNavItem.Home -> UiIcon.Vector(EhIcons.Default.Home)
     MainNavItem.Subscription -> UiIcon.Vector(EhIcons.Default.Subscriptions)
     MainNavItem.Whatshot -> UiIcon.Vector(EhIcons.Default.Whatshot)
     MainNavItem.Toplist -> UiIcon.Vector(EhIcons.Default.FormatListNumbered)
-    MainNavItem.Favorites -> UiIcon.Symbol(MiuixIcons.Symbol.Favorites)
-    MainNavItem.History -> UiIcon.Symbol(MiuixIcons.Symbol.Recent)
-    MainNavItem.Downloads -> UiIcon.Symbol(MiuixIcons.Symbol.Download)
-    MainNavItem.Settings -> UiIcon.Symbol(MiuixIcons.Symbol.Settings)
+    MainNavItem.Favorites -> UiIcon.Symbol(COUIIcons.Favorites)
+    MainNavItem.History -> UiIcon.Symbol(COUIIcons.Recent)
+    MainNavItem.Downloads -> UiIcon.Symbol(COUIIcons.Download)
+    MainNavItem.Settings -> UiIcon.Symbol(COUIIcons.Settings)
 }
 
 // 底栏导航项自定义页：点击行切换显隐、拖拽 ≡ 排序，配置驱动移动端底栏渲染。
@@ -96,7 +98,7 @@ internal fun MainNavItem.icon(): UiIcon = when (this) {
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop()
     val raw by Settings.bottomNavItems.collectAsState()
     val config = remember(raw) { MainNavItems.decode(raw) }
@@ -120,7 +122,7 @@ fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigato
                     title = stringResource(id = R.string.desktop_nav_items_title),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                 )
             }
         },
@@ -128,17 +130,12 @@ fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigato
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .blurBackdropSource(backdrop)
                 // padding 必须位于滚动修饰符之后：作为滚动内容的内边距，内容才能滚入顶栏下方供毛玻璃采样
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
-                .padding(paddingValues),
+                .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
         ) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            ) {
+            Group{
                 config.order.forEachIndexed { index, item ->
                     val isDragging = draggingIndex == index
                     NavItemConfigRow(
@@ -179,17 +176,21 @@ fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigato
             }
             Text(
                 text = stringResource(id = R.string.desktop_nav_items_hint),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
             )
-            TextButton(
-                text = stringResource(id = R.string.desktop_nav_items_reset),
+            Button(
                 onClick = { persist(MainNavItems.defaultConfig()) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = stringResource(id = R.string.desktop_nav_items_reset),
+                    style = COUITheme.textStyles.buttonL,
+                )
+            }
         }
     }
 }
@@ -218,7 +219,7 @@ private fun NavItemConfigRow(
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
     val currentOnDragCancel by rememberUpdatedState(onDragCancel)
     val background = if (dragging) {
-        MiuixTheme.colorScheme.primary.copy(alpha = 0.16f)
+        COUITheme.colorScheme.primary.copy(alpha = 0.16f)
     } else {
         Color.Transparent
     }
@@ -261,7 +262,7 @@ private fun NavItemConfigRow(
         ) {
             Text(
                 text = "≡",
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -269,12 +270,12 @@ private fun NavItemConfigRow(
         UiIconRenderer(
             icon = item.icon(),
             contentDescription = null,
-            tint = if (visible) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            tint = if (visible) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelSecondaryVariant,
             modifier = Modifier.width(24.dp),
         )
         Text(
             text = stringResource(id = item.titleRes),
-            color = if (visible) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            color = if (visible) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelSecondaryVariant,
             fontSize = 15.sp,
             modifier = Modifier.weight(1f),
         )

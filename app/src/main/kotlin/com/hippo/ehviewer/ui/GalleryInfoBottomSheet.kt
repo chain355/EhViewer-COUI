@@ -32,8 +32,8 @@ import com.hippo.ehviewer.client.thumbUrl
 import com.hippo.ehviewer.ui.screen.navWithUrl
 import com.hippo.ehviewer.util.addTextToClipboard
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private const val INDEX_URL = 2
 private const val INDEX_PARENT = 9
@@ -69,8 +69,8 @@ fun GalleryInfoBottomSheet(detail: GalleryDetail) {
         Text(
             text = stringResource(id = R.string.gallery_info),
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 12.dp),
-            style = MiuixTheme.textStyles.title3,
-            color = MiuixTheme.colorScheme.onSurface,
+            style = COUITheme.textStyles.headlineM,
+            color = COUITheme.colorScheme.labelPrimary,
         )
         val data = remember(detail) { detail.content() }
         LazyColumn(contentPadding = WindowInsets.systemBars.only(WindowInsetsSides.Bottom).asPaddingValues()) {
@@ -93,14 +93,14 @@ fun GalleryInfoBottomSheet(detail: GalleryDetail) {
                     Text(
                         stringResource(id = key),
                         modifier = Modifier.width(90.dp).padding(8.dp),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = COUITheme.textStyles.bodyL,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                     )
                     Text(
                         content.orEmpty(),
                         modifier = Modifier.padding(8.dp),
-                        style = MiuixTheme.textStyles.body1,
-                        color = MiuixTheme.colorScheme.onSurface,
+                        style = COUITheme.textStyles.bodyXL,
+                        color = COUITheme.colorScheme.labelPrimary,
                     )
                 }
             }

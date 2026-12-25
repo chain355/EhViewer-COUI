@@ -15,6 +15,9 @@
  */
 package com.hippo.ehviewer.ui
 
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
+import io.github.suqi8.coui.kmp.overlay.OverlayDialog
 import android.annotation.SuppressLint
 import android.app.assist.AssistContent
 import android.content.ContentResolver.SCHEME_CONTENT
@@ -25,6 +28,8 @@ import android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.ViewTreeObserver
+import android.view.Choreographer
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -102,12 +107,21 @@ import com.ehviewer.core.files.toOkioPath
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.IosLiquidGlassNavigationBarWithUiIcons
 import com.ehviewer.core.ui.component.LabeledCheckbox
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogActionStyle
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
+import com.ehviewer.core.ui.component.toCouiBackdrop
 import com.ehviewer.core.ui.component.LocalSideSheetState
 import com.ehviewer.core.ui.component.MutableSideSheet
 import com.ehviewer.core.ui.component.NavigationBarItemSpec
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiNavigationRailItem
+import com.ehviewer.core.ui.component.CouiMaterialEffects
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.component.rememberSideSheetState
@@ -156,7 +170,6 @@ import com.hippo.ehviewer.ui.tools.DialogState
 import com.hippo.ehviewer.ui.tools.IntentPolicy
 import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
 import com.hippo.ehviewer.ui.tools.awaitInputText
-import com.hippo.ehviewer.ui.tools.ignoreDialogDismiss
 import com.hippo.ehviewer.ui.update.AppForegroundTracker
 import com.hippo.ehviewer.ui.update.UpdateDialog
 import com.hippo.ehviewer.ui.update.UpdateDownloadManager
@@ -167,7 +180,9 @@ import com.hippo.ehviewer.ui.update.installUpdatePackage
 import com.hippo.ehviewer.ui.update.shouldPromptUpdate
 import com.hippo.ehviewer.updater.AppUpdater
 import com.hippo.ehviewer.util.AppConfig
+import com.hippo.ehviewer.util.AppLog
 import com.hippo.ehviewer.util.InternalIntentGuard
+import com.hippo.ehviewer.util.StartupGuard
 import com.hippo.ehviewer.util.addTextToClipboard
 import com.hippo.ehviewer.util.calculateFraction
 import com.hippo.ehviewer.util.displayString
@@ -180,6 +195,7 @@ import com.ramcosta.composedestinations.utils.currentDestinationAsState
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
 import eu.kanade.tachiyomi.util.view.setSecureScreen
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -190,31 +206,29 @@ import kotlinx.coroutines.launch
 import moe.tarsin.coroutines.runSuspendCatching
 import splitties.systemservices.clipboardManager
 import splitties.systemservices.connectivityManager
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.NavigationRail
-import top.yukonga.miuix.kmp.basic.NavigationRailValue
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SnackbarHost
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
-import top.yukonga.miuix.kmp.basic.SnackbarResult
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.rememberNavigationRailState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.Recent
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.NavigationRail
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SnackbarHost
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarResult
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Recent
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private val navItems = arrayOf<Triple<Direction, Int, UiIcon>>(
     Triple(HomePageScreenDestination, R.string.homepage, UiIcon.Vector(EhIcons.Default.Home)),
     Triple(SubscriptionScreenDestination, R.string.subscription, UiIcon.Vector(EhIcons.Default.Subscriptions)),
     Triple(WhatshotScreenDestination, R.string.whats_hot, UiIcon.Vector(EhIcons.Default.Whatshot)),
     Triple(ToplistScreenDestination, R.string.toplist, UiIcon.Vector(EhIcons.Default.FormatListNumbered)),
-    Triple(FavouritesScreenDestination, R.string.favourite, UiIcon.Symbol(MiuixIcons.Symbol.Favorites)),
-    Triple(HistoryScreenDestination, R.string.history, UiIcon.Symbol(MiuixIcons.Symbol.Recent)),
-    Triple(DownloadsScreenDestination, R.string.downloads, UiIcon.Symbol(MiuixIcons.Symbol.Download)),
-    Triple(SettingsScreenDestination, R.string.settings, UiIcon.Symbol(MiuixIcons.Symbol.Settings)),
+    Triple(FavouritesScreenDestination, R.string.favourite, UiIcon.Symbol(COUIIcons.Favorites)),
+    Triple(HistoryScreenDestination, R.string.history, UiIcon.Symbol(COUIIcons.Recent)),
+    Triple(DownloadsScreenDestination, R.string.downloads, UiIcon.Symbol(COUIIcons.Download)),
+    Triple(SettingsScreenDestination, R.string.settings, UiIcon.Symbol(COUIIcons.Settings)),
 )
 
 class MainActivity : AppCompatActivity() {
@@ -243,6 +257,14 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
+        // 上次启动未走完启动流程（闪退/原生崩溃）：直接交给极简原生阻断页处理。
+        if (StartupGuard.pendingCrashLog(this) != null) {
+            super.onCreate(savedInstanceState)
+            startActivity(Intent(this, StartupGateActivity::class.java))
+            finish()
+            return
+        }
+        AppLog.log("Startup", "MainActivity.onCreate begin")
         installSplashScreen().setKeepOnScreenCondition { !initialized }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -254,7 +276,29 @@ class MainActivity : AppCompatActivity() {
                 systemUiVisibility = systemUiVisibility and View.SYSTEM_UI_FLAG_LAYOUT_STABLE.inv()
             }
         }
-        setMiuixContent {
+        AppLog.log("Startup", "MainActivity.setCouiContent begin")
+        val drawDiagOnce = booleanArrayOf(false)
+        window.decorView.viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+            override fun onDraw() {
+                if (!drawDiagOnce[0]) {
+                    drawDiagOnce[0] = true
+                    AppLog.log("Startup", "decorView first onDraw")
+                }
+            }
+        })
+        window.decorView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (!drawDiagOnce[0]) {
+                AppLog.log("Startup", "decorView first layout")
+            }
+        }
+        Choreographer.getInstance().postFrameCallback {
+            AppLog.log("Startup", "first frame callback")
+            Choreographer.getInstance().postFrameCallback {
+                AppLog.log("Startup", "second frame callback")
+            }
+        }
+        setCouiContent {
+            AppLog.log("Startup", "MainActivity composition start")
             val configuration = LocalConfiguration.current
             val sideSheetState = rememberSideSheetState()
             val snackbarState = remember { SnackbarHostState() }
@@ -262,24 +306,7 @@ class MainActivity : AppCompatActivity() {
             val navController = rememberNavController()
             val navigator = navController.rememberDestinationsNavigator()
 
-            suspend fun DialogState.checkDownloadLocation() {
-                val valid = withIOContext { downloadLocation.isDirectory }
-                if (!valid) {
-                    ignoreDialogDismiss {
-                        awaitConfirmationOrCancel(
-                            confirmText = R.string.open_settings,
-                            title = R.string.warning,
-                            showCancelButton = false,
-                        ) {
-                            Text(
-                                text = stringResource(id = R.string.invalid_download_location),
-                                style = MiuixTheme.textStyles.title4,
-                            )
-                        }
-                        navigator.navigate(DownloadScreenDestination)
-                    }
-                }
-            }
+            var showInvalidDownloadLocationDialog by remember { mutableStateOf(false) }
 
             val startupRelease = UpdateStartupPrompt.release
 
@@ -287,7 +314,11 @@ class MainActivity : AppCompatActivity() {
             if (!AppConfig.isBenchmark) {
                 val noNetwork = stringResource(R.string.no_network)
                 LaunchedEffect(Unit) {
-                    runSuspendCatching { checkDownloadLocation() }
+                    runSuspendCatching {
+                        if (!withIOContext { downloadLocation.isDirectory }) {
+                            showInvalidDownloadLocationDialog = true
+                        }
+                    }
                     runSuspendCatching { checkAppLinkVerify() }
                     if (hasNetwork) {
                         runSuspendCatching {
@@ -475,6 +506,9 @@ class MainActivity : AppCompatActivity() {
                 onPauseOrDispose { job.cancel() }
             }
             val currentDestination by navController.currentDestinationAsState()
+            LaunchedEffect(currentDestination) {
+                currentDestination?.route?.let { AppLog.log("Route", "进入页面: $it") }
+            }
             val drawerHandle = remember { mutableStateListOf<Long>() }
             var snackbarFabPadding by remember { mutableStateOf(0.dp) }
             val drawerEnabled = drawerHandle.isNotEmpty()
@@ -511,6 +545,7 @@ class MainActivity : AppCompatActivity() {
             )
             var lastNavTime by remember { mutableLongStateOf(0L) }
             fun navigateToTab(direction: Direction) {
+                AppLog.log("Navigation", "切换底部导航: ${direction.route}")
                 if (currentDestination?.route == direction.route) {
                     return
                 }
@@ -539,6 +574,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            // 页面正文采样源：只录制 DestinationsNavHost 正文，不包含底栏/顶栏等采样消费者，避免 RenderNode 自采样环。
             val contentBackdrop = rememberBlurBackdrop()
             val navBarBottomPadding = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
             val mainContentBottomPadding = BottomBarInsetsCalculator.calculateMainContentBottomPadding(
@@ -549,6 +585,9 @@ class MainActivity : AppCompatActivity() {
             val bottomBarPadding = if (isPrimaryDestination && !showNavigationRail) 88.dp else 0.dp
             val effectiveFabPadding = snackbarFabPadding.coerceAtLeast(bottomBarPadding)
 
+            AppLog.log("Startup", "MainActivity before CouiMaterialEffects")
+            CouiMaterialEffects(backdrop = null) {
+            AppLog.log("Startup", "MainActivity inside CouiMaterialEffects")
             CompositionLocalProvider(
                 LocalSideSheetState provides sideSheetState,
                 LocalDrawerHandle provides drawerHandle,
@@ -574,6 +613,7 @@ class MainActivity : AppCompatActivity() {
                 ) { _ ->
                     @Composable
                     fun MainContent() {
+                        AppLog.log("Startup", "MainActivity MainContent start")
                         val hapticFeedback = LocalHapticFeedback.current
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -590,16 +630,19 @@ class MainActivity : AppCompatActivity() {
                                             hasNetwork -> navItems[safeLaunchPage].first
                                             else -> DownloadsScreenDestination
                                         }
+                                        AppLog.log("Startup", "MainActivity before DestinationsNavHost")
                                         DestinationsNavHost(
                                             navGraph = NavGraphs.root,
                                             start = start,
                                             defaultTransitions = rememberEhNavAnim(),
                                             navController = navController,
                                         )
+                                        AppLog.log("Startup", "MainActivity after DestinationsNavHost")
                                     }
                                 }
                             }
 
+                            AppLog.log("Startup", "MainActivity before bottom nav")
                             if (!showNavigationRail) {
                                 AnimatedVisibility(
                                     visible = isPrimaryDestination,
@@ -618,15 +661,35 @@ class MainActivity : AppCompatActivity() {
                                     )
                                 }
                             }
+                            AppLog.log("Startup", "MainActivity MainContent end")
+                            if (showInvalidDownloadLocationDialog) {
+                                val windowBackdrop = rememberCouiWindowBackdrop()
+                                val dialogMaterial = if (CouiDialogDefaults.isMaterialSupported() && windowBackdrop != null) {
+                                    CouiDialogDefaults.material(CouiTheme.isDark)
+                                } else null
+                                CouiDialog(
+                                    onDismissRequest = { showInvalidDownloadLocationDialog = false },
+                                    confirmAction = CouiDialogAction(
+                                        text = stringResource(R.string.open_settings),
+                                        style = CouiDialogActionStyle.Primary,
+                                        onClick = {
+                                            showInvalidDownloadLocationDialog = false
+                                            navigator.navigate(DownloadScreenDestination)
+                                        },
+                                    ),
+                                    title = stringResource(R.string.warning),
+                                    message = stringResource(id = R.string.invalid_download_location),
+                                    material = dialogMaterial,
+                                    backdrop = windowBackdrop,
+                                )
+                            }
                         }
                     }
 
                     Row(modifier = Modifier.fillMaxSize()) {
                         if (showNavigationRail) {
-                            // miuix 规范侧栏：state 驱动的可展开形态（收起纯图标/展开带文字标签）
-                            val railState = rememberNavigationRailState(NavigationRailValue.Collapsed)
+                            // COUI 规范侧栏：图标 + 文字标签，条目超出高度时由组件内部滚动
                             NavigationRail(
-                                state = railState,
                                 modifier = Modifier
                                     .fillMaxHeight()
                                     .windowInsetsPadding(
@@ -635,10 +698,6 @@ class MainActivity : AppCompatActivity() {
                                         ),
                                     ),
                                 defaultWindowInsetsPadding = false,
-                                expandContentDescription = stringResource(id = R.string.nav_rail_expand),
-                                collapseContentDescription = stringResource(id = R.string.nav_rail_collapse),
-                                // 侧栏条目多于可用高度时可滚动，避免条目被裁切后无法点击
-                                scrollState = rememberScrollState(),
                                 header = {
                                     val appIcon = rememberAppIconBitmap()
                                     Box(
@@ -672,7 +731,6 @@ class MainActivity : AppCompatActivity() {
                                         onClick = { navigateToTab(direction) },
                                         label = stringResource(id = stringId),
                                         icon = icon,
-                                        expanded = railState.isExpanded,
                                     )
                                 }
                             }
@@ -682,6 +740,7 @@ class MainActivity : AppCompatActivity() {
                                 .weight(1f)
                                 .fillMaxHeight(),
                         ) {
+                            AppLog.log("Startup", "MainActivity before MutableSideSheet")
                             MutableSideSheet(
                                 drawerState = sideSheetState,
                                 modifier = Modifier.fillMaxSize(),
@@ -689,6 +748,7 @@ class MainActivity : AppCompatActivity() {
                             ) {
                                 MainContent()
                             }
+                            AppLog.log("Startup", "MainActivity after MutableSideSheet")
                         }
                     }
                 }
@@ -717,6 +777,7 @@ class MainActivity : AppCompatActivity() {
                     },
                 )
             }
+            }
         }
 
         if (savedInstanceState == null) {
@@ -744,18 +805,20 @@ class MainActivity : AppCompatActivity() {
             val hasUnverified = userState.hostToStateMap.values.any { it == DOMAIN_STATE_NONE }
             if (hasUnverified) {
                 var checked by mutableStateOf(false)
-                ignoreDialogDismiss {
+                var cancelledByUser = false
+                try {
                     awaitConfirmationOrCancel(
                         confirmText = R.string.open_settings,
                         title = R.string.app_link_not_verified_title,
                         onCancelButtonClick = {
+                            cancelledByUser = true
                             if (checked) Settings.appLinkVerifyTip = true
                         },
                     ) {
                         Column {
                             Text(
                                 text = stringResource(id = R.string.app_link_not_verified_message),
-                                style = MiuixTheme.textStyles.title4,
+                                style = COUITheme.textStyles.headlineS,
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             LabeledCheckbox(
@@ -767,22 +830,25 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                     }
-                    if (checked) {
-                        Settings.appLinkVerifyTip = true
-                    }
-                    try {
-                        val intent = Intent(
-                            android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                            "package:$packageName".toUri(),
-                        )
-                        startActivity(intent)
-                    } catch (_: Throwable) {
-                        val intent = Intent(
-                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            "package:$packageName".toUri(),
-                        )
-                        startActivity(intent)
-                    }
+                } catch (error: CancellationException) {
+                    if (!cancelledByUser) throw error
+                    return
+                }
+                if (checked) {
+                    Settings.appLinkVerifyTip = true
+                }
+                try {
+                    val intent = Intent(
+                        android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                        "package:$packageName".toUri(),
+                    )
+                    startActivity(intent)
+                } catch (_: Throwable) {
+                    val intent = Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        "package:$packageName".toUri(),
+                    )
+                    startActivity(intent)
                 }
             }
         }

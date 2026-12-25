@@ -15,7 +15,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 @Composable
-actual fun rememberSystemUiController(): SystemUiController {
+fun rememberSystemUiController(): SystemUiController {
     val view = LocalView.current
     val window = findWindow()
     return remember(view, window) { AndroidSystemUiController(view, window) }

@@ -1,5 +1,6 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
@@ -35,17 +36,18 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import moe.tarsin.snackbar
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop()
     // 生物识别能力在整个进程内不会变化，避免每次重组都查询一次 BiometricManager
     val authenticationSupported = remember { isAuthenticationSupported() }
@@ -60,7 +62,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     title = stringResource(id = R.string.settings_privacy),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                 )
             }
         },
@@ -68,8 +70,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MiuixTheme.colorScheme.surface)
-                .blurBackdropSource(backdrop),
+                .background(COUITheme.colorScheme.backgroundWithCard),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -78,10 +79,9 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     .fillMaxHeight()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
             ) {
-                SmallTitle(text = stringResource(id = R.string.settings_privacy))
-                Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Group(title = stringResource(id = R.string.settings_privacy)){
                     val security = Settings.security.asMutableState()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_privacy_require_unlock),
@@ -110,8 +110,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.clear_search_history))
-                Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Group(title = stringResource(id = R.string.clear_search_history)){
                     val searchHistoryCleared = stringResource(id = R.string.search_history_cleared)
                     Preference(
                         title = stringResource(id = R.string.clear_search_history),

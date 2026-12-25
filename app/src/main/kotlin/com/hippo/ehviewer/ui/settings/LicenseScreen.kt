@@ -1,5 +1,6 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -23,34 +24,33 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.readableWidth
 import com.hippo.ehviewer.ui.Screen
 import com.hippo.ehviewer.ui.main.NavigationIcon
 import com.hippo.ehviewer.ui.openBrowser
-import com.hippo.ehviewer.ui.theme.bodyMedium
-import com.hippo.ehviewer.ui.theme.titleLarge
 import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop()
     Scaffold(
         topBar = {
@@ -62,7 +62,7 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
                     title = stringResource(id = R.string.license),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                 )
             }
         },
@@ -70,8 +70,7 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MiuixTheme.colorScheme.surface)
-                .blurBackdropSource(backdrop),
+                .background(COUITheme.colorScheme.backgroundWithCard),
         ) {
             val libraries by produceLibraries(com.hippo.ehviewer.R.raw.aboutlibraries)
             val currentLibraries = libraries
@@ -83,19 +82,14 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
                         .readableWidth()
                         .fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = paddingValues,
+                    contentPadding = scrollBehavior.collapsingContentPadding(paddingValues),
                 ) {
                     items(
                         items = currentLibraries.libraries,
                         key = { it.uniqueId },
                     ) { library ->
                         val hasWebsite = !library.website.isNullOrBlank()
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 4.dp),
-                            onClick = { library.website?.let { openBrowser(it) } },
-                        ) {
+                        Group{
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -107,7 +101,7 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
                                 ) {
                                     Text(
                                         text = library.name,
-                                        style = MiuixTheme.textStyles.titleLarge,
+                                        style = COUITheme.textStyles.headlineM,
                                     )
                                     val author = library.developers.mapNotNull { it.name?.takeIf { n -> n.isNotBlank() } }
                                         .joinToString(", ")
@@ -126,27 +120,27 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
                                             text = details,
-                                            style = MiuixTheme.textStyles.bodyMedium,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            style = COUITheme.textStyles.bodyL,
+                                            color = COUITheme.colorScheme.labelSecondaryVariant,
                                         )
                                     }
                                     if (!library.description.isNullOrBlank()) {
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
                                             text = library.description.orEmpty(),
-                                            style = MiuixTheme.textStyles.bodyMedium,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            style = COUITheme.textStyles.bodyL,
+                                            color = COUITheme.colorScheme.labelSecondaryVariant,
                                             maxLines = 3,
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
                                 if (hasWebsite) {
-                                    MiuixSymbolIcon(
-                                        symbol = MiuixIcons.Symbol.ChevronForward,
+                                    CouiIcon(
+                                        symbol = COUIIcons.ChevronForward,
                                         contentDescription = null,
                                         modifier = Modifier.padding(start = 8.dp),
-                                        tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                        tint = COUITheme.colorScheme.labelTertiary,
                                     )
                                 }
                             }

@@ -3,10 +3,8 @@ plugins {
 }
 
 kotlin {
-    jvm("desktop")
-
     sourceSets {
-        commonMain {
+        androidMain {
             dependencies {
                 api(projects.core.common)
                 api(libs.compose.material3)
@@ -14,23 +12,11 @@ kotlin {
                 api(libs.compose.material3.adaptive)
                 api(libs.androidx.lifecycle.compose)
                 api(libs.androidx.lifecycle.viewmodel.compose)
-                api(libs.miuix.ui)
-                api(libs.miuix.preference)
-                api(libs.miuix.icons.symbol)
-                api(libs.miuix.blur)
-                implementation(libs.miuix.material)
+                api(libs.coui)
+                api(libs.coui.material3)
+                api(libs.coui.icons)
                 implementation(libs.compose.ui.backhandler)
                 implementation(libs.compose.ui.tooling.preview)
-            }
-        }
-        commonTest {
-            dependencies {
-                implementation(kotlin("test"))
-            }
-        }
-
-        androidMain {
-            dependencies {
                 api(project.dependencies.platform(libs.compose.bom))
                 api(libs.compose.foundation)
                 implementation(libs.androidx.activity.compose)

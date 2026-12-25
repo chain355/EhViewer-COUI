@@ -1,0 +1,129 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER=$(command -v sdkmanager || true)
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" -name sdkmanager -type f 2>/dev/null | sort -V | tail -1)
+          fi
+          echo "sdkmanager=$SDKMANAGER"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          yes | "$SDKMANAGER" "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "RELEASE_KEYSTORE_BASE64 secret is missing" >&2
+            exit 1
+          fi
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Build R8 release APK
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleDefaultRelease -Prelease --no-daemon --stacktrace
+
+      - name: Verify and rename APK
+        id: package
+        run: |
+          VERSION_NAME=$(grep '^ehviewer.versionName=' gradle.properties | cut -d= -f2)
+          APK_DIR=app/build/outputs/apk/default/release
+          SRC_APK="$APK_DIR/app-default-arm64-v8a-release.apk"
+          OUT_APK="$APK_DIR/EhViewer-COUI-${VERSION_NAME}-arm64-v8a.apk"
+          cp "$SRC_APK" "$OUT_APK"
+          BT=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -1)
+          echo "=== badging ==="
+          "$BT/aapt2" dump badging "$OUT_APK" | grep -E '^package:|application-label:'
+          echo "=== signature ==="
+          "$BT/apksigner" verify --print-certs "$OUT_APK" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          echo "=== sha256 ==="
+          sha256sum "$OUT_APK"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_path=$OUT_APK" >> "$GITHUB_OUTPUT"
+
+      - name: Collect mapping
+        run: |
+          MAPPING=$(find app/build/outputs/mapping -name mapping.txt | head -1 || true)
+          if [ -n "$MAPPING" ]; then
+            cp "$MAPPING" app/build/outputs/apk/default/release/mapping.txt
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EhViewer-COUI-${{ steps.package.outputs.version_name }}-arm64-v8a
+          path: |
+            app/build/outputs/apk/default/release/EhViewer-COUI-${{ steps.package.outputs.version_name }}-arm64-v8a.apk
+            app/build/outputs/apk/default/release/mapping.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ steps.package.outputs.version_name }}
+          APK_PATH: ${{ steps.package.outputs.apk_path }}
+        run: |
+          TAG="v${VERSION_NAME}"
+          TITLE="EhViewer-COUI ${VERSION_NAME}"
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          cat > "$NOTES_FILE" <<EOF
+          ## EhViewer-COUI ${VERSION_NAME}
+
+          - 迁移至 COUI 17.0.2 原生组件与毛玻璃材质
+          - R8 代码压缩与资源裁剪已启用
+          - 应用 ID: moe.tarsin.ehviewer.coui
+          - 版本: ${VERSION_NAME} (-COUI)
+          - 仅包含 arm64-v8a，最低 Android 13 (API 33)
+          - 安装包未经过真机验证；请安装后反馈日志
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+            if [ -f app/build/outputs/apk/default/release/mapping.txt ]; then
+              gh release upload "$TAG" app/build/outputs/apk/default/release/mapping.txt --clobber
+            fi
+          else
+            ASSETS=("$APK_PATH")
+            if [ -f app/build/outputs/apk/default/release/mapping.txt ]; then
+              ASSETS+=(app/build/outputs/apk/default/release/mapping.txt)
+            fi
+            gh release create "$TAG" "${ASSETS[@]}" --title "$TITLE" --notes-file "$NOTES_FILE"
+          fi

@@ -13,15 +13,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.ui.component.RollingNumber
 import com.ehviewer.core.ui.component.SquircleShape
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun FundsItem(
     type: String,
     amount: Int,
     modifier: Modifier = Modifier,
-    textStyle: TextStyle = MiuixTheme.textStyles.body2,
+    textStyle: TextStyle = COUITheme.textStyles.bodyL,
 ) {
     Row(
         modifier = modifier,
@@ -31,14 +31,14 @@ fun FundsItem(
         Box(
             modifier = Modifier
                 .clip(SquircleShape(4.dp))
-                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
+                .background(COUITheme.colorScheme.primary.copy(alpha = 0.15f))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = type,
-                style = MiuixTheme.textStyles.footnote2,
-                color = MiuixTheme.colorScheme.primary,
+                style = COUITheme.textStyles.bodyXS,
+                color = COUITheme.colorScheme.primary,
             )
         }
         RollingNumber(number = amount, style = textStyle, separator = true)

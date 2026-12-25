@@ -105,20 +105,20 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.Recent
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.nav.core.NavDisplay
-import top.yukonga.miuix.kmp.nav.core.NavKey
-import top.yukonga.miuix.kmp.nav.core.navBackStackOf
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Recent
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.nav.core.NavDisplay
+import io.github.suqi8.coui.kmp.nav.core.NavKey
+import io.github.suqi8.coui.kmp.nav.core.navBackStackOf
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 桌面壳骨架：单窗口页面栈（库 → 详情 → 阅读；设置）+ Miuix 主题三态 + 菜单栏 + 托盘驻留 + 尺寸记忆 + 会话恢复
 
@@ -395,11 +395,11 @@ fun main() {
                         Density(baseDensity.density * DesktopUiScale.factor(uiScaleValue), baseDensity.fontScale)
                     }
                     CompositionLocalProvider(LocalDensity provides scaledDensity) {
-                        MiuixTheme(controller = themeController) {
+                        COUITheme(controller = themeController) {
                             // 滚动条接入 Miuix 配色：静息半透明轮廓色，悬停加深（桌面惯例）
                             val scrollbarStyle = scrollbarStyle(
-                                thumbColor = MiuixTheme.colorScheme.outline.copy(alpha = 0.45f),
-                                hoverThumbColor = MiuixTheme.colorScheme.outline.copy(alpha = 0.9f),
+                                thumbColor = COUITheme.colorScheme.outline.copy(alpha = 0.45f),
+                                hoverThumbColor = COUITheme.colorScheme.outline.copy(alpha = 0.9f),
                             )
                             val backdrop: LayerBackdrop? = null
                             val navBarStyleValue by DesktopSettings.navBarStyle.valueFlow().collectAsState(DesktopSettings.navBarStyle.value)
@@ -573,22 +573,22 @@ fun main() {
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
-                                                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.08f))
-                                                .border(2.dp, MiuixTheme.colorScheme.primary.copy(alpha = 0.6f)),
+                                                .background(COUITheme.colorScheme.primary.copy(alpha = 0.08f))
+                                                .border(2.dp, COUITheme.colorScheme.primary.copy(alpha = 0.6f)),
                                         )
                                         Box(
                                             modifier = Modifier.align(Alignment.Center),
                                         ) {
                                             Text(
                                                 text = dropHintText,
-                                                color = MiuixTheme.colorScheme.primary,
+                                                color = COUITheme.colorScheme.primary,
                                                 fontSize = 14.sp,
                                                 fontWeight = FontWeight.Medium,
                                                 modifier = Modifier
                                                     .shadow(8.dp, SquircleShape(12.dp))
                                                     .clip(SquircleShape(12.dp))
-                                                    .background(MiuixTheme.colorScheme.surface)
-                                                    .border(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.15f), SquircleShape(12.dp))
+                                                    .background(COUITheme.colorScheme.backgroundWithCard)
+                                                    .border(1.dp, COUITheme.colorScheme.outline.copy(alpha = 0.15f), SquircleShape(12.dp))
                                                     .padding(horizontal = 20.dp, vertical = 12.dp),
                                             )
                                         }
@@ -711,13 +711,13 @@ private fun AboutDialog(onDismiss: () -> Unit) {
         ) {
             Text(
                 text = "EhViewer-Miuix",
-                color = MiuixTheme.colorScheme.primary,
+                color = COUITheme.colorScheme.primary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = versionText,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 fontSize = 13.sp,
             )
             // 手动检查更新：行内三态反馈（检查中/已是最新/可更新直达 releases），失败明确提示不误报已最新
@@ -748,12 +748,12 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                             }
                         }
                     },
-                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
                 ) {
                     Text(
                         text = checkLabel,
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -761,7 +761,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 when (val state = updateCheckState) {
                     is AboutUpdateCheckState.Available -> Text(
                         text = state.label,
-                        color = MiuixTheme.colorScheme.primary,
+                        color = COUITheme.colorScheme.primary,
                         fontSize = 12.sp,
                         textDecoration = TextDecoration.Underline,
                         modifier = Modifier
@@ -770,17 +770,17 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                     )
                     is AboutUpdateCheckState.UpToDate -> Text(
                         text = state.label,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                         fontSize = 12.sp,
                     )
                     is AboutUpdateCheckState.Unavailable -> Text(
                         text = state.label,
-                        color = MiuixTheme.colorScheme.error,
+                        color = COUITheme.colorScheme.error,
                         fontSize = 12.sp,
                     )
                     AboutUpdateCheckState.Checking -> Text(
                         text = checkingText,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                         fontSize = 12.sp,
                     )
                     null -> {}
@@ -789,12 +789,12 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             val releasesUrl = RELEASES_PAGE_URL
             DesktopHoverPill(
                 onClick = { DesktopBrowser.openUrl(releasesUrl) },
-                containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Text(
                     text = releasesUrl,
-                    color = MiuixTheme.colorScheme.primary,
+                    color = COUITheme.colorScheme.primary,
                     fontSize = 12.sp,
                 )
             }
@@ -808,12 +808,12 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                         clipboard.setText(AnnotatedString(logPath.toString()))
                         copiedLog = true
                     },
-                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) { hovered ->
                     Text(
                         text = if (copiedLog) copiedText else "$logLabel: $logPath",
-                        color = if (copiedLog || hovered) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = if (copiedLog || hovered) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelSecondaryVariant,
                         fontSize = 12.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -833,7 +833,7 @@ private fun ShortcutsHelpDialog(onDismiss: () -> Unit) {
     ) {
         Text(
             text = stringResource(MR.strings.pref_category_general),
-            color = MiuixTheme.colorScheme.primary,
+            color = COUITheme.colorScheme.primary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(bottom = 6.dp),
@@ -844,7 +844,7 @@ private fun ShortcutsHelpDialog(onDismiss: () -> Unit) {
         HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
         Text(
             text = stringResource(MR.strings.desktop_shortcuts_reader_section),
-            color = MiuixTheme.colorScheme.primary,
+            color = COUITheme.colorScheme.primary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(bottom = 6.dp),
@@ -868,19 +868,19 @@ private fun ShortcutEntryRow(entry: DesktopShortcutEntry) {
         Box(
             modifier = Modifier
                 .clip(SquircleShape(6.dp))
-                .background(MiuixTheme.colorScheme.surfaceContainerHighest)
+                .background(COUITheme.colorScheme.surfaceContainerHighest)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         ) {
             Text(
                 text = entry.keyCombination,
-                color = MiuixTheme.colorScheme.primary,
+                color = COUITheme.colorScheme.primary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
         }
         Text(
             text = stringResource(entry.descriptionRes),
-            color = MiuixTheme.colorScheme.onSurface,
+            color = COUITheme.colorScheme.labelPrimary,
             fontSize = 13.sp,
         )
     }
@@ -1013,13 +1013,13 @@ private fun GalleryDetailPageContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MiuixTheme.colorScheme.background),
+            .background(COUITheme.colorScheme.background),
     ) {
         BlurredBar(backdrop = LocalBackdrop.current) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MiuixTheme.colorScheme.surface.copy(alpha = 0.85f)),
+                    .background(COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.85f)),
             ) {
                 Row(
                     modifier = Modifier
@@ -1034,9 +1034,9 @@ private fun GalleryDetailPageContent(
                             modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
                         ) {
                             UiIconRenderer(
-                                icon = UiIcon.Symbol(MiuixIcons.Symbol.Back),
+                                icon = UiIcon.Symbol(COUIIcons.Back),
                                 contentDescription = stringResource(MR.strings.desktop_a11y_back),
-                                tint = MiuixTheme.colorScheme.onSurface,
+                                tint = COUITheme.colorScheme.labelPrimary,
                             )
                         }
                     }
@@ -1044,7 +1044,7 @@ private fun GalleryDetailPageContent(
                         text = galleryDisplayTitle(currentGallery.title, currentGallery.gid),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MiuixTheme.colorScheme.onSurface,
+                        color = COUITheme.colorScheme.labelPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -1056,12 +1056,12 @@ private fun GalleryDetailPageContent(
                             DesktopBrowser.openUrl(galleryWebUrl(currentGallery.gid, currentGallery.token))
                         },
                         shape = SquircleShape(8.dp),
-                        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     ) {
                         Text(
                             text = stringResource(MR.strings.open_in_browser),
-                            color = MiuixTheme.colorScheme.onSurface,
+                            color = COUITheme.colorScheme.labelPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                         )
@@ -1070,20 +1070,20 @@ private fun GalleryDetailPageContent(
                         DesktopHoverPill(
                             onClick = { onOpenReader(currentGallery) },
                             shape = SquircleShape(8.dp),
-                            containerColor = MiuixTheme.colorScheme.primary,
+                            containerColor = COUITheme.colorScheme.primary,
                             hoverOverlayColor = Color.White.copy(alpha = 0.12f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         ) {
                             Text(
                                 text = stringResource(MR.strings.menu_read),
-                                color = MiuixTheme.colorScheme.onPrimary,
+                                color = COUITheme.colorScheme.labelOnColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
                     }
                 }
-                HorizontalDivider(color = MiuixTheme.colorScheme.outline.copy(alpha = 0.2f))
+                HorizontalDivider(color = COUITheme.colorScheme.outline.copy(alpha = 0.2f))
             }
         }
 
@@ -1186,8 +1186,8 @@ private fun navItemIcon(item: DesktopNavItem): UiIcon = when (item) {
     DesktopNavItem.Subscription -> UiIcon.Vector(EhIcons.Filled.Subscriptions)
     DesktopNavItem.Whatshot -> UiIcon.Vector(EhIcons.Filled.Whatshot)
     DesktopNavItem.Toplist -> UiIcon.Vector(EhIcons.Filled.FormatListNumbered)
-    DesktopNavItem.Favorites -> UiIcon.Symbol(MiuixIcons.Symbol.Favorites)
-    DesktopNavItem.History -> UiIcon.Symbol(MiuixIcons.Symbol.Recent)
-    DesktopNavItem.Downloads -> UiIcon.Symbol(MiuixIcons.Symbol.Download)
-    DesktopNavItem.Settings -> UiIcon.Symbol(MiuixIcons.Symbol.Settings)
+    DesktopNavItem.Favorites -> UiIcon.Symbol(COUIIcons.Favorites)
+    DesktopNavItem.History -> UiIcon.Symbol(COUIIcons.Recent)
+    DesktopNavItem.Downloads -> UiIcon.Symbol(COUIIcons.Download)
+    DesktopNavItem.Settings -> UiIcon.Symbol(COUIIcons.Settings)
 }

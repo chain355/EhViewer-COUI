@@ -17,13 +17,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.ehviewer.core.ui.component.LiquidGlassSurface
+import com.ehviewer.core.ui.component.CouiGlassSurface
 import com.ehviewer.core.ui.component.Slider
 import com.ehviewer.core.ui.component.defaultMaxTickCount
 import com.ehviewer.core.ui.util.HapticFeedbackType
 import com.ehviewer.core.ui.util.rememberHapticFeedback
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun ChapterNavigator(
@@ -32,9 +32,9 @@ fun ChapterNavigator(
     totalPages: Int,
     onSliderValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MiuixTheme.colorScheme.surfaceContainer,
+    containerColor: Color = COUITheme.colorScheme.cardBackground,
 ) = CompositionLocalProvider(LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-    LiquidGlassSurface(
+    CouiGlassSurface(
         modifier = modifier.fillMaxWidth(),
         shape = CircleShape,
         elevation = 6.dp,
@@ -46,7 +46,7 @@ fun ChapterNavigator(
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = "$currentPage", style = MiuixTheme.textStyles.footnote1)
+            Text(text = "$currentPage", style = COUITheme.textStyles.bodyS)
             val steps = totalPages - 2
             val maxTickCount = defaultMaxTickCount()
             val interactionSource = remember { MutableInteractionSource() }
@@ -70,7 +70,7 @@ fun ChapterNavigator(
                 maxTickCount = maxTickCount,
                 interactionSource = interactionSource,
             )
-            Text(text = "$totalPages", style = MiuixTheme.textStyles.footnote1)
+            Text(text = "$totalPages", style = COUITheme.textStyles.bodyS)
         }
     }
 }

@@ -121,10 +121,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 fun galleryWebUrl(gid: Long, token: String): String = "https://e-hentai.org/g/$gid/$token/"
 
@@ -142,8 +142,8 @@ fun formatGalleryTags(tags: List<String>?): String = tags?.joinToString(", ") ?:
 // 桌面交互叠加：单选/Ctrl 批量多选的描边高亮（共享条目无此概念，移动端无多选语义）
 @Composable
 private fun Modifier.gallerySelectionBorder(selected: Boolean, multiSelected: Boolean): Modifier = when {
-    multiSelected -> border(2.dp, MiuixTheme.colorScheme.primary, SquircleShape(12.dp))
-    selected -> border(2.dp, MiuixTheme.colorScheme.primary.copy(alpha = 0.5f), SquircleShape(12.dp))
+    multiSelected -> border(2.dp, COUITheme.colorScheme.primary, SquircleShape(12.dp))
+    selected -> border(2.dp, COUITheme.colorScheme.primary.copy(alpha = 0.5f), SquircleShape(12.dp))
     else -> this
 }
 
@@ -777,12 +777,12 @@ fun LibraryScreen(
                     if (currentTab.isOnline && remoteSearchQuery.isNotBlank() && quickSearchList.none { it.query == remoteSearchQuery.trim() }) {
                         DesktopHoverPill(
                             onClick = { saveCurrentSearch() },
-                            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         ) {
                             Text(
                                 text = saveSearchText,
-                                color = MiuixTheme.colorScheme.primary,
+                                color = COUITheme.colorScheme.primary,
                                 fontSize = 12.sp,
                             )
                         }
@@ -793,7 +793,7 @@ fun LibraryScreen(
                                 DesktopSettings.sortConfig.value = it.encode()
                             }
                         },
-                        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     ) {
                         Text(
@@ -803,9 +803,9 @@ fun LibraryScreen(
                                 sortConfig.label
                             },
                             color = if (sortConfig.field == DesktopSortField.Default) {
-                                MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                COUITheme.colorScheme.labelSecondaryVariant
                             } else {
-                                MiuixTheme.colorScheme.primary
+                                COUITheme.colorScheme.primary
                             },
                             fontSize = 12.sp,
                         )
@@ -814,7 +814,7 @@ fun LibraryScreen(
                         onClick = {
                             DesktopSettings.viewMode.value = viewMode.toggle().ordinal
                         },
-                        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     ) {
                         Text(
@@ -823,7 +823,7 @@ fun LibraryScreen(
                             } else {
                                 stringResource(MR.strings.desktop_view_grid)
                             },
-                            color = MiuixTheme.colorScheme.primary,
+                            color = COUITheme.colorScheme.primary,
                             fontSize = 12.sp,
                         )
                     }
@@ -831,12 +831,12 @@ fun LibraryScreen(
                         onClick = {
                             coroutineScope.launch { refreshGalleries() }
                         },
-                        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     ) {
                         Text(
                             text = "↻",
-                            color = MiuixTheme.colorScheme.primary,
+                            color = COUITheme.colorScheme.primary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -844,12 +844,12 @@ fun LibraryScreen(
                     if (currentTab == LibraryTab.History && history.isNotEmpty()) {
                         DesktopHoverPill(
                             onClick = { showClearHistoryConfirm = true },
-                            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         ) {
                             Text(
                                 text = stringResource(MR.strings.clear_all),
-                                color = MiuixTheme.colorScheme.primary,
+                                color = COUITheme.colorScheme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                             )
@@ -858,13 +858,13 @@ fun LibraryScreen(
                     if (info != null) {
                         DesktopHoverPill(
                             onClick = { DesktopBrowser.openUrl(info.pageUrl) },
-                            containerColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.15f),
+                            containerColor = COUITheme.colorScheme.primary.copy(alpha = 0.15f),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         ) {
                             Text(
                                 text = stringResource(MR.strings.desktop_update_available, info.tag),
                                 fontSize = 12.sp,
-                                color = MiuixTheme.colorScheme.primary,
+                                color = COUITheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
@@ -891,7 +891,7 @@ fun LibraryScreen(
                             if (remoteSearchQuery.isNotBlank()) {
                                 Text(
                                     text = "\"$remoteSearchQuery\"",
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                    color = COUITheme.colorScheme.labelSecondaryVariant,
                                     fontSize = 11.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -900,12 +900,12 @@ fun LibraryScreen(
                                 DesktopHoverPill(
                                     onClick = { clearRemoteSearch() },
                                     shape = SquircleShape(4.dp),
-                                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                                 ) {
                                     Text(
                                         text = "✕",
-                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                        color = COUITheme.colorScheme.labelSecondaryVariant,
                                         fontSize = 11.sp,
                                     )
                                 }
@@ -923,18 +923,18 @@ fun LibraryScreen(
                                 },
                                 enabled = canGoPrev,
                                 containerColor = if (canGoPrev) {
-                                    MiuixTheme.colorScheme.surfaceContainerHighest
+                                    COUITheme.colorScheme.surfaceContainerHighest
                                 } else {
-                                    MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
+                                    COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                             ) {
                                 Text(
                                     text = stringResource(MR.strings.desktop_reader_prev),
                                     color = if (canGoPrev) {
-                                        MiuixTheme.colorScheme.primary
+                                        COUITheme.colorScheme.primary
                                     } else {
-                                        MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.4f)
+                                        COUITheme.colorScheme.labelSecondaryVariant.copy(alpha = 0.4f)
                                     },
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
@@ -943,13 +943,13 @@ fun LibraryScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(SquircleShape(6.dp))
-                                    .background(MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
+                                    .background(COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
                                     .padding(horizontal = 6.dp, vertical = 2.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     text = stringResource(MR.strings.desktop_online_page_n, DesktopOnlinePagination.pageDisplayNumber(cursorIndex)),
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                    color = COUITheme.colorScheme.labelSecondaryVariant,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
                                 )
@@ -966,18 +966,18 @@ fun LibraryScreen(
                                 },
                                 enabled = canGoNext,
                                 containerColor = if (canGoNext) {
-                                    MiuixTheme.colorScheme.surfaceContainerHighest
+                                    COUITheme.colorScheme.surfaceContainerHighest
                                 } else {
-                                    MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
+                                    COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                             ) {
                                 Text(
                                     text = stringResource(MR.strings.desktop_online_next),
                                     color = if (canGoNext) {
-                                        MiuixTheme.colorScheme.primary
+                                        COUITheme.colorScheme.primary
                                     } else {
-                                        MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.4f)
+                                        COUITheme.colorScheme.labelSecondaryVariant.copy(alpha = 0.4f)
                                     },
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
@@ -999,17 +999,17 @@ fun LibraryScreen(
                                     ) {
                                         Text(
                                             text = stringResource(MR.strings.desktop_empty_no_match),
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            color = COUITheme.colorScheme.labelSecondaryVariant,
                                             fontSize = 13.sp,
                                         )
                                         DesktopHoverPill(
                                             onClick = { searchFieldState.clearText() },
-                                            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                                            containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                         ) {
                                             Text(
                                                 text = stringResource(MR.strings.clear_all),
-                                                color = MiuixTheme.colorScheme.primary,
+                                                color = COUITheme.colorScheme.primary,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Medium,
                                             )
@@ -1024,7 +1024,7 @@ fun LibraryScreen(
                                         ) {
                                             Text(
                                                 text = stringResource(MR.strings.desktop_empty_no_history),
-                                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                                color = COUITheme.colorScheme.labelSecondaryVariant,
                                             )
                                             EmptyTabBrowseOnlineButton(text = browseOnlineText) { switchTab(LibraryTab.Home) }
                                         }
@@ -1034,7 +1034,7 @@ fun LibraryScreen(
                                         ) {
                                             Text(
                                                 text = stringResource(MR.strings.desktop_empty_no_favorites),
-                                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                                color = COUITheme.colorScheme.labelSecondaryVariant,
                                             )
                                             EmptyTabBrowseOnlineButton(text = browseOnlineText) { switchTab(LibraryTab.Home) }
                                         }
@@ -1044,7 +1044,7 @@ fun LibraryScreen(
                                         ) {
                                             Text(
                                                 text = stringResource(MR.strings.no_download_info),
-                                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                                color = COUITheme.colorScheme.labelSecondaryVariant,
                                             )
                                             EmptyTabBrowseOnlineButton(text = browseOnlineText) { switchTab(LibraryTab.Home) }
                                         }
@@ -1061,14 +1061,14 @@ fun LibraryScreen(
                                                     // 远程搜索已完成但无结果：与连接失败区分
                                                     Text(
                                                         text = stringResource(MR.strings.desktop_search_no_results) + ": $remoteSearchQuery",
-                                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                                        color = COUITheme.colorScheme.labelSecondaryVariant,
                                                     )
                                                 }
                                                 when (val status = connectionStatus) {
                                                     is DesktopConnectionStatus.Offline -> {
                                                         Text(
                                                             text = stringResource(MR.strings.desktop_status_offline) + ": ${status.reason}",
-                                                            color = MiuixTheme.colorScheme.error,
+                                                            color = COUITheme.colorScheme.error,
                                                         )
                                                         DesktopHoverPill(
                                                             onClick = {
@@ -1077,12 +1077,12 @@ fun LibraryScreen(
                                                                     refreshGalleries()
                                                                 }
                                                             },
-                                                            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                                                            containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                                         ) {
                                                             Text(
                                                                 text = stringResource(MR.strings.action_retry),
-                                                                color = MiuixTheme.colorScheme.primary,
+                                                                color = COUITheme.colorScheme.primary,
                                                                 fontSize = 12.sp,
                                                             )
                                                         }
@@ -1090,13 +1090,13 @@ fun LibraryScreen(
                                                     DesktopConnectionStatus.Checking -> {
                                                         Text(
                                                             text = connectingServerText,
-                                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                                            color = COUITheme.colorScheme.labelSecondaryVariant,
                                                         )
                                                     }
                                                     is DesktopConnectionStatus.Online -> {
                                                         Text(
                                                             text = onlineEmptyText,
-                                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                                            color = COUITheme.colorScheme.labelSecondaryVariant,
                                                         )
                                                     }
                                                 }
@@ -1327,7 +1327,7 @@ fun LibraryScreen(
                                     ) {
                                         Text(
                                             text = "↑",
-                                            color = MiuixTheme.colorScheme.primary,
+                                            color = COUITheme.colorScheme.primary,
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
                                         )
@@ -1350,7 +1350,7 @@ fun LibraryScreen(
                             .liquidGlass(
                                 backdrop = LocalBackdrop.current,
                                 shape = SquircleShape(16.dp),
-                                tintColor = MiuixTheme.colorScheme.surface,
+                                tintColor = COUITheme.colorScheme.backgroundWithCard,
                                 tintAlpha = 0.85f,
                             )
                             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -1362,25 +1362,25 @@ fun LibraryScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(SquircleShape(6.dp))
-                                    .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
+                                    .background(COUITheme.colorScheme.primary.copy(alpha = 0.15f))
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     text = "${multiSelection.gids.size}",
-                                    color = MiuixTheme.colorScheme.primary,
+                                    color = COUITheme.colorScheme.primary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
                             }
                             DesktopHoverPill(
                                 onClick = { multiSelection.clear() },
-                                containerColor = MiuixTheme.colorScheme.surface,
+                                containerColor = COUITheme.colorScheme.backgroundWithCard,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             ) {
                                 Text(
                                     text = stringResource(MR.strings.desktop_action_cancel),
-                                    color = MiuixTheme.colorScheme.onSurface,
+                                    color = COUITheme.colorScheme.labelPrimary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium,
                                 )
@@ -1388,13 +1388,13 @@ fun LibraryScreen(
                             // 替换式加深 hover（error 0.15f→0.25f）：按既有迁移先例以叠加近似，合成深度差 <2% 不可感知
                             DesktopHoverPill(
                                 onClick = { showBatchDeleteConfirm = true },
-                                containerColor = MiuixTheme.colorScheme.error.copy(alpha = 0.15f),
-                                hoverOverlayColor = MiuixTheme.colorScheme.error.copy(alpha = 0.12f),
+                                containerColor = COUITheme.colorScheme.error.copy(alpha = 0.15f),
+                                hoverOverlayColor = COUITheme.colorScheme.error.copy(alpha = 0.12f),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             ) {
                                 Text(
                                     text = stringResource(MR.strings.desktop_delete_selected, multiSelection.gids.size),
-                                    color = MiuixTheme.colorScheme.error,
+                                    color = COUITheme.colorScheme.error,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium,
                                 )
@@ -1536,17 +1536,17 @@ private fun ClearHistoryConfirmDialog(
             ) {
                 Text(
                     text = stringResource(MR.strings.desktop_action_cancel),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = COUITheme.colorScheme.labelSecondaryVariant,
                 )
             }
             DesktopHoverPill(
                 onClick = onConfirm,
-                hoverOverlayColor = MiuixTheme.colorScheme.error.copy(alpha = 0.12f),
+                hoverOverlayColor = COUITheme.colorScheme.error.copy(alpha = 0.12f),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Text(
                     text = stringResource(MR.strings.clear_all),
-                    color = MiuixTheme.colorScheme.error,
+                    color = COUITheme.colorScheme.error,
                     fontWeight = FontWeight.Medium,
                 )
             }
@@ -1575,19 +1575,19 @@ private fun BatchDeleteConfirmDialog(
             ) {
                 Text(
                     text = stringResource(MR.strings.desktop_action_cancel),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 13.sp,
                 )
             }
             DesktopHoverPill(
                 onClick = onConfirm,
-                containerColor = MiuixTheme.colorScheme.error.copy(alpha = 0.12f),
-                hoverOverlayColor = MiuixTheme.colorScheme.error.copy(alpha = 0.12f),
+                containerColor = COUITheme.colorScheme.error.copy(alpha = 0.12f),
+                hoverOverlayColor = COUITheme.colorScheme.error.copy(alpha = 0.12f),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 7.dp),
             ) {
                 Text(
                     text = stringResource(MR.strings.delete),
-                    color = MiuixTheme.colorScheme.error,
+                    color = COUITheme.colorScheme.error,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                 )
@@ -1651,12 +1651,12 @@ private fun OpenGalleryDialog(
                         inputState.setTextAndPlaceCursorAtEnd(pasted.trim())
                     }
                 },
-                containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
             ) {
                 Text(
                     text = pasteLabel,
-                    color = MiuixTheme.colorScheme.primary,
+                    color = COUITheme.colorScheme.primary,
                     fontSize = 12.sp,
                 )
             }
@@ -1664,7 +1664,7 @@ private fun OpenGalleryDialog(
         if (errorText != null) {
             Text(
                 text = errorText,
-                color = MiuixTheme.colorScheme.error,
+                color = COUITheme.colorScheme.error,
                 fontSize = 12.sp,
             )
         }
@@ -1679,7 +1679,7 @@ private fun OpenGalleryDialog(
             ) {
                 Text(
                     text = cancelLabel,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 13.sp,
                 )
             }
@@ -1687,7 +1687,7 @@ private fun OpenGalleryDialog(
                 modifier = Modifier
                     .clip(SquircleShape(8.dp))
                     .background(
-                        if (target != null) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainerHighest,
+                        if (target != null) COUITheme.colorScheme.primary else COUITheme.colorScheme.surfaceContainerHighest,
                     )
                     .then(if (target != null) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
                     .clickable(enabled = target != null) {
@@ -1697,7 +1697,7 @@ private fun OpenGalleryDialog(
             ) {
                 Text(
                     text = openLabel,
-                    color = if (target != null) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = if (target != null) COUITheme.colorScheme.labelOnColor else COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                 )
@@ -1763,19 +1763,19 @@ internal fun GalleryDetailPane(
                 val link = galleryWebUrl(gallery.gid, gallery.token)
                 Text(
                     text = displayTitle,
-                    color = MiuixTheme.colorScheme.primary,
+                    color = COUITheme.colorScheme.primary,
                 )
                 // Ctrl+O 打开的占位信息在水合完成前给出可见提示，避免用户误以为标题/封面缺失即最终状态
                 if (DesktopGalleryHydrator.needsHydration(gallery)) {
                     val hydratingText = stringResource(MR.strings.desktop_gallery_metadata_loading)
                     Text(
                         text = hydratingText,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                         fontSize = 12.sp,
                     )
                 }
                 gallery.titleJpn?.takeIf { it.isNotEmpty() }?.let {
-                    Text(text = it, color = MiuixTheme.colorScheme.onBackground)
+                    Text(text = it, color = COUITheme.colorScheme.labelPrimary)
                 }
                 gallery.thumbUrl?.let { thumb ->
                     val imageState = remember(thumb) { DesktopImageStateController() }
@@ -1820,14 +1820,14 @@ internal fun GalleryDetailPane(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .background(MiuixTheme.colorScheme.surfaceContainerHighest)
+                                        .background(COUITheme.colorScheme.surfaceContainerHighest)
                                         .pointerHoverIcon(PointerIcon.Hand)
                                         .clickable { imageState.retry() },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
                                         text = "$decodeErrorText ($retryActionText)",
-                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                        color = COUITheme.colorScheme.labelSecondaryVariant,
                                         fontSize = 12.sp,
                                     )
                                 }
@@ -1926,7 +1926,7 @@ internal fun GalleryDetailPane(
                         ) {
                             Text(
                                 text = "$tagLabel (${DesktopTagFormatter.splitTags(tags.toList()).size})",
-                                color = MiuixTheme.colorScheme.primary,
+                                color = COUITheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 13.sp,
                             )
@@ -1939,12 +1939,12 @@ internal fun GalleryDetailPane(
                                     Box(
                                         modifier = Modifier
                                             .clip(SquircleShape(6.dp))
-                                            .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                            .background(COUITheme.colorScheme.primary.copy(alpha = 0.12f))
                                             .padding(horizontal = 8.dp, vertical = 3.dp),
                                     ) {
                                         Text(
                                             text = namespace,
-                                            color = MiuixTheme.colorScheme.primary,
+                                            color = COUITheme.colorScheme.primary,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                         )
@@ -1980,13 +1980,13 @@ internal fun GalleryDetailPane(
                                                             onCopy(fullTag, tagLabel)
                                                         }
                                                     },
-                                                    containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                                                    containerColor = COUITheme.colorScheme.surfaceContainerHighest,
                                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
                                                 ) {
                                                     Text(
                                                         text = tagName,
                                                         fontSize = 11.sp,
-                                                        color = MiuixTheme.colorScheme.onSurface,
+                                                        color = COUITheme.colorScheme.labelPrimary,
                                                         maxLines = 1,
                                                     )
                                                 }
@@ -2041,12 +2041,12 @@ private fun DetailRow(
     ) {
         Text(
             text = label,
-            color = MiuixTheme.colorScheme.onBackground,
+            color = COUITheme.colorScheme.labelPrimary,
             modifier = Modifier.width(80.dp),
         )
         Text(
             text = value,
-            color = MiuixTheme.colorScheme.onBackground,
+            color = COUITheme.colorScheme.labelPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -2081,11 +2081,11 @@ private fun DetailRowActionPill(
 ) {
     DesktopHoverPill(
         onClick = onClick,
-        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
     ) { _ ->
         Text(
             text = text,
-            color = MiuixTheme.colorScheme.primary,
+            color = COUITheme.colorScheme.primary,
             fontSize = 12.sp,
         )
     }
@@ -2094,7 +2094,7 @@ private fun DetailRowActionPill(
 @Composable
 private fun VerticalDivider() = HorizontalDivider(
     modifier = Modifier.fillMaxHeight().width(1.dp),
-    color = MiuixTheme.colorScheme.outline,
+    color = COUITheme.colorScheme.outline,
     thickness = 1.dp,
 )
 
@@ -2216,13 +2216,13 @@ internal fun CoverPreviewDialog(
                     .align(Alignment.CenterStart)
                     .padding(start = 24.dp),
                 shape = SquircleShape(12.dp),
-                containerColor = MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f),
-                hoverOverlayColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                containerColor = COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f),
+                hoverOverlayColor = COUITheme.colorScheme.primary.copy(alpha = 0.12f),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 18.dp),
             ) {
                 Text(
                     text = "‹",
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -2239,13 +2239,13 @@ internal fun CoverPreviewDialog(
                     .align(Alignment.CenterEnd)
                     .padding(end = 24.dp),
                 shape = SquircleShape(12.dp),
-                containerColor = MiuixTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f),
-                hoverOverlayColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                containerColor = COUITheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f),
+                hoverOverlayColor = COUITheme.colorScheme.primary.copy(alpha = 0.12f),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 18.dp),
             ) {
                 Text(
                     text = "›",
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -2259,8 +2259,8 @@ internal fun CoverPreviewDialog(
                 .padding(bottom = 24.dp)
                 .shadow(8.dp, SquircleShape(24.dp))
                 .clip(SquircleShape(24.dp))
-                .background(MiuixTheme.colorScheme.surfaceContainerHighest)
-                .border(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.15f), SquircleShape(24.dp))
+                .background(COUITheme.colorScheme.surfaceContainerHighest)
+                .border(1.dp, COUITheme.colorScheme.outline.copy(alpha = 0.15f), SquircleShape(24.dp))
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -2268,27 +2268,27 @@ internal fun CoverPreviewDialog(
             PreviewBarAction(
                 text = "−",
                 fontSize = 14.sp,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 onClick = { zoomState = zoomState.keyboardZoom(DesktopReaderZoom.Out, viewportSize) },
             )
             PreviewBarAction(
                 text = DesktopZoomController.formatZoomPercentage(zoomState.scale),
                 fontSize = 12.sp,
-                color = MiuixTheme.colorScheme.primary,
+                color = COUITheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium,
                 onClick = { zoomState = zoomState.keyboardZoom(DesktopReaderZoom.Reset, viewportSize) },
             )
             PreviewBarAction(
                 text = "+",
                 fontSize = 14.sp,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 onClick = { zoomState = zoomState.keyboardZoom(DesktopReaderZoom.In, viewportSize) },
             )
             VerticalDivider()
             PreviewBarAction(
                 text = if (copiedNotice) stringResource(MR.strings.copied_to_clipboard) else stringResource(MR.strings.copy_link),
                 fontSize = 12.sp,
-                color = if (copiedNotice) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
+                color = if (copiedNotice) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelPrimary,
                 onClick = {
                     clipboard.setText(AnnotatedString(imageUrl))
                     copiedNotice = true
@@ -2297,14 +2297,14 @@ internal fun CoverPreviewDialog(
             PreviewBarAction(
                 text = stringResource(MR.strings.open_in_browser),
                 fontSize = 12.sp,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 onClick = { DesktopBrowser.openUrl(imageUrl) },
             )
             VerticalDivider()
             PreviewBarAction(
                 text = "✕",
                 fontSize = 12.sp,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 onClick = onDismiss,
             )
         }
@@ -2326,7 +2326,7 @@ private fun PreviewBarAction(
     ) { hovered ->
         Text(
             text = text,
-            color = if (hovered) MiuixTheme.colorScheme.primary else color,
+            color = if (hovered) COUITheme.colorScheme.primary else color,
             fontSize = fontSize,
             fontWeight = fontWeight,
         )
@@ -2341,12 +2341,12 @@ private fun EmptyTabBrowseOnlineButton(
 ) {
     DesktopHoverPill(
         onClick = onClick,
-        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
     ) {
         Text(
             text = text,
-            color = MiuixTheme.colorScheme.primary,
+            color = COUITheme.colorScheme.primary,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
         )
@@ -2366,12 +2366,12 @@ private fun LibraryOverflowMenu(
     Box {
         DesktopHoverPill(
             onClick = { expanded = true },
-            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+            containerColor = COUITheme.colorScheme.surfaceContainerHighest,
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
         ) {
             Text(
                 text = stringResource(MR.strings.desktop_a11y_menu),
-                color = MiuixTheme.colorScheme.primary,
+                color = COUITheme.colorScheme.primary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -2387,8 +2387,8 @@ private fun LibraryOverflowMenu(
                         .padding(top = 6.dp)
                         .shadow(8.dp, SquircleShape(12.dp))
                         .clip(SquircleShape(12.dp))
-                        .background(MiuixTheme.colorScheme.surface)
-                        .border(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.15f), SquircleShape(12.dp))
+                        .background(COUITheme.colorScheme.backgroundWithCard)
+                        .border(1.dp, COUITheme.colorScheme.outline.copy(alpha = 0.15f), SquircleShape(12.dp))
                         .widthIn(min = 220.dp)
                         .padding(vertical = 4.dp),
                 ) {
@@ -2433,7 +2433,7 @@ private fun LibraryMenuRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (hovered) MiuixTheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent)
+            .background(if (hovered) COUITheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent)
             .hoverable(interactionSource)
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(
@@ -2447,14 +2447,14 @@ private fun LibraryMenuRow(
     ) {
         Text(
             text = label,
-            color = MiuixTheme.colorScheme.onSurface,
+            color = COUITheme.colorScheme.labelPrimary,
             fontSize = 13.sp,
             modifier = Modifier.weight(1f),
         )
         if (shortcut != null) {
             Text(
                 text = shortcut,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 11.sp,
             )
         }

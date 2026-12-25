@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.GalleryDetail
 import com.ehviewer.core.model.GalleryInfo
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.big.SadAndroid
@@ -41,15 +41,15 @@ import com.ehviewer.core.ui.util.TransitionsVisibilityScope
 import com.ehviewer.core.ui.util.detailThumbGenerator
 import com.ehviewer.core.ui.util.thenIf
 import com.hippo.ehviewer.client.EhUtils
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Blocklist
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.Folder
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Blocklist
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Folder
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun GalleryDetailHeaderInfoCard(
@@ -60,7 +60,7 @@ fun GalleryDetailHeaderInfoCard(
     Column(
         modifier = modifier
             .clip(SquircleShape(12.dp))
-            .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.65f))
+            .background(COUITheme.colorScheme.cardBackground.copy(alpha = 0.65f))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
@@ -71,15 +71,15 @@ fun GalleryDetailHeaderInfoCard(
         ) {
             Text(
                 text = language.orEmpty(),
-                style = MiuixTheme.textStyles.footnote1,
-                color = MiuixTheme.colorScheme.primary,
+                style = COUITheme.textStyles.bodyS,
+                color = COUITheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
             Text(
                 text = size.orEmpty(),
-                style = MiuixTheme.textStyles.footnote1,
-                color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                style = COUITheme.textStyles.bodyS,
+                color = COUITheme.colorScheme.labelSecondary,
                 maxLines = 1,
             )
         }
@@ -91,22 +91,22 @@ fun GalleryDetailHeaderInfoCard(
         ) {
             Text(
                 text = pluralStringResource(id = R.plurals.page_count, pages, pages),
-                style = MiuixTheme.textStyles.footnote1,
-                color = MiuixTheme.colorScheme.onSurface,
+                style = COUITheme.textStyles.bodyS,
+                color = COUITheme.colorScheme.labelPrimary,
                 maxLines = 1,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MiuixSymbolIcon(
-                    symbol = MiuixIcons.Symbol.Favorites,
+                CouiIcon(
+                    symbol = COUIIcons.Favorites,
                     contentDescription = null,
                     modifier = Modifier.size(12.dp),
-                    tint = MiuixTheme.colorScheme.onSurfaceSecondary,
+                    tint = COUITheme.colorScheme.labelSecondary,
                 )
                 Spacer(modifier = Modifier.width(3.dp))
                 Text(
                     text = favoriteCount.toString(),
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                    style = COUITheme.textStyles.bodyS,
+                    color = COUITheme.colorScheme.labelSecondary,
                     maxLines = 1,
                 )
             }
@@ -116,8 +116,8 @@ fun GalleryDetailHeaderInfoCard(
             Text(
                 text = posted.orEmpty(),
                 modifier = Modifier.align(Alignment.End),
-                style = MiuixTheme.textStyles.footnote2,
-                color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                style = COUITheme.textStyles.bodyXS,
+                color = COUITheme.colorScheme.labelSecondary,
                 maxLines = 1,
             )
         }
@@ -175,16 +175,16 @@ fun GalleryDetailHeaderCard(
                 Row(
                     modifier = Modifier
                         .clip(SquircleShape(8.dp))
-                        .background(MiuixTheme.colorScheme.surfaceContainer)
+                        .background(COUITheme.colorScheme.cardBackground)
                         .clickable(role = Role.Button, onClick = onCategoryChipClick)
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MiuixSymbolIcon(
-                        symbol = MiuixIcons.Symbol.Folder,
+                    CouiIcon(
+                        symbol = COUIIcons.Folder,
                         contentDescription = null,
                         modifier = Modifier.size(15.dp),
-                        tint = MiuixTheme.colorScheme.primary,
+                        tint = COUITheme.colorScheme.primary,
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
@@ -192,8 +192,8 @@ fun GalleryDetailHeaderCard(
                         overflow = TextOverflow.Visible,
                         softWrap = false,
                         maxLines = 1,
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.primary,
+                        style = COUITheme.textStyles.bodyS,
+                        color = COUITheme.colorScheme.primary,
                     )
                 }
                 info.uploader?.takeIf { it.isNotEmpty() }?.let { uploaderText ->
@@ -201,7 +201,7 @@ fun GalleryDetailHeaderCard(
                     Row(
                         modifier = Modifier
                             .clip(SquircleShape(8.dp))
-                            .background(MiuixTheme.colorScheme.surfaceContainer),
+                            .background(COUITheme.colorScheme.cardBackground),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (canBlock) {
@@ -212,11 +212,11 @@ fun GalleryDetailHeaderCard(
                                 minHeight = 28.dp,
                                 minWidth = 28.dp,
                             ) {
-                                MiuixSymbolIcon(
-                                    symbol = MiuixIcons.Symbol.Blocklist,
+                                CouiIcon(
+                                    symbol = COUIIcons.Blocklist,
                                     contentDescription = stringResource(id = R.string.block_uploader),
                                     modifier = Modifier.size(15.dp),
-                                    tint = MiuixTheme.colorScheme.onSurfaceSecondary,
+                                    tint = COUITheme.colorScheme.labelSecondary,
                                 )
                             }
                         }
@@ -237,8 +237,8 @@ fun GalleryDetailHeaderCard(
                                 overflow = TextOverflow.Ellipsis,
                                 softWrap = false,
                                 maxLines = 1,
-                                style = MiuixTheme.textStyles.footnote1,
-                                color = MiuixTheme.colorScheme.onSurface,
+                                style = COUITheme.textStyles.bodyS,
+                                color = COUITheme.colorScheme.labelPrimary,
                             )
                         }
                     }
@@ -258,13 +258,13 @@ fun GalleryDetailErrorTip(error: String, onClick: () -> Unit) = Column(
         imageVector = EhIcons.Big.Default.SadAndroid,
         contentDescription = stringResource(id = R.string.action_retry),
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
-        tint = MiuixTheme.colorScheme.onSurface,
+        tint = COUITheme.colorScheme.labelPrimary,
     )
     Spacer(modifier = Modifier.size(8.dp))
     Text(
         text = error,
         modifier = Modifier.widthIn(max = 228.dp),
-        style = MiuixTheme.textStyles.body2,
-        color = MiuixTheme.colorScheme.onSurfaceSecondary,
+        style = COUITheme.textStyles.bodyL,
+        color = COUITheme.colorScheme.labelSecondary,
     )
 }

@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import top.yukonga.miuix.kmp.nav.core.NavKey
+import io.github.suqi8.coui.kmp.nav.core.NavKey
 
 // 单窗口页面栈语义：库为根，详情/阅读/设置逐层推入，Esc 逐层返回；会话快照只存详情链
 class DesktopPageStackTest {

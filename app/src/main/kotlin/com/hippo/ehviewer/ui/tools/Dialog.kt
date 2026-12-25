@@ -70,7 +70,7 @@ import arrow.core.right
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.LabeledCheckbox
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
@@ -82,44 +82,36 @@ import com.hippo.ehviewer.client.EhTagDatabase.suggestion
 import eu.kanade.tachiyomi.util.view.setSecureScreen
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
-import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.RadioButton as MiuixRadioButton
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
-import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.Create
-import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.layout.DialogDefaults as MiuixDialogDefaults
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
-
-/**
- * 标记用户主动取消或关闭对话框（返回键、点击遮罩、取消按钮），
- * 与外部协程作用域取消（如页面销毁）区分开，避免吞掉结构化并发取消。
- */
-class DialogDismissedException : CancellationException("Dialog dismissed")
-
-/**
- * 仅忽略由 [DialogDismissedException] 触发的对话框关闭，保留其他协程取消传播。
- */
-suspend inline fun ignoreDialogDismiss(crossinline block: suspend () -> Unit) {
-    try {
-        block()
-    } catch (_: DialogDismissedException) {
-        // 用户关闭对话框属于正常交互退出，不影响外层流程继续执行
-    }
-}
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Checkbox as MiuixCheckbox
+import io.github.suqi8.coui.kmp.basic.Icon as MiuixIcon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.RadioButton as MiuixRadioButton
+import io.github.suqi8.coui.kmp.basic.Text as MiuixText
+import io.github.suqi8.coui.kmp.basic.TextButton as MiuixTextButton
+import io.github.suqi8.coui.kmp.basic.TextField as MiuixTextField
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.icon.extended.Create
+import io.github.suqi8.coui.kmp.icon.extended.Ok
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
+import io.github.suqi8.coui.kmp.layout.DialogDefaults as MiuixDialogDefaults
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.WindowDialog
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogActionStyle
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.SingleChoiceDialog as CouiSingleChoiceDialog
+import com.itos.coui.dialog.CouiSingleChoiceItem
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
 
 /**
  * 安全恢复协程：弹层可能在点击回调执行前被外部取消（如返回键、导航切换），
@@ -196,32 +188,27 @@ suspend fun <R> awaitResult(
         onDismissRequest = { cont.cancel() },
         title = title?.let { stringResource(id = it) },
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+        ) {
             block(impl, errorMsg)
-            Spacer(Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.cancel),
-                    onClick = { cont.cancel() },
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(16.dp))
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.ok),
-                    enabled = invalidator == null || errorMsg == null,
-                    onClick = {
-                        if (invalidator == null || errorMsg == null) {
-                            cont.safeResume(state.value)
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = MiuixButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
         }
+        DialogButtonBar(
+            negative = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.cancel),
+                onClick = { cont.cancel() },
+            ),
+            positive = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.ok),
+                enabled = invalidator == null || errorMsg == null,
+                recommended = true,
+                onClick = {
+                    if (invalidator == null || errorMsg == null) {
+                        cont.safeResume(state.value)
+                    }
+                },
+            ),
+        )
     }
 }
 
@@ -250,7 +237,7 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                     Spacer(modifier = Modifier.weight(1f))
                     MiuixText(
                         text = stringResource(id = R.string.translate_tag_for_tagger),
-                        style = MiuixTheme.textStyles.body2,
+                        style = COUITheme.textStyles.bodyL,
                     )
                     MiuixCheckbox(
                         state = ToggleableState(suggestionTranslate),
@@ -271,7 +258,7 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                             Row(
                                 modifier = Modifier
                                     .clip(SquircleShape(8.dp))
-                                    .background(MiuixTheme.colorScheme.primaryContainer)
+                                    .background(COUITheme.colorScheme.containerTheme)
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -279,14 +266,14 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                                     text = text,
                                     overflow = TextOverflow.Ellipsis,
                                     maxLines = 1,
-                                    style = MiuixTheme.textStyles.footnote1,
-                                    color = MiuixTheme.colorScheme.onPrimaryContainer,
+                                    style = COUITheme.textStyles.bodyS,
+                                    color = COUITheme.colorScheme.primaryText,
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                MiuixSymbolIcon(
-                                    symbol = MiuixIcons.Symbol.Close1,
+                                CouiIcon(
+                                    symbol = COUIIcons.Close,
                                     contentDescription = null,
-                                    tint = MiuixTheme.colorScheme.onPrimaryContainer,
+                                    tint = COUITheme.colorScheme.primaryText,
                                     modifier = Modifier
                                         .size(14.dp)
                                         .clickable { selected -= text },
@@ -308,8 +295,8 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                                 }
                             },
                         ) {
-                            MiuixSymbolIcon(
-                                symbol = MiuixIcons.Symbol.Add,
+                            CouiIcon(
+                                symbol = COUIIcons.Add,
                                 contentDescription = stringResource(id = R.string.action_add_tag),
                             )
                         }
@@ -327,7 +314,7 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                             .fillMaxWidth()
                             .heightIn(max = 180.dp)
                             .clip(SquircleShape(8.dp))
-                            .background(MiuixTheme.colorScheme.surfaceContainer),
+                            .background(COUITheme.colorScheme.cardBackground),
                     ) {
                         items(items.size) { i ->
                             val (tag, hint) = items[i]
@@ -348,15 +335,15 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                                     text = tag,
                                     overflow = TextOverflow.Ellipsis,
                                     maxLines = 2,
-                                    style = MiuixTheme.textStyles.body2,
+                                    style = COUITheme.textStyles.bodyL,
                                 )
                                 if (hint != null) {
                                     MiuixText(
                                         text = hint,
                                         overflow = TextOverflow.Ellipsis,
                                         maxLines = 1,
-                                        color = MiuixTheme.colorScheme.onSurfaceSecondary,
-                                        style = MiuixTheme.textStyles.footnote1,
+                                        color = COUITheme.colorScheme.labelSecondary,
+                                        style = COUITheme.textStyles.bodyS,
                                     )
                                 }
                             }
@@ -365,7 +352,7 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                 }
             }
         },
-        idleIcon = UiIcon.Symbol(MiuixIcons.Symbol.Create),
+        idleIcon = UiIcon.Symbol(COUIIcons.Create),
     )
 }
 
@@ -392,8 +379,7 @@ suspend fun awaitInputText(
         title = title,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
         ) {
             Column {
                 MiuixTextField(
@@ -410,48 +396,42 @@ suspend fun awaitInputText(
                 if (error != null) {
                     MiuixText(
                         text = error!!,
-                        color = MiuixTheme.colorScheme.error,
-                        style = MiuixTheme.textStyles.body2,
+                        color = COUITheme.colorScheme.error,
+                        style = COUITheme.textStyles.bodyL,
                         modifier = Modifier.padding(start = 16.dp, top = 4.dp),
                     )
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.cancel),
-                    onClick = {
-                        cont.cancel()
-                        onUserDismiss?.invoke()
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(16.dp))
-                MiuixTextButton(
-                    text = stringResource(id = confirmText),
-                    enabled = !validating,
-                    onClick = {
-                        if (invalidator == null) {
-                            cont.safeResume(text)
-                        } else if (!validating) {
-                            validating = true
-                            coroutineScope.launch {
-                                try {
-                                    error = either { invalidator(text) }.leftOrNull()
-                                    if (error == null) cont.safeResume(text)
-                                } finally {
-                                    validating = false
-                                }
+        }
+        DialogButtonBar(
+            negative = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.cancel),
+                onClick = {
+                    cont.cancel()
+                    onUserDismiss?.invoke()
+                },
+            ),
+            positive = DialogButtonBarAction(
+                text = stringResource(id = confirmText),
+                enabled = !validating,
+                recommended = true,
+                onClick = {
+                    if (invalidator == null) {
+                        cont.safeResume(text)
+                    } else if (!validating) {
+                        validating = true
+                        coroutineScope.launch {
+                            try {
+                                error = either { invalidator(text) }.leftOrNull()
+                                if (error == null) cont.safeResume(text)
+                            } finally {
+                                validating = false
                             }
                         }
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = MiuixButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
-        }
+                    }
+                },
+            ),
+        )
     }
 }
 
@@ -476,8 +456,7 @@ suspend fun awaitInputTextWithCheckBox(
         title = title?.let { stringResource(id = it) },
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
         ) {
             Column {
                 MiuixTextField(
@@ -494,8 +473,8 @@ suspend fun awaitInputTextWithCheckBox(
                 if (error != null) {
                     MiuixText(
                         text = error!!,
-                        color = MiuixTheme.colorScheme.error,
-                        style = MiuixTheme.textStyles.body2,
+                        color = COUITheme.colorScheme.error,
+                        style = COUITheme.textStyles.bodyL,
                         modifier = Modifier.padding(start = 16.dp, top = 4.dp),
                     )
                 }
@@ -506,39 +485,33 @@ suspend fun awaitInputTextWithCheckBox(
                 onCheckedChange = { checkedState = !checkedState },
                 label = stringResource(checkBoxText),
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.cancel),
-                    onClick = { cont.cancel() },
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(16.dp))
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.ok),
-                    enabled = !validating,
-                    onClick = {
-                        if (invalidator == null) {
-                            cont.safeResume(text to checkedState)
-                        } else if (!validating) {
-                            validating = true
-                            coroutineScope.launch {
-                                try {
-                                    error = either { invalidator(text, checkedState) }.leftOrNull()
-                                    if (error == null) cont.safeResume(text to checkedState)
-                                } finally {
-                                    validating = false
-                                }
+        }
+        DialogButtonBar(
+            negative = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.cancel),
+                onClick = { cont.cancel() },
+            ),
+            positive = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.ok),
+                enabled = !validating,
+                recommended = true,
+                onClick = {
+                    if (invalidator == null) {
+                        cont.safeResume(text to checkedState)
+                    } else if (!validating) {
+                        validating = true
+                        coroutineScope.launch {
+                            try {
+                                error = either { invalidator(text, checkedState) }.leftOrNull()
+                                if (error == null) cont.safeResume(text to checkedState)
+                            } finally {
+                                validating = false
                             }
                         }
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = MiuixButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
-        }
+                    }
+                },
+            ),
+        )
     }
 }
 
@@ -553,45 +526,45 @@ suspend fun awaitConfirmationOrCancel(
     secure: Boolean = false,
     text: @Composable (() -> Unit)? = null,
 ) = dialog<Unit> { cont ->
-    WindowDialog(
-        show = true,
-        onDismissRequest = { cont.cancel(DialogDismissedException()) },
+    // 原生 COUI 确认弹窗：主/次按钮由 CouiDialogAction 统一绘制并带材质模糊。
+    val windowBackdrop = rememberCouiWindowBackdrop()
+    val dialogMaterial = if (CouiDialogDefaults.isMaterialSupported() && windowBackdrop != null) {
+        CouiDialogDefaults.material(CouiTheme.isDark)
+    } else {
+        null
+    }
+    CouiDialog(
+        onDismissRequest = { cont.cancel() },
+        confirmAction = CouiDialogAction(
+            text = stringResource(id = confirmText),
+            enabled = showConfirmButton,
+            style = CouiDialogActionStyle.Primary,
+            onClick = { cont.safeResume(Unit) },
+        ),
+        dismissAction = if (showCancelButton) {
+            CouiDialogAction(
+                text = stringResource(id = dismissText),
+                style = CouiDialogActionStyle.Secondary,
+                onClick = {
+                    onCancelButtonClick()
+                    cont.cancel()
+                },
+            )
+        } else {
+            null
+        },
         title = title?.let { stringResource(id = it) },
+        material = dialogMaterial,
+        backdrop = windowBackdrop,
     ) {
         if (secure) {
             SecureDialogWindow()
         }
-        Column(modifier = Modifier.fillMaxWidth()) {
-            if (text != null) {
-                Box(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-                    text()
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+        if (text != null) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 16.dp),
             ) {
-                if (showCancelButton) {
-                    MiuixTextButton(
-                        text = stringResource(id = dismissText),
-                        onClick = {
-                            onCancelButtonClick()
-                            cont.cancel(DialogDismissedException())
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (showCancelButton && showConfirmButton) {
-                    Spacer(Modifier.width(16.dp))
-                }
-                if (showConfirmButton) {
-                    MiuixTextButton(
-                        text = stringResource(id = confirmText),
-                        onClick = { cont.safeResume(Unit) },
-                        modifier = Modifier.weight(1f),
-                        colors = MiuixButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                text()
             }
         }
     }
@@ -621,34 +594,30 @@ suspend fun awaitSelectDate(
         onDismissRequest = { cont.cancel() },
         maxWidth = 560.dp,
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
             DatePicker(
                 state = state,
                 title = {
                     MiuixText(
                         text = stringResource(id = title),
                         modifier = Modifier.padding(DatePickerTitlePadding),
-                        style = MiuixTheme.textStyles.title4,
+                        style = COUITheme.textStyles.headlineS,
                     )
                 },
                 showModeToggle = showModeToggle,
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.cancel),
-                    onClick = { cont.cancel() },
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.ok),
-                    onClick = { state.selectedDateMillis?.let { cont.safeResume(it) } ?: cont.cancel() },
-                )
-            }
         }
+        DialogButtonBar(
+            negative = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.cancel),
+                onClick = { cont.cancel() },
+            ),
+            positive = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.ok),
+                recommended = true,
+                onClick = { state.selectedDateMillis?.let { cont.safeResume(it) } ?: cont.cancel() },
+            ),
+        )
     }
 }
 
@@ -675,13 +644,13 @@ suspend fun awaitSelectTime(
         onDismissRequest = { cont.cancel() },
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             MiuixText(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
                 text = title,
-                style = MiuixTheme.textStyles.title4,
+                style = COUITheme.textStyles.headlineS,
             )
             // 横屏矮视口放不下表盘时钟，改用紧凑的输入模式
             if (isCompactDialogLayout()) {
@@ -689,22 +658,18 @@ suspend fun awaitSelectTime(
             } else {
                 TimePicker(state = state)
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.cancel),
-                    onClick = { cont.cancel() },
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                MiuixTextButton(
-                    text = stringResource(id = android.R.string.ok),
-                    onClick = { cont.safeResume(state.hour to state.minute) },
-                )
-            }
         }
+        DialogButtonBar(
+            negative = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.cancel),
+                onClick = { cont.cancel() },
+            ),
+            positive = DialogButtonBarAction(
+                text = stringResource(id = android.R.string.ok),
+                recommended = true,
+                onClick = { cont.safeResume(state.hour to state.minute) },
+            ),
+        )
     }
 }
 
@@ -719,7 +684,7 @@ suspend fun awaitSingleChoice(
             MiuixText(
                 text = stringResource(id = it),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                style = MiuixTheme.textStyles.title4,
+                style = COUITheme.textStyles.headlineS,
             )
         }
         items.forEachIndexed { index, text ->
@@ -731,7 +696,7 @@ suspend fun awaitSingleChoice(
                 role = Role.RadioButton,
                 holdDownState = index == selected,
             ) {
-                MiuixText(text = text, style = MiuixTheme.textStyles.body1)
+                MiuixText(text = text, style = COUITheme.textStyles.bodyXL)
             }
         }
     }
@@ -750,32 +715,22 @@ suspend fun awaitSelectItem(
     items: List<String>,
     title: Either<String, Int>?,
     selected: Int = -1,
-    respectDefaultWidth: Boolean = true,
-): Int = showNoButton(respectDefaultWidth) {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        if (title != null) {
-            MiuixText(
-                text = title.fold({ it }, { stringResource(id = it) }),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                style = MiuixTheme.textStyles.title4,
-            )
-        }
-        FastScrollLazyColumn {
-            itemsIndexed(items) { index, text ->
-                BasicComponent(
-                    onClick = { safeResume(index) },
-                    role = Role.RadioButton,
-                    holdDownState = index == selected,
-                ) {
-                    CheckableItem(
-                        text = text,
-                        checked = index == selected,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        }
+    @Suppress("UNUSED_PARAMETER") respectDefaultWidth: Boolean = true,
+): Int = dialog { cont ->
+    val dialogTitle = title?.fold({ it }, { stringResource(id = it) })
+        ?.takeIf { it.isNotBlank() } ?: stringResource(id = R.string.let_me_select)
+    val entries = items.mapIndexed { index, text ->
+        CouiSingleChoiceItem(value = index, text = text.ifBlank { "—" })
     }
+    CouiSingleChoiceDialog(
+        visible = true,
+        title = dialogTitle,
+        items = entries,
+        selectedValue = selected.takeIf { it in items.indices },
+        onItemSelected = { cont.safeResume(it) },
+        onDismissRequest = { cont.cancel() },
+        placement = com.itos.coui.dialog.CouiDialogPlacement.Center,
+    )
 }
 
 context(_: DialogState)
@@ -802,7 +757,7 @@ suspend fun awaitSelectItemWithCheckBox(
         MiuixText(
             text = stringResource(id = title),
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-            style = MiuixTheme.textStyles.title4,
+            style = COUITheme.textStyles.headlineS,
         )
         FastScrollLazyColumn {
             itemsIndexed(items) { index, text ->
@@ -839,7 +794,7 @@ suspend fun awaitSelectItemWithIcon(
             MiuixText(
                 text = title,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                style = MiuixTheme.textStyles.title4,
+                style = COUITheme.textStyles.headlineS,
             )
         }
         itemsIndexed(items) { index, (icon, text) ->
@@ -848,7 +803,7 @@ suspend fun awaitSelectItemWithIcon(
                     UiIconRenderer(
                         icon = icon,
                         contentDescription = null,
-                        tint = MiuixTheme.colorScheme.onSurface,
+                        tint = COUITheme.colorScheme.labelPrimary,
                     )
                 },
                 onClick = { safeResume(index) },
@@ -857,7 +812,7 @@ suspend fun awaitSelectItemWithIcon(
             ) {
                 MiuixText(
                     text = stringResource(id = text),
-                    style = MiuixTheme.textStyles.body1,
+                    style = COUITheme.textStyles.bodyXL,
                 )
             }
         }
@@ -877,7 +832,7 @@ suspend fun awaitSelectItemWithIconAndTextField(
         MiuixText(
             text = stringResource(id = title),
             modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
-            style = MiuixTheme.textStyles.title4,
+            style = COUITheme.textStyles.headlineS,
         )
         // 圆形布局是正方形，横屏矮视口下按窗口高度收缩，避免超出窗口被裁切
         CircularLayout(
@@ -893,8 +848,8 @@ suspend fun awaitSelectItemWithIconAndTextField(
                 trailingIcon = {
                     if (note.text.isNotEmpty()) {
                         IconButton(onClick = { note.clearText() }) {
-                            MiuixSymbolIcon(
-                                symbol = MiuixIcons.Symbol.Close1,
+                            CouiIcon(
+                                symbol = COUIIcons.Close,
                                 contentDescription = stringResource(id = R.string.clear_all),
                             )
                         }
@@ -909,13 +864,13 @@ suspend fun awaitSelectItemWithIconAndTextField(
                         .fillMaxWidth(0.2F),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    UiIconRenderer(icon = icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+                    UiIconRenderer(icon = icon, contentDescription = null, tint = COUITheme.colorScheme.labelPrimary)
                     MiuixText(
                         text = text,
                         textAlign = TextAlign.Center,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2,
-                        style = MiuixTheme.textStyles.footnote1,
+                        style = COUITheme.textStyles.bodyS,
                     )
                 }
             }
@@ -925,15 +880,15 @@ suspend fun awaitSelectItemWithIconAndTextField(
             text = "${note.text.toString().toByteArray().size} / $maxChar",
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             textAlign = TextAlign.End,
-            style = MiuixTheme.textStyles.footnote1,
+            style = COUITheme.textStyles.bodyS,
         )
     }
 }
 
 @Composable
 private fun CheckableItem(text: String, checked: Boolean, modifier: Modifier = Modifier) {
-    val textStyle = MiuixTheme.textStyles.body1
-    val checkedColor = MiuixTheme.colorScheme.primary
+    val textStyle = COUITheme.textStyles.bodyXL
+    val checkedColor = COUITheme.colorScheme.primary
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -944,8 +899,8 @@ private fun CheckableItem(text: String, checked: Boolean, modifier: Modifier = M
             modifier = Modifier.weight(1f),
         )
         if (checked) {
-            MiuixSymbolIcon(
-                symbol = MiuixIcons.Symbol.Ok,
+            CouiIcon(
+                symbol = COUIIcons.Ok,
                 contentDescription = null,
                 tint = checkedColor,
             )

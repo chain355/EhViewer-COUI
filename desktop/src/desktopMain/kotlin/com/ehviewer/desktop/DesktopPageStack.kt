@@ -4,7 +4,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.ehviewer.core.model.BaseGalleryInfo
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import top.yukonga.miuix.kmp.nav.core.NavKey
+import io.github.suqi8.coui.kmp.nav.core.NavKey
 
 // 单窗口页面模型：所有页面共用一个 OS 窗口，栈顶为当前页；库页是永不出栈的根。
 // 纯模型无组合语境，会话快照/标题逻辑一并内聚于此（标签经参数注入保持无 i18n 依赖）。

@@ -1,10 +1,8 @@
 package com.hippo.ehviewer.util
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,30 +13,24 @@ import com.hippo.ehviewer.ui.tools.DialogState
 import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
 import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
 import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import com.itos.coui.dialog.LoadingDialog
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
 
 @Composable
 fun ProgressDialog() {
-    WindowDialog(
-        show = true,
-        onDismissRequest = { },
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
-        ) {
-            InfiniteProgressIndicator(modifier = Modifier.size(36.dp))
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = stringResource(id = R.string.please_wait),
-                style = MiuixTheme.textStyles.body1,
-                color = MiuixTheme.colorScheme.onSurface,
-            )
-        }
-    }
+    // 原生 COUI 加载弹窗：居中旋转指示器 + 提示文字，材质模糊与取消逻辑由库统一管理。
+    val windowBackdrop = rememberCouiWindowBackdrop()
+    val material = if (CouiDialogDefaults.isMaterialSupported() && windowBackdrop != null) {
+        CouiDialogDefaults.material(CouiTheme.isDark)
+    } else null
+    LoadingDialog(
+        visible = true,
+        message = stringResource(id = R.string.please_wait),
+        material = material,
+        backdrop = windowBackdrop,
+    )
 }
 
 context(state: DialogState)

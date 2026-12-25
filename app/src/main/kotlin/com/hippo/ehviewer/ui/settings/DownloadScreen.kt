@@ -1,5 +1,6 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -90,22 +91,23 @@ import moe.tarsin.snackbar
 import moe.tarsin.string
 import okio.Path
 import okio.Path.Companion.toOkioPath
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private const val URI_FLAGS = FLAG_GRANT_READ_URI_PERMISSION or FLAG_GRANT_WRITE_URI_PERMISSION
 
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
-    val colorScheme = MiuixTheme.colorScheme
+    val scrollBehavior = COUIScrollBehavior()
+    val colorScheme = COUITheme.colorScheme
     fun launchSnackbar(message: String) = launch { snackbar(message) }
 
     val backdrop = rememberBlurBackdrop()
@@ -121,7 +123,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     title = stringResource(id = R.string.settings_download),
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard,
                 )
             }
         },
@@ -129,8 +131,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorScheme.surface)
-                .blurBackdropSource(backdrop),
+                .background(colorScheme.backgroundWithCard),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -140,7 +141,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     .fillMaxWidth()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
+                    .padding(scrollBehavior.collapsingContentPadding(paddingValues)),
             ) {
                 var downloadLocationState by ::downloadLocation.observed
                 val cannotGetDownloadLocation = stringResource(id = R.string.settings_download_cant_get_download_location)
@@ -164,12 +165,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     }
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_download_download_location))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group(title = stringResource(id = R.string.settings_download_download_location)){
                     ArrowPreference(
                         title = stringResource(id = R.string.settings_download_download_location),
                         summary = downloadLocationState.toUri().displayPath,
@@ -230,12 +226,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_download_concurrency))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group(title = stringResource(id = R.string.settings_download_concurrency)){
                     val multiThreadDownload = Settings.multiThreadDownload.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_download_concurrency),
@@ -269,12 +260,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     )
                 }
 
-                SmallTitle(text = stringResource(id = R.string.settings_download_download_origin_image))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
+                Group(title = stringResource(id = R.string.settings_download_download_origin_image)){
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_download_origin_image),
                         summary = stringResource(id = R.string.settings_download_download_origin_image_summary),

@@ -5,7 +5,7 @@ import com.hippo.ehviewer.util.displayString
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import moe.tarsin.snackbar
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 
 inline fun <T, reified E : Throwable> Result<T>.except() = onFailure { if (it is E) throw it }
 

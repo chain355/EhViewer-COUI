@@ -29,7 +29,7 @@ import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.model.GalleryDetail
 import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.ui.component.BlurredBar
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.LocalWindowSizeClass
@@ -70,20 +70,21 @@ import kotlinx.serialization.Serializable
 import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.snackbar
 import moe.tarsin.tip
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SnackbarResult
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Refresh
-import top.yukonga.miuix.kmp.icon.symbol.Share
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SnackbarResult
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.Share
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 typealias VoteTag = suspend GalleryDetail.(String, Int) -> Unit
 
@@ -122,7 +123,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
     }
 
     var getDetailError by rememberSaveable { mutableStateOf("") }
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = COUIScrollBehavior()
 
     (galleryInfo as? GalleryDetail)?.apply {
         rememberInVM(this) {
@@ -188,21 +189,21 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                     largeTitle = title,
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                     actions = {
-                        IconButton(
+                        TopBarIconButton(
                             onClick = {
                                 AppHelper.share(contextOf<MainActivity>(), galleryDetailUrl)
                                 // In case the link is copied to the clipboard
                                 Settings.clipboardTextHashCode = galleryDetailUrl.hashCode()
                             },
                         ) {
-                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Share, contentDescription = null)
+                            CouiIcon(symbol = COUIIcons.Share, contentDescription = null)
                         }
                         if (windowSizeClass.isExpanded) {
-                            IconButton(
+                            TopBarIconButton(
                                 onClick = {
-                                    val detail = galleryInfo as? GalleryDetail ?: return@IconButton
+                                    val detail = galleryInfo as? GalleryDetail ?: return@TopBarIconButton
                                     launchIO {
                                         if (detail.apiUid < 0) {
                                             snackbar(signInFirst)
@@ -216,9 +217,9 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                     }
                                 },
                             ) {
-                                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Add, contentDescription = null)
+                                CouiIcon(symbol = COUIIcons.Add, contentDescription = null)
                             }
-                            IconButton(
+                            TopBarIconButton(
                                 onClick = {
                                     // Invalidate cache
                                     detailCache.remove(gid)
@@ -228,10 +229,10 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                     getDetailError = ""
                                 },
                             ) {
-                                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Refresh, contentDescription = null)
+                                CouiIcon(symbol = COUIIcons.Refresh, contentDescription = null)
                             }
                         }
-                        IconButton(
+                        TopBarIconButton(
                             onClick = {
                                 launchIO {
                                     awaitSelectAction {
@@ -305,7 +306,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                 }
                             },
                         ) {
-                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.More, contentDescription = stringResource(R.string.more_actions))
+                            CouiIcon(symbol = COUIIcons.More, contentDescription = stringResource(R.string.more_actions))
                         }
                     },
                 )

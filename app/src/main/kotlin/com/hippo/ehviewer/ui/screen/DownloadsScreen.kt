@@ -71,7 +71,7 @@ import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.FastScrollLazyVerticalGrid
 import com.ehviewer.core.ui.component.FastScrollLazyVerticalStaggeredGrid
 import com.ehviewer.core.ui.component.LocalSideSheetState
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
@@ -126,30 +126,31 @@ import kotlinx.coroutines.delay
 import moe.tarsin.navigate
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import top.yukonga.miuix.kmp.basic.DropdownEntry
-import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Edit
-import top.yukonga.miuix.kmp.icon.symbol.Filter
-import top.yukonga.miuix.kmp.icon.symbol.GridView
-import top.yukonga.miuix.kmp.icon.symbol.ListView
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.MoveFile
-import top.yukonga.miuix.kmp.icon.symbol.Pause
-import top.yukonga.miuix.kmp.icon.symbol.Play
-import top.yukonga.miuix.kmp.icon.symbol.SelectAll
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.icon.symbol.Sort1
-import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Edit
+import io.github.suqi8.coui.kmp.icon.extended.Filter
+import io.github.suqi8.coui.kmp.icon.extended.GridView
+import io.github.suqi8.coui.kmp.icon.extended.ListView
+import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.MoveFile
+import io.github.suqi8.coui.kmp.icon.extended.Pause
+import io.github.suqi8.coui.kmp.icon.extended.Play
+import io.github.suqi8.coui.kmp.icon.extended.SelectAll
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.icon.extended.Sort
+import io.github.suqi8.coui.kmp.menu.WindowIconDropdownMenu
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
@@ -161,7 +162,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
     var filterState by rememberSerializable { mutableStateOf(DownloadsFilterState(filterMode, Settings.recentDownloadLabel.value)) }
     var invalidateKey by rememberSaveable { mutableStateOf(false) }
     var isLoading by rememberSaveable { mutableStateOf(true) }
-    var searchBarExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchBarExpanded by remember { mutableStateOf(false) }
     var searchBarOffsetY by remember { mutableIntStateOf(0) }
     val animateItems by Settings.animateItems.collectAsState()
 
@@ -257,7 +258,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
             defaultWindowInsetsPadding = false,
             actions = {
                 if (DownloadsFilterMode.CUSTOM == filterMode) {
-                    IconButton(
+                    TopBarIconButton(
                         onClick = {
                             launch {
                                 val text = awaitInputText(title = newLabel, hint = labelsStr) { text ->
@@ -271,10 +272,10 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                             }
                         },
                     ) {
-                        MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Add, contentDescription = stringResource(R.string.new_label_title))
+                        CouiIcon(symbol = COUIIcons.Add, contentDescription = stringResource(R.string.new_label_title))
                     }
                     val letMeSelect = stringResource(R.string.let_me_select)
-                    IconButton(
+                    TopBarIconButton(
                         onClick = {
                             launch {
                                 val selected = if (!Settings.hasDefaultDownloadLabel) {
@@ -300,12 +301,12 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                             }
                         },
                     ) {
-                        MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Download, contentDescription = stringResource(R.string.default_download_label))
+                        CouiIcon(symbol = COUIIcons.Download, contentDescription = stringResource(R.string.default_download_label))
                     }
                 }
                 val custom = stringResource(R.string.select_grouping_mode_custom)
                 val artist = stringResource(R.string.select_grouping_mode_artist)
-                IconButton(
+                TopBarIconButton(
                     onClick = {
                         launch {
                             awaitSelectAction(R.string.select_grouping_mode) {
@@ -320,7 +321,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                         }
                     },
                 ) {
-                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Settings, contentDescription = stringResource(R.string.select_grouping_mode))
+                    CouiIcon(symbol = COUIIcons.Settings, contentDescription = stringResource(R.string.select_grouping_mode))
                 }
             },
         )
@@ -355,7 +356,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                         .clip(SquircleShape(8.dp))
                         .background(
                             if (selected) {
-                                MiuixTheme.colorScheme.primaryContainer
+                                COUITheme.colorScheme.containerTheme
                             } else {
                                 Color.Transparent
                             },
@@ -373,8 +374,8 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                 ) {
                     Text(
                         text = "$allName [$totalCount]",
-                        color = if (selected) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurface,
-                        style = MiuixTheme.textStyles.body1,
+                        color = if (selected) COUITheme.colorScheme.primaryText else COUITheme.colorScheme.labelPrimary,
+                        style = COUITheme.textStyles.bodyXL,
                     )
                 }
             }
@@ -387,7 +388,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                         .clip(SquircleShape(8.dp))
                         .background(
                             if (selected) {
-                                MiuixTheme.colorScheme.primaryContainer
+                                COUITheme.colorScheme.containerTheme
                             } else {
                                 Color.Transparent
                             },
@@ -405,8 +406,8 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                 ) {
                     Text(
                         text = "$emptyLabelName [${downloadsCount.getOrDefault(null, 0)}]",
-                        color = if (selected) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurface,
-                        style = MiuixTheme.textStyles.body1,
+                        color = if (selected) COUITheme.colorScheme.primaryText else COUITheme.colorScheme.labelPrimary,
+                        style = COUITheme.textStyles.bodyXL,
                     )
                 }
             }
@@ -458,9 +459,9 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                                 .clip(SquircleShape(8.dp))
                                 .background(
                                     if (selected) {
-                                        MiuixTheme.colorScheme.primaryContainer
+                                        COUITheme.colorScheme.containerTheme
                                     } else if (isDragging) {
-                                        MiuixTheme.colorScheme.surfaceContainer
+                                        COUITheme.colorScheme.cardBackground
                                     } else {
                                         Color.Transparent
                                     },
@@ -478,8 +479,8 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                         ) {
                             Text(
                                 text = "$name [${downloadsCount.getOrDefault(item, 0)}]",
-                                color = if (selected) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurface,
-                                style = MiuixTheme.textStyles.body1,
+                                color = if (selected) COUITheme.colorScheme.primaryText else COUITheme.colorScheme.labelPrimary,
+                                style = COUITheme.textStyles.bodyXL,
                                 modifier = Modifier.weight(1f),
                             )
                             if (editEnable) {
@@ -500,7 +501,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                                         }
                                     },
                                 ) {
-                                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Edit, contentDescription = renameLabel)
+                                    CouiIcon(symbol = COUIIcons.Edit, contentDescription = renameLabel)
                                 }
                                 IconButton(
                                     onClick = {},
@@ -523,7 +524,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                                         },
                                     ),
                                 ) {
-                                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Sort1, contentDescription = stringResource(id = R.string.sort_by))
+                                    CouiIcon(symbol = COUIIcons.Sort, contentDescription = stringResource(id = R.string.sort_by))
                                 }
                             }
                         }
@@ -564,11 +565,11 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
         searchBarOffsetY = { searchBarOffsetY },
         trailingIcon = {
             val sideSheetState = LocalSideSheetState.current
-            IconButton(onClick = { gridView = !gridView }) {
+            TopBarIconButton(onClick = { gridView = !gridView }) {
                 val icon = if (gridView) {
-                    UiIcon.Symbol(MiuixIcons.Symbol.ListView)
+                    UiIcon.Symbol(COUIIcons.ListView)
                 } else {
-                    UiIcon.Symbol(MiuixIcons.Symbol.GridView)
+                    UiIcon.Symbol(COUIIcons.GridView)
                 }
                 val desc = stringResource(if (gridView) R.string.settings_eh_list_mode else R.string.settings_eh_list_mode_thumb)
                 UiIconRenderer(icon = icon, contentDescription = desc)
@@ -627,8 +628,8 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                     ),
                 )
             }
-            WindowIconDropdownMenu(entry = menuEntry) {
-                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.More, contentDescription = stringResource(R.string.more_actions))
+            WindowIconDropdownMenu(entry = menuEntry, topBarButton = true) {
+                CouiIcon(symbol = COUIIcons.More, contentDescription = stringResource(R.string.more_actions))
             }
         },
     ) { contentPadding ->
@@ -768,7 +769,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
         }
 
         if (isLoading) {
-            Box(modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxSize().background(COUITheme.colorScheme.backgroundWithCard), contentAlignment = Alignment.Center) {
                 InfiniteProgressIndicator()
             }
         } else if (list.isEmpty()) {
@@ -781,11 +782,11 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                     imageVector = EhIcons.Big.Default.Download,
                     contentDescription = null,
                     modifier = Modifier.padding(16.dp).size(120.dp),
-                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    tint = COUITheme.colorScheme.labelSecondaryVariant,
                 )
                 Text(
                     text = stringResource(id = R.string.no_download_info),
-                    style = MiuixTheme.textStyles.title2,
+                    style = COUITheme.textStyles.displayXS,
                 )
             }
         }
@@ -815,7 +816,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                     withUIContext { navToReader(list.random().galleryInfo) }
                 }
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Sort1)) {
+            onClick(UiIcon.Symbol(COUIIcons.Sort)) {
                 val oldMode = SortMode.from(sortMode)
                 val sortModes = contextOf<Context>().resources.getStringArray(com.hippo.ehviewer.R.array.download_sort_modes).toList()
                 val (selected, checked) = awaitSelectItemWithCheckBox(
@@ -833,7 +834,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                     invalidateKey = !invalidateKey
                 }
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Filter)) {
+            onClick(UiIcon.Symbol(COUIIcons.Filter)) {
                 val downloadStates = contextOf<Context>().resources.getStringArray(com.hippo.ehviewer.R.array.download_state).toList()
                 val state = awaitSingleChoice(
                     downloadStates,
@@ -843,24 +844,24 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                 filterState = filterState.copy(state = state)
             }
         } else {
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.SelectAll), autoClose = false) {
+            onClick(UiIcon.Symbol(COUIIcons.SelectAll), autoClose = false) {
                 val info = list.associateBy { it.gid }
                 checkedInfoMap.putAll(info)
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Play)) {
+            onClick(UiIcon.Symbol(COUIIcons.Play)) {
                 val gidList = checkedInfoMap.takeAndClear().mapToLongArray(DownloadInfo::gid)
                 DownloadService.startRangeDownload(gidList)
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Pause)) {
+            onClick(UiIcon.Symbol(COUIIcons.Pause)) {
                 val gidList = checkedInfoMap.takeAndClear().mapToLongArray(DownloadInfo::gid)
                 DownloadManager.stopRangeDownload(gidList)
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Delete)) {
+            onClick(UiIcon.Symbol(COUIIcons.Delete)) {
                 val infoList = checkedInfoMap.takeAndClear()
                 confirmRemoveDownloadRange(infoList)
                 list.removeAll(infoList)
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.MoveFile)) {
+            onClick(UiIcon.Symbol(COUIIcons.MoveFile)) {
                 val infoList = checkedInfoMap.takeAndClear()
                 val toLabel = showMoveDownloadLabelList(infoList)
                 with(filterState) {

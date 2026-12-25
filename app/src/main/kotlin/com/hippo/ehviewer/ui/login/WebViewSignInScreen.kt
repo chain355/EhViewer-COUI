@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.google.accompanist.web.WebView
 import com.google.accompanist.web.rememberWebViewState
 import com.hippo.ehviewer.Settings
@@ -48,12 +48,12 @@ import com.hippo.ehviewer.util.setDefaultSettings
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
-// 与 LiquidGlassSurface 一致的玻璃提亮描边（上亮下暗）
+// 与 CouiGlassSurface 一致的玻璃提亮描边（上亮下暗）
 private val GLASS_RIM = Brush.verticalGradient(
     listOf(Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.1f)),
 )
@@ -146,7 +146,7 @@ fun AnimatedVisibilityScope.WebViewSignInScreen(navigator: DestinationsNavigator
     }
 
     // 登录页极简：不做顶栏，仅全屏网页内容 + 液态玻璃返回按钮
-    val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
+    val surfaceContainer = COUITheme.colorScheme.cardBackground
     val density = LocalDensity.current
     val blurRadiusPx = with(density) { GLASS_BLUR_RADIUS.toPx() }
     val buttonRadiusPx = with(density) { 20.dp.toPx() }
@@ -158,7 +158,7 @@ fun AnimatedVisibilityScope.WebViewSignInScreen(navigator: DestinationsNavigator
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MiuixTheme.colorScheme.background),
+            .background(COUITheme.colorScheme.background),
     ) {
         WebView(
             state = state,
@@ -196,7 +196,7 @@ fun AnimatedVisibilityScope.WebViewSignInScreen(navigator: DestinationsNavigator
                 .border(1.dp, GLASS_RIM, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Back, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+            CouiIcon(symbol = COUIIcons.Back, contentDescription = null, tint = COUITheme.colorScheme.labelPrimary)
         }
     }
 }

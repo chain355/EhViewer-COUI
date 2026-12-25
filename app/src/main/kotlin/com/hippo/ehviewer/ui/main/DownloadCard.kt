@@ -29,7 +29,7 @@ import com.ehviewer.core.database.model.DownloadInfo
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.CrystalCard
 import com.ehviewer.core.ui.component.GalleryListCardRating
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.TransitionsVisibilityScope
 import com.ehviewer.core.ui.util.listThumbGenerator
@@ -37,16 +37,16 @@ import com.hippo.ehviewer.EhDB
 import com.hippo.ehviewer.client.EhUtils
 import com.hippo.ehviewer.download.DownloadManager
 import com.hippo.ehviewer.util.FileUtils
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.icon.symbol.Pause
-import top.yukonga.miuix.kmp.icon.symbol.Play
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.LinearProgressIndicator
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Ok
+import io.github.suqi8.coui.kmp.icon.extended.Pause
+import io.github.suqi8.coui.kmp.icon.extended.Play
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 context(_: SharedTransitionScope, _: TransitionsVisibilityScope)
@@ -90,7 +90,7 @@ fun DownloadCard(
                 text = EhUtils.getSuitableTitle(info),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                style = MiuixTheme.textStyles.title4,
+                style = COUITheme.textStyles.headlineS,
             )
             Spacer(modifier = Modifier.weight(1f))
             if (downloadState != DownloadInfo.STATE_DOWNLOAD) {
@@ -115,14 +115,14 @@ fun DownloadCard(
                         modifier = Modifier.alignByBaseline().weight(1f).alpha(if (info.disowned) 0.5f else 1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = COUITheme.textStyles.bodyL,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                     )
                     Text(
                         text = stateText.orEmpty(),
                         modifier = Modifier.alignByBaseline(),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = COUITheme.textStyles.bodyL,
+                        color = COUITheme.colorScheme.labelSecondaryVariant,
                     )
                 }
             } else {
@@ -138,9 +138,9 @@ fun DownloadCard(
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else {
                     Row {
-                        Text(text = "$finished/${total}P", style = MiuixTheme.textStyles.footnote1)
+                        Text(text = "$finished/${total}P", style = COUITheme.textStyles.bodyS)
                         Spacer(modifier = Modifier.weight(1f))
-                        Text(text = FileUtils.humanReadableByteCount(speed.coerceAtLeast(0)) + "/s", style = MiuixTheme.textStyles.footnote1)
+                        Text(text = FileUtils.humanReadableByteCount(speed.coerceAtLeast(0)) + "/s", style = COUITheme.textStyles.bodyS)
                     }
                     LinearProgressIndicator(
                         progress = (finished.toFloat() / total.toFloat()).coerceIn(0f, 1f),
@@ -158,15 +158,15 @@ fun DownloadCard(
                         text = categoryText,
                         modifier = Modifier.clip(SquircleShape(4.dp)).background(categoryColor).padding(vertical = 2.dp, horizontal = 8.dp),
                         color = EhUtils.getCategoryTextColor(categoryColor),
-                        style = MiuixTheme.textStyles.body2,
+                        style = COUITheme.textStyles.bodyL,
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 val running = downloadState == DownloadInfo.STATE_WAIT || downloadState == DownloadInfo.STATE_DOWNLOAD
                 val icon = when (downloadState) {
-                    DownloadInfo.STATE_WAIT, DownloadInfo.STATE_DOWNLOAD -> MiuixIcons.Symbol.Pause
-                    DownloadInfo.STATE_FINISH -> MiuixIcons.Symbol.Ok
-                    else -> MiuixIcons.Symbol.Play
+                    DownloadInfo.STATE_WAIT, DownloadInfo.STATE_DOWNLOAD -> COUIIcons.Pause
+                    DownloadInfo.STATE_FINISH -> COUIIcons.Ok
+                    else -> COUIIcons.Play
                 }
                 val actionDesc = when (downloadState) {
                     DownloadInfo.STATE_WAIT, DownloadInfo.STATE_DOWNLOAD -> stringResource(id = R.string.download_pause)
@@ -178,7 +178,7 @@ fun DownloadCard(
                     modifier = Modifier.offset(4.dp),
                     enabled = !selectMode,
                 ) {
-                    MiuixSymbolIcon(symbol = icon, contentDescription = actionDesc)
+                    CouiIcon(symbol = icon, contentDescription = actionDesc)
                 }
             }
         }

@@ -15,7 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.util.launch
 import com.google.accompanist.web.LoadingState
 import com.google.accompanist.web.rememberWebViewNavigator
@@ -31,11 +31,11 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.delay
 import moe.tarsin.snackbar
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Ok
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Ok
 
 @Destination<RootGraph>
 @Composable
@@ -81,8 +81,8 @@ fun AnimatedVisibilityScope.UConfigScreen(navigator: DestinationsNavigator) = Sc
                     wvNavigator.loadUrl(WebInjectionHelper.APPLY_JS)
                 },
             ) {
-                MiuixSymbolIcon(
-                    symbol = MiuixIcons.Symbol.Ok,
+                CouiIcon(
+                    symbol = COUIIcons.Ok,
                     contentDescription = stringResource(id = android.R.string.ok),
                 )
             }

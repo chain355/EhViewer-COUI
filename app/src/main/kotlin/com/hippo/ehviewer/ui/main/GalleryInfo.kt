@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,7 +34,7 @@ import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.model.GalleryInfo.Companion.NOT_FAVORITED
 import com.ehviewer.core.ui.component.CrystalCard
 import com.ehviewer.core.ui.component.GalleryListCardRating
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.SharedElementBox
 import com.ehviewer.core.ui.util.TransitionsVisibilityScope
@@ -42,13 +43,13 @@ import com.hippo.ehviewer.EhDB
 import com.hippo.ehviewer.client.EhUtils
 import com.hippo.ehviewer.download.DownloadManager
 import com.hippo.ehviewer.util.FavouriteStatusRouter
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 context(_: SharedTransitionScope, _: TransitionsVisibilityScope)
@@ -79,14 +80,14 @@ fun GalleryInfoListItem(
                 text = EhUtils.getSuitableTitle(info),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                style = MiuixTheme.textStyles.body1,
+                style = COUITheme.textStyles.bodyXL,
             )
             Spacer(modifier = Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = info.uploader.orEmpty(),
                     modifier = Modifier.alignByBaseline().alpha(if (info.disowned) 0.5f else 1f),
-                    style = MiuixTheme.textStyles.footnote1,
+                    style = COUITheme.textStyles.bodyS,
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 if (isInFavScene) {
@@ -95,14 +96,14 @@ fun GalleryInfoListItem(
                             text = it,
                             modifier = Modifier.alignByBaseline(),
                             fontStyle = FontStyle.Italic,
-                            style = MiuixTheme.textStyles.footnote1,
+                            style = COUITheme.textStyles.bodyS,
                         )
                     }
                 } else {
                     val showFav by FavouriteStatusRouter.collectAsState(info) { it != NOT_FAVORITED }
                     if (showFav) {
-                        MiuixSymbolIcon(
-                            symbol = MiuixIcons.Symbol.FavoritesFill,
+                        CouiIcon(
+                            symbol = COUIIcons.FavoritesFill,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp).align(Alignment.CenterVertically),
                             tint = EhUtils.favoriteIconColor,
@@ -111,7 +112,7 @@ fun GalleryInfoListItem(
                             Text(
                                 text = it,
                                 modifier = Modifier.alignByBaseline(),
-                                style = MiuixTheme.textStyles.footnote1,
+                                style = COUITheme.textStyles.bodyS,
                             )
                         }
                     }
@@ -126,15 +127,15 @@ fun GalleryInfoListItem(
                 Spacer(modifier = Modifier.weight(1f))
                 val downloaded by DownloadManager.collectContainDownloadInfo(info.gid)
                 if (downloaded) {
-                    MiuixSymbolIcon(
-                        symbol = MiuixIcons.Symbol.Download,
+                    CouiIcon(
+                        symbol = COUIIcons.Download,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = MiuixTheme.colorScheme.primary,
+                        tint = COUITheme.colorScheme.primary,
                     )
                 }
                 info.simpleLanguage?.let {
-                    Text(text = it, style = MiuixTheme.textStyles.footnote1)
+                    Text(text = it, style = COUITheme.textStyles.bodyS)
                 }
                 if (info.pages != 0 && showPages) {
                     val readProgress = if (showProgress) {
@@ -144,7 +145,7 @@ fun GalleryInfoListItem(
                     }
                     Text(
                         text = if (readProgress > 0) "${readProgress + 1}/${info.pages}P" else "${info.pages}P",
-                        style = MiuixTheme.textStyles.footnote1,
+                        style = COUITheme.textStyles.bodyS,
                     )
                 }
             }
@@ -161,7 +162,7 @@ fun GalleryInfoListItem(
                         .background(categoryColor)
                         .padding(vertical = 2.dp, horizontal = 6.dp),
                     color = EhUtils.getCategoryTextColor(categoryColor),
-                    style = MiuixTheme.textStyles.footnote2,
+                    style = COUITheme.textStyles.bodyXS,
                 )
                 val displayTags = remember(info.simpleTags) {
                     info.simpleTags?.filterNot { it.startsWith("language:") }?.take(2)
@@ -174,10 +175,10 @@ fun GalleryInfoListItem(
                             text = tagText,
                             modifier = Modifier
                                 .clip(SquircleShape(4.dp))
-                                .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.8f))
+                                .background(COUITheme.colorScheme.cardBackground.copy(alpha = 0.8f))
                                 .padding(horizontal = 5.dp, vertical = 2.dp),
-                            style = MiuixTheme.textStyles.footnote2,
-                            color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                            style = COUITheme.textStyles.bodyXS,
+                            color = COUITheme.colorScheme.labelSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -187,8 +188,8 @@ fun GalleryInfoListItem(
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = info.posted.orEmpty(),
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                    style = COUITheme.textStyles.bodyXS,
+                    color = COUITheme.colorScheme.labelSecondary,
                 )
             }
         }
@@ -207,6 +208,7 @@ fun GalleryInfoGridItem(
     showPages: Boolean = true,
     showProgress: Boolean = true,
     showFavoriteStatus: Boolean = true,
+    showUpdateTime: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) = CrystalCard(
     modifier = modifier,
@@ -261,7 +263,7 @@ fun GalleryInfoGridItem(
                 }
                 Text(
                     text = if (readProgress > 0) "${readProgress + 1}/${info.pages}" else "${info.pages}",
-                    style = MiuixTheme.textStyles.footnote2,
+                    style = COUITheme.textStyles.bodyXS,
                     color = textColor,
                 )
                 if (shouldShowLanguage) {
@@ -271,20 +273,46 @@ fun GalleryInfoGridItem(
             if (shouldShowLanguage) {
                 Text(
                     text = info.simpleLanguage.orEmpty(),
-                    style = MiuixTheme.textStyles.footnote2,
+                    style = COUITheme.textStyles.bodyXS,
                     color = textColor,
                 )
             }
         }
-        if (showFavoriteStatus) {
-            val isFavorited by FavouriteStatusRouter.collectAsState(info) { it != NOT_FAVORITED }
-            if (isFavorited) {
-                MiuixSymbolIcon(
-                    symbol = MiuixIcons.Symbol.FavoritesFill,
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
-                    tint = EhUtils.favoriteIconColor,
-                )
+        // 缩略图右下角：收藏红心 + 图集更新时间
+        val updateTime = info.posted.orEmpty().substringBefore(' ').takeIf { it.isNotBlank() }
+        val isFavorited = if (showFavoriteStatus) {
+            val favorite by FavouriteStatusRouter.collectAsState(info) { it != NOT_FAVORITED }
+            favorite
+        } else {
+            false
+        }
+        if (isFavorited || (showUpdateTime && updateTime != null)) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (isFavorited) {
+                    CouiIcon(
+                        symbol = COUIIcons.FavoritesFill,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = EhUtils.favoriteIconColor,
+                    )
+                }
+                if (showUpdateTime && updateTime != null) {
+                    Text(
+                        text = updateTime,
+                        modifier = Modifier
+                            .clip(SquircleShape(6.dp))
+                            .background(Color.Black.copy(alpha = 0.55f))
+                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                        style = COUITheme.textStyles.bodyXS,
+                        color = Color.White,
+                    )
+                }
             }
         }
     }

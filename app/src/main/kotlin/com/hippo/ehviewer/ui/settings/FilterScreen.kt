@@ -1,5 +1,8 @@
 package com.hippo.ehviewer.ui.settings
 
+import com.itos.coui.layout.Group
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,7 +44,7 @@ import com.ehviewer.core.database.model.FilterMode
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
 import com.ehviewer.core.ui.component.DropdownFilterChip
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.Await
@@ -64,31 +67,33 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import moe.tarsin.coroutines.groupByToObserved
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.FloatingActionButton
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Filter
-import top.yukonga.miuix.kmp.icon.symbol.Help
-import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Checkbox
+import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Filter
+import io.github.suqi8.coui.kmp.icon.extended.Help
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.WindowDialog
 
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = COUIScrollBehavior()
     val allFilterMap = remember { async { EhFilter.filters.await().groupByToObserved { it.mode } } }
     val textIsEmpty = stringResource(R.string.text_is_empty)
     val labelExist = stringResource(R.string.label_text_exist)
@@ -126,7 +131,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                     ) {
                         DropdownFilterChip(
                             label = stringResource(id = R.string.filter_label),
@@ -144,10 +149,10 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                             ),
                             trailingIcon = {
                                 if (error != null) {
-                                    MiuixSymbolIcon(
-                                        symbol = MiuixIcons.Symbol.Info,
+                                    CouiIcon(
+                                        symbol = COUIIcons.Info,
                                         contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.error,
+                                        tint = COUITheme.colorScheme.error,
                                     )
                                 }
                             },
@@ -156,26 +161,22 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                             Spacer(modifier = Modifier.size(4.dp))
                             Text(
                                 text = error!!,
-                                color = MiuixTheme.colorScheme.error,
-                                style = MiuixTheme.textStyles.footnote1,
-                            )
-                        }
-                        Spacer(modifier = Modifier.size(24.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            TextButton(
-                                text = stringResource(id = android.R.string.cancel),
-                                onClick = { cont.cancel() },
-                            )
-                            Spacer(modifier = Modifier.size(8.dp))
-                            TextButton(
-                                text = stringResource(id = R.string.add),
-                                onClick = ::invalidateAndSave,
+                                color = COUITheme.colorScheme.error,
+                                style = COUITheme.textStyles.bodyS,
                             )
                         }
                     }
+                    DialogButtonBar(
+                        negative = DialogButtonBarAction(
+                            text = stringResource(id = android.R.string.cancel),
+                            onClick = { cont.cancel() },
+                        ),
+                        positive = DialogButtonBarAction(
+                            text = stringResource(id = R.string.add),
+                            recommended = true,
+                            onClick = ::invalidateAndSave,
+                        ),
+                    )
                 }
             }
         }
@@ -193,7 +194,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                     title = stringResource(id = R.string.filter),
                     navigationIcon = { NavigationIcon() },
                     actions = {
-                        IconButton(
+                        TopBarIconButton(
                             onClick = {
                                 launch {
                                     awaitConfirmationOrCancel(
@@ -205,25 +206,24 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                                 }
                             },
                         ) {
-                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Help, contentDescription = null)
+                            CouiIcon(symbol = COUIIcons.Help, contentDescription = null)
                         }
                     },
                     scrollBehavior = scrollBehavior,
-                    color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                    color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                 )
             }
         },
         floatingActionButton = {
             FloatingActionButton(onClick = ::addFilter) {
-                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Add, contentDescription = null)
+                CouiIcon(symbol = COUIIcons.Add, contentDescription = null)
             }
         },
     ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MiuixTheme.colorScheme.surface)
-                .blurBackdropSource(backdrop),
+                .background(COUITheme.colorScheme.backgroundWithCard),
             contentAlignment = Alignment.TopCenter,
         ) {
             Await({ allFilterMap.await() }) { filters ->
@@ -232,7 +232,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                         .readableWidth()
                         .fillMaxHeight()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = paddingValues,
+                    contentPadding = scrollBehavior.collapsingContentPadding(paddingValues),
                 ) {
                     var showTip = true
                     filters.forEach { (filterMode, filterList) ->
@@ -245,18 +245,8 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                             FilterMode.COMMENT -> R.string.filter_comment
                         }
                         if (filterList.isNotEmpty()) {
-                            item(key = "title_$filterMode") {
-                                SmallTitle(
-                                    text = stringResource(id = title),
-                                    modifier = Modifier.thenIf(animateItems) { animateItem() },
-                                )
-                            }
                             item(key = "card_$filterMode") {
-                                Card(
-                                    modifier = Modifier
-                                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                                        .thenIf(animateItems) { animateItem() },
-                                ) {
+                                Group(title = stringResource(id = title)) {
                                     filterList.forEach { filter ->
                                         val filterCheckBoxRecomposeScope = currentRecomposeScope
                                         Row(
@@ -287,7 +277,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                                                     }
                                                 },
                                             ) {
-                                                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Delete, contentDescription = stringResource(id = R.string.delete))
+                                                CouiIcon(symbol = COUIIcons.Delete, contentDescription = stringResource(id = R.string.delete))
                                             }
                                         }
                                     }
@@ -304,11 +294,11 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Spacer(modifier = Modifier.size(80.dp))
-                                MiuixSymbolIcon(
-                                    symbol = MiuixIcons.Symbol.Filter,
+                                CouiIcon(
+                                    symbol = COUIIcons.Filter,
                                     contentDescription = null,
                                     modifier = Modifier.padding(16.dp).size(120.dp),
-                                    tint = MiuixTheme.colorScheme.primary,
+                                    tint = COUITheme.colorScheme.primary,
                                 )
                                 Text(
                                     text = stringResource(id = R.string.filter),

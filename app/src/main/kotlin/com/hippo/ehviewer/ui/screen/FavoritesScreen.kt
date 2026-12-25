@@ -46,7 +46,7 @@ import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.ui.component.FAB_ANIMATE_TIME
 import com.ehviewer.core.ui.component.FabLayout
 import com.ehviewer.core.ui.component.LocalSideSheetState
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
@@ -83,18 +83,19 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import moe.tarsin.coroutines.runSwallowingWithUI
 import moe.tarsin.navigate
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.Folder
-import top.yukonga.miuix.kmp.icon.symbol.MoveFile
-import top.yukonga.miuix.kmp.icon.symbol.Refresh
-import top.yukonga.miuix.kmp.icon.symbol.SelectAll
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.TopBarIconButton
+import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Folder
+import io.github.suqi8.coui.kmp.icon.extended.MoveFile
+import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.SelectAll
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Destination<RootGraph>
 @Composable
@@ -107,7 +108,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
 
     // Meta State
     var urlBuilder by viewModel.urlBuilder
-    var searchBarExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchBarExpanded by remember { mutableStateOf(false) }
     var searchBarOffsetY by remember { mutableIntStateOf(0) }
     var fabExpanded by remember { mutableStateOf(false) }
     var fabHidden by remember { mutableStateOf(false) }
@@ -143,7 +144,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
         val localFavCount by viewModel.localFavCount.collectAsStateWithLifecycle(0)
         SmallTopAppBar(
             title = stringResource(id = R.string.collections),
-            color = MiuixTheme.colorScheme.surface,
+            color = COUITheme.colorScheme.backgroundWithCard,
             defaultWindowInsetsPadding = false,
         )
         val scope = currentRecomposeScope
@@ -169,8 +170,8 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
             // 选中态由行底色表达；与设置页的 Card 分组是两套语义，不要按"缺 Card"处理。
             faves.forEachIndexed { index, (name, count) ->
                 val isSelected = urlBuilder.favCat == index - 2
-                val bgColor = if (isSelected) MiuixTheme.colorScheme.primaryContainer else Color.Transparent
-                val textColor = if (isSelected) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurface
+                val bgColor = if (isSelected) COUITheme.colorScheme.containerTheme else Color.Transparent
+                val textColor = if (isSelected) COUITheme.colorScheme.primaryText else COUITheme.colorScheme.labelPrimary
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -199,8 +200,8 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
                     )
                     Text(
                         text = count.toString(),
-                        color = if (isSelected) MiuixTheme.colorScheme.onPrimaryContainer else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        style = MiuixTheme.textStyles.body2,
+                        color = if (isSelected) COUITheme.colorScheme.primaryText else COUITheme.colorScheme.labelSecondaryVariant,
+                        style = COUITheme.textStyles.bodyL,
                     )
                 }
             }
@@ -225,8 +226,8 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
         searchBarOffsetY = { searchBarOffsetY },
         trailingIcon = {
             val sheetState = LocalSideSheetState.current
-            IconButton(onClick = { launch { sheetState.open() } }) {
-                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Folder, contentDescription = null)
+            TopBarIconButton(onClick = { launch { sheetState.open() } }) {
+                CouiIcon(symbol = COUIIcons.Folder, contentDescription = null)
             }
             AvatarIcon()
         },
@@ -358,7 +359,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
                     refresh(urlBuilder.copy(jumpTo = date, prev = null, next = "2"))
                 }
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Refresh)) {
+            onClick(UiIcon.Symbol(COUIIcons.Refresh)) {
                 refresh()
             }
             if (!urlBuilder.isLocal) {
@@ -367,17 +368,17 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
                 }
             }
         } else {
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.SelectAll), autoClose = false) {
+            onClick(UiIcon.Symbol(COUIIcons.SelectAll), autoClose = false) {
                 val info = data.itemSnapshotList.items.associateBy { it.gid }
                 checkedInfoMap.putAll(info)
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Download)) {
+            onClick(UiIcon.Symbol(COUIIcons.Download)) {
                 val info = checkedInfoMap.takeAndClear()
                 runSwallowingWithUI {
                     startDownload(false, *info.toTypedArray())
                 }
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Delete)) {
+            onClick(UiIcon.Symbol(COUIIcons.Delete)) {
                 val info = checkedInfoMap.takeAndClear()
                 awaitConfirmationOrCancel(title = R.string.delete_favorites_dialog_title) {
                     Text(text = stringResource(R.string.delete_favorites_dialog_message, info.size))
@@ -394,7 +395,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
                 // We refresh anyway as cloud data maybe partially modified
                 data.refresh()
             }
-            onClick(UiIcon.Symbol(MiuixIcons.Symbol.MoveFile)) {
+            onClick(UiIcon.Symbol(COUIIcons.MoveFile)) {
                 // First is local favorite, the other 10 is cloud favorite
                 val items = buildList {
                     add(localFavName)

@@ -23,7 +23,7 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.util.isAtLeastP
 import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.asMutableState
-import top.yukonga.miuix.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Card
 
 @Composable
 fun ReaderGeneralSetting() = Column(

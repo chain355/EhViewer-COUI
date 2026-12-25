@@ -29,14 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.ehviewer.core.ui.component.LiquidGlassSurface
+import com.ehviewer.core.ui.component.CouiGlassSurface
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.AdaptiveBreakpoints
 import com.ehviewer.core.ui.util.LocalWindowLayout
 import com.hippo.ehviewer.ui.main.NavigationIcon
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private val animationSpec = tween<IntOffset>(200)
 
@@ -70,13 +70,13 @@ fun BoxScope.ReaderAppBars(
                 .widthIn(max = AdaptiveBreakpoints.READER_BAR_MAX_WIDTH_DP.dp)
                 .fillMaxWidth(),
         ) {
-            LiquidGlassSurface(
+            CouiGlassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = SquircleShape(20.dp),
                 elevation = 8.dp,
-                containerColor = MiuixTheme.colorScheme.surfaceContainer,
+                containerColor = COUITheme.colorScheme.cardBackground,
             ) {
                 Row(
                     modifier = Modifier
@@ -88,7 +88,7 @@ fun BoxScope.ReaderAppBars(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = title,
-                        style = MiuixTheme.textStyles.title4,
+                        style = COUITheme.textStyles.headlineS,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
@@ -97,8 +97,8 @@ fun BoxScope.ReaderAppBars(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "$currentPage/$totalPages",
-                            style = MiuixTheme.textStyles.footnote2,
-                            color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                            style = COUITheme.textStyles.bodyXS,
+                            color = COUITheme.colorScheme.labelSecondary,
                             modifier = Modifier.padding(end = 8.dp),
                         )
                     }

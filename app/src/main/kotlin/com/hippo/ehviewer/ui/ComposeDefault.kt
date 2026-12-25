@@ -17,7 +17,7 @@ import com.hippo.ehviewer.ui.tools.LocalGlobalDialogState
 import com.hippo.ehviewer.util.findActivity
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.CoroutineScope
-import top.yukonga.miuix.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 
 @Composable
 context(scope: AnimatedVisibilityScope)

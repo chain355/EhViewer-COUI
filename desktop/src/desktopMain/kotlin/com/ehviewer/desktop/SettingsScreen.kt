@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
@@ -44,17 +43,17 @@ import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 桌面设置页：Miuix 卡片化层级结构，写入共享偏好层后即时生效
 @OptIn(FlowPreview::class)
@@ -78,7 +77,7 @@ fun SettingsScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MiuixTheme.colorScheme.background),
+            .background(COUITheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -99,9 +98,9 @@ fun SettingsScreen(
                         modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
                     ) {
                         MiuixSymbolIcon(
-                            symbol = MiuixIcons.Symbol.Back,
+                            symbol = COUIIcons.Back,
                             contentDescription = stringResource(MR.strings.desktop_a11y_back),
-                            tint = MiuixTheme.colorScheme.onSurface,
+                            tint = COUITheme.colorScheme.labelPrimary,
                         )
                     }
                 }
@@ -109,7 +108,7 @@ fun SettingsScreen(
                     text = stringResource(MR.strings.menu_settings),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                     modifier = Modifier.padding(start = if (onBack != null) 12.dp else 4.dp),
                 )
             }
@@ -227,7 +226,7 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = stringResource(MR.strings.desktop_ui_scale_summary),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            color = COUITheme.colorScheme.labelSecondaryVariant,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
@@ -339,29 +338,6 @@ internal class PendingTextCommit(
 
 @OptIn(FlowPreview::class)
 @Composable
-private fun DebouncedTextCommitEffect(
-    state: TextFieldState,
-    pendingCommit: PendingTextCommit,
-    debounceMillis: Long = 300L,
-) {
-    LaunchedEffect(state, pendingCommit) {
-        snapshotFlow { state.text.toString() }
-            .drop(1)
-            .debounce(debounceMillis)
-            .collect { text ->
-                pendingCommit.update(text)
-                pendingCommit.flush()
-            }
-    }
-    DisposableEffect(state, pendingCommit) {
-        onDispose {
-            pendingCommit.update(state.text.toString())
-            pendingCommit.flush()
-        }
-    }
-}
-
-@Composable
 private fun ProxySettingField() {
     val proxyState = rememberTextFieldState(DesktopSettings.proxy.value.orEmpty())
     val pendingCommit = remember(proxyState) {
@@ -374,8 +350,22 @@ private fun ProxySettingField() {
             }
         }
     }
-    // 逐键直写会让每个字符都触发一次代理重建；去抖后再落盘，且只在值真正变化时才重建
-    DebouncedTextCommitEffect(state = proxyState, pendingCommit = pendingCommit)
+    LaunchedEffect(proxyState, pendingCommit) {
+        // 逐键直写会让每个字符都触发一次代理重建；去抖后再落盘，且只在值真正变化时才重建
+        snapshotFlow { proxyState.text.toString() }
+            .drop(1)
+            .debounce(300)
+            .collect { text ->
+                pendingCommit.update(text)
+                pendingCommit.flush()
+            }
+    }
+    DisposableEffect(proxyState, pendingCommit) {
+        onDispose {
+            pendingCommit.update(proxyState.text.toString())
+            pendingCommit.flush()
+        }
+    }
     val proxyInvalid = remember(proxyState.text) {
         proxyState.text.isNotBlank() && parseHostPort(proxyState.text.toString().trim()) == null
     }
@@ -401,11 +391,11 @@ private fun ProxySettingField() {
                 SettingsFieldActionButton(
                     text = "✕",
                     fontSize = 11.sp,
-                    textColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    textColor = COUITheme.colorScheme.labelSecondaryVariant,
                     onClick = {
                         proxyState.setTextAndPlaceCursorAtEnd("")
-                        pendingCommit.update("")
-                        pendingCommit.flush()
+                        DesktopSettings.proxy.value = null
+                        DesktopImageLoader.refreshNetworkIfProxyChanged()
                     },
                 )
             }
@@ -413,7 +403,7 @@ private fun ProxySettingField() {
         if (proxyInvalid) {
             Text(
                 text = stringResource(MR.strings.settings_proxy_invalid),
-                color = MiuixTheme.colorScheme.error,
+                color = COUITheme.colorScheme.error,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 2.dp),
             )
@@ -422,6 +412,7 @@ private fun ProxySettingField() {
 }
 
 // 图片保存目录：空 = 默认下载目录 ~/Downloads/EhViewer
+@OptIn(FlowPreview::class)
 @Composable
 private fun ImageSaveDirField() {
     val saveDirState = rememberTextFieldState(DesktopSettings.imageSaveDir.value.orEmpty())
@@ -430,8 +421,22 @@ private fun ImageSaveDirField() {
             DesktopSettings.imageSaveDir.value = text.trim().takeIf { it.isNotEmpty() }
         }
     }
-    // 组合期只做纯字符串计算，不碰磁盘：默认目录建不建得出来由保存时再探
-    DebouncedTextCommitEffect(state = saveDirState, pendingCommit = pendingCommit)
+    LaunchedEffect(saveDirState, pendingCommit) {
+        // 组合期只做纯字符串计算，不碰磁盘：默认目录建不建得出来由保存时再探
+        snapshotFlow { saveDirState.text.toString() }
+            .drop(1)
+            .debounce(300)
+            .collect { text ->
+                pendingCommit.update(text)
+                pendingCommit.flush()
+            }
+    }
+    DisposableEffect(saveDirState, pendingCommit) {
+        onDispose {
+            pendingCommit.update(saveDirState.text.toString())
+            pendingCommit.flush()
+        }
+    }
     val defaultDir = remember { DesktopImageSaver.defaultSaveDirPath(System.getProperty("user.home")) }
     val chooserTitle = stringResource(MR.strings.desktop_select_download_directory)
     Column(
@@ -456,7 +461,7 @@ private fun ImageSaveDirField() {
                 text = "…",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
-                textColor = MiuixTheme.colorScheme.primary,
+                textColor = COUITheme.colorScheme.primary,
                 onClick = {
                     val chooser = javax.swing.JFileChooser().apply {
                         fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY
@@ -469,8 +474,7 @@ private fun ImageSaveDirField() {
                     if (chooser.showOpenDialog(activeAwtWindowOrNull()) == javax.swing.JFileChooser.APPROVE_OPTION) {
                         val selected = chooser.selectedFile.absolutePath
                         saveDirState.setTextAndPlaceCursorAtEnd(selected)
-                        pendingCommit.update(selected)
-                        pendingCommit.flush()
+                        DesktopSettings.imageSaveDir.value = selected
                     }
                 },
             )
@@ -479,7 +483,7 @@ private fun ImageSaveDirField() {
         if (saveDirState.text.isBlank()) {
             Text(
                 text = stringResource(MR.strings.desktop_download_dir_default, defaultDir),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = COUITheme.colorScheme.labelSecondaryVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 2.dp),
             )
@@ -504,7 +508,7 @@ private fun SettingsFieldActionButton(
 ) {
     DesktopHoverPill(
         onClick = onClick,
-        containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+        containerColor = COUITheme.colorScheme.surfaceContainerHighest,
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
     ) { _ ->
         Text(
@@ -530,7 +534,7 @@ private fun SelectionRow(
             if (selected) {
                 Text(
                     text = "✓",
-                    color = MiuixTheme.colorScheme.primary,
+                    color = COUITheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
             }

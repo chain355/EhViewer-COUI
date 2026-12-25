@@ -13,8 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.ehviewer.core.ui.component.RollingNumber
 import com.ehviewer.core.ui.component.RollingNumberPlaceholder
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun PageIndicatorText(
@@ -26,7 +26,7 @@ fun PageIndicatorText(
 
     val style = TextStyle(
         color = Color(235, 235, 235),
-        fontSize = MiuixTheme.textStyles.footnote1.fontSize,
+        fontSize = COUITheme.textStyles.bodyS.fontSize,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
     )

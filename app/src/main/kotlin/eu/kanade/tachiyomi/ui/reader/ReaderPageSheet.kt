@@ -19,20 +19,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
 import moe.tarsin.kt.andThen
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Copy
-import top.yukonga.miuix.kmp.icon.symbol.Download
-import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
-import top.yukonga.miuix.kmp.icon.symbol.Refresh
-import top.yukonga.miuix.kmp.icon.symbol.Search
-import top.yukonga.miuix.kmp.icon.symbol.Share
-import top.yukonga.miuix.kmp.icon.symbol.Show
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Copy
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
+import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.Search
+import io.github.suqi8.coui.kmp.icon.extended.Share
+import io.github.suqi8.coui.kmp.icon.extended.Show
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun ReaderPageSheetMeta(
@@ -55,20 +55,20 @@ fun ReaderPageSheetMeta(
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UiIconRenderer(icon = icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+        UiIconRenderer(icon = icon, contentDescription = null, tint = COUITheme.colorScheme.labelPrimary)
         Spacer(modifier = Modifier.size(32.dp))
-        Text(text = stringResource(id = text), style = MiuixTheme.textStyles.body1)
+        Text(text = stringResource(id = text), style = COUITheme.textStyles.bodyXL)
     }
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-        showAds?.let { Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Show), text = R.string.show_blocked_image, onClick = it) }
-        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Refresh), text = R.string.refresh, onClick = retry)
-        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Show), text = R.string.view_original, onClick = retryOrigin)
-        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Share), text = R.string.action_share, onClick = share)
-        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Copy), text = R.string.action_copy, onClick = copy)
-        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Download), text = R.string.action_save, onClick = save)
-        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.FileDownloads), text = R.string.action_save_to, onClick = saveTo)
+        showAds?.let { Item(icon = UiIcon.Symbol(COUIIcons.Show), text = R.string.show_blocked_image, onClick = it) }
+        Item(icon = UiIcon.Symbol(COUIIcons.Refresh), text = R.string.refresh, onClick = retry)
+        Item(icon = UiIcon.Symbol(COUIIcons.Show), text = R.string.view_original, onClick = retryOrigin)
+        Item(icon = UiIcon.Symbol(COUIIcons.Share), text = R.string.action_share, onClick = share)
+        Item(icon = UiIcon.Symbol(COUIIcons.Copy), text = R.string.action_copy, onClick = copy)
+        Item(icon = UiIcon.Symbol(COUIIcons.Download), text = R.string.action_save, onClick = save)
+        Item(icon = UiIcon.Symbol(COUIIcons.FileDownloads), text = R.string.action_save_to, onClick = saveTo)
         searchByImage?.let {
-            Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Search), text = R.string.image_search, onClick = it)
+            Item(icon = UiIcon.Symbol(COUIIcons.Search), text = R.string.image_search, onClick = it)
         }
     }
 }

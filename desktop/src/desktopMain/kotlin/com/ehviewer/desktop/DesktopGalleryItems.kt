@@ -13,7 +13,7 @@ import com.ehviewer.core.database.client.CATEGORY_MANGA
 import com.ehviewer.core.database.client.CATEGORY_MISC
 import com.ehviewer.core.database.client.CATEGORY_NON_H
 import com.ehviewer.core.database.client.CATEGORY_WESTERN
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 // 桌面端画廊视觉映射。分类底色与移动端 EhUtils.getCategoryColor 同值（桌面无 harmonize 设置，不做色调融合）。
 object DesktopGalleryVisuals {
@@ -35,10 +35,10 @@ object DesktopGalleryVisuals {
 
     // 与移动端 getCategoryTextColor 同规则：L* > 70 的浅色 chip 配深字，深色 chip 配浅字
     @Composable
-    fun categoryTextColor(chipColor: Color): Color = if ((chipColor.luminance() > LSTAR_70_LUMINANCE) == (MiuixTheme.colorScheme.surface.luminance() < 0.5f)) {
-        MiuixTheme.colorScheme.surface
+    fun categoryTextColor(chipColor: Color): Color = if ((chipColor.luminance() > LSTAR_70_LUMINANCE) == (COUITheme.colorScheme.backgroundWithCard.luminance() < 0.5f)) {
+        COUITheme.colorScheme.backgroundWithCard
     } else {
-        MiuixTheme.colorScheme.onSurface
+        COUITheme.colorScheme.labelPrimary
     }
 
     val favoriteIconColor = Color(0xFFFF3040)

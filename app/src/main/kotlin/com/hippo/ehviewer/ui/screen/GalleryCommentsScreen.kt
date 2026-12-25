@@ -74,7 +74,7 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.GalleryComment
 import com.ehviewer.core.model.GalleryDetail
 import com.ehviewer.core.ui.component.BlurredBar
-import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.CouiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.animateFloatMergePredictiveBackAsState
@@ -115,23 +115,23 @@ import kotlin.math.roundToInt
 import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.navigate
 import moe.tarsin.snackbar
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.FloatingActionButton
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.PullToRefresh
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.Surface
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Reply
-import top.yukonga.miuix.kmp.icon.symbol.Send
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.Surface
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Reply
+import io.github.suqi8.coui.kmp.icon.extended.Send
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private val URL_PATTERN = Regex("(http|https)://[a-z0-9A-Z%-]+(\\.[a-z0-9A-Z%-]+)+(:\\d{1,5})?(/[a-zA-Z0-9-_~:#@!&',;=%/*.?+$\\[\\]()]+)?/?")
 
@@ -159,7 +159,7 @@ fun processComment(
                 setSpan(URLSpan(result.groupValues[0]), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        val color = MiuixTheme.colorScheme.onSurfaceVariantSummary.toArgb()
+        val color = COUITheme.colorScheme.labelSecondaryVariant.toArgb()
         if (comment.id != 0L && comment.score != 0) {
             val score = comment.score
             val scoreString = if (score > 0) "+$score" else score.toString()
@@ -211,7 +211,7 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
     detailToken: String? = null,
     navigator: DestinationsNavigator,
 ) = Screen(navigator) {
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop()
     val commentingState = rememberSaveable { mutableStateOf(false) }
     var commenting by commentingState
@@ -252,7 +252,7 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                     TopAppBar(
                         title = stringResource(id = R.string.gallery_comments),
                         navigationIcon = { NavigationIcon() },
-                        color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                        color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                     )
                 }
             },
@@ -270,7 +270,7 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = fetchError ?: stringResource(id = R.string.error_something_wrong_happened),
-                            style = MiuixTheme.textStyles.body1,
+                            style = COUITheme.textStyles.bodyXL,
                             textAlign = TextAlign.Center,
                         )
                         if (commentsState is GalleryCommentsState.NeedsFetch) {
@@ -379,15 +379,15 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                         ) {
                             Text(
                                 text = name,
-                                style = MiuixTheme.textStyles.body1,
-                                color = MiuixTheme.colorScheme.onSurface,
+                                style = COUITheme.textStyles.bodyXL,
+                                color = COUITheme.colorScheme.labelPrimary,
                                 modifier = Modifier.weight(1f, fill = false),
                             )
                             if (vote.isNotEmpty()) {
                                 Text(
                                     text = vote,
-                                    style = MiuixTheme.textStyles.body2,
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                    style = COUITheme.textStyles.bodyL,
+                                    color = COUITheme.colorScheme.labelSecondaryVariant,
                                 )
                             }
                         }
@@ -407,7 +407,7 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                         title = stringResource(id = R.string.gallery_comments),
                         navigationIcon = { NavigationIcon() },
                         scrollBehavior = scrollBehavior,
-                        color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface,
+                        color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
                     )
                 }
             },
@@ -423,7 +423,7 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                         },
                         modifier = Modifier.snackBarPadding(),
                     ) {
-                        MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Reply, contentDescription = null)
+                        CouiIcon(symbol = COUIIcons.Reply, contentDescription = null)
                     }
                 }
             },
@@ -603,31 +603,31 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                             shape = RoundedCornerShape((animationProgress * 100).roundToInt())
                             clip = true
                         }.height(IntrinsicSize.Min),
-                        color = MiuixTheme.colorScheme.primaryContainer,
+                        color = COUITheme.colorScheme.containerTheme,
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth().navigationBarsPadding().onGloballyPositioned { coordinates ->
                                 editTextMeasured = max(with(density) { coordinates.size.height.toDp() }, MinimumContentPaddingEditText)
                             },
                         ) {
-                            val color = MiuixTheme.colorScheme.onPrimaryContainer
+                            val color = COUITheme.colorScheme.primaryText
                             BasicTextField(
                                 value = userComment,
                                 onValueChange = { textFieldValue ->
                                     userComment = textFieldValue.updateSpan(userComment)
                                 },
                                 modifier = Modifier.weight(1f).padding(keylineMargin).addBBCodeTextContextMenuItems(userCommentBackField),
-                                textStyle = MiuixTheme.textStyles.body1.merge(color = color),
-                                cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
+                                textStyle = COUITheme.textStyles.bodyXL.merge(color = color),
+                                cursorBrush = SolidColor(COUITheme.colorScheme.primary),
                             )
                             IconButton(
                                 onClick = { launchIO { sendComment() } },
                                 modifier = Modifier.align(Alignment.CenterVertically).padding(16.dp),
                             ) {
-                                MiuixSymbolIcon(
-                                    symbol = MiuixIcons.Symbol.Send,
+                                CouiIcon(
+                                    symbol = COUIIcons.Send,
                                     contentDescription = null,
-                                    tint = MiuixTheme.colorScheme.onPrimaryContainer,
+                                    tint = COUITheme.colorScheme.primaryText,
                                 )
                             }
                         }

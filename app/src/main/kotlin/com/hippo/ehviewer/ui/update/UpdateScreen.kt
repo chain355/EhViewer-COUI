@@ -72,18 +72,18 @@ import kotlinx.coroutines.withContext
 import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.snackbar
 import moe.tarsin.string
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
-import top.yukonga.miuix.kmp.basic.SnackbarResult
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
+import io.github.suqi8.coui.kmp.basic.SnackbarResult
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private const val REPO_URL = "https://github.com/${BuildConfig.REPO_NAME}"
 private const val RELEASES_URL = "$REPO_URL/releases"
@@ -96,7 +96,7 @@ private const val ACTIONS_URL = "$REPO_URL/actions"
 @Destination<RootGraph>
 @Composable
 fun AnimatedVisibilityScope.UpdateScreen(navigator: DestinationsNavigator) = Screen(navigator) {
-    val topAppBarScrollBehavior = MiuixScrollBehavior()
+    val topAppBarScrollBehavior = COUIScrollBehavior()
     val lazyListState = rememberLazyListState()
     val context = LocalContext.current
     val backdrop = rememberBlurBackdrop()
@@ -169,7 +169,7 @@ fun AnimatedVisibilityScope.UpdateScreen(navigator: DestinationsNavigator) = Scr
 
     val density = LocalDensity.current
     var logoHeightDp by remember { mutableStateOf(200.dp) }
-    val colorScheme = MiuixTheme.colorScheme
+    val colorScheme = COUITheme.colorScheme
     val windowLayout = LocalWindowLayout.current
     val isLandscape = windowLayout.isLandscape
 
@@ -178,11 +178,11 @@ fun AnimatedVisibilityScope.UpdateScreen(navigator: DestinationsNavigator) = Scr
             val barColor = if (backdrop != null) {
                 Color.Transparent
             } else if (scrollProgress == 1f) {
-                colorScheme.surface
+                colorScheme.backgroundWithCard
             } else {
                 Color.Transparent
             }
-            val titleColor = colorScheme.onSurface.copy(
+            val titleColor = colorScheme.labelPrimary.copy(
                 alpha = ((scrollProgress - 0.35f) / 0.65f).coerceIn(0f, 1f),
             )
             BlurredBar(
@@ -313,8 +313,8 @@ fun AnimatedVisibilityScope.UpdateScreen(navigator: DestinationsNavigator) = Scr
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Text(
                                         text = rel.releaseTitle.ifBlank { stringResource(R.string.update_release_default_title) },
-                                        style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
-                                        color = colorScheme.onSurface,
+                                        style = COUITheme.textStyles.bodyXL.copy(fontWeight = FontWeight.Bold),
+                                        color = colorScheme.labelPrimary,
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     MarkdownText(
@@ -494,7 +494,7 @@ private fun UpdateHeroIcon(compact: Boolean, appIcon: ImageBitmap?, scrollProgre
                 scaleX = 1 - (iconProgress * 0.05f)
                 scaleY = 1 - (iconProgress * 0.05f)
             }
-            .background(MiuixTheme.colorScheme.surfaceContainer),
+            .background(COUITheme.colorScheme.cardBackground),
     ) {
         if (appIcon != null) {
             Image(
@@ -512,11 +512,11 @@ private fun UpdateHeroTitle(compact: Boolean, scrollProgress: Float) {
     Text(
         text = "EhViewer",
         style = if (compact) {
-            MiuixTheme.textStyles.title3.copy(fontWeight = FontWeight.Bold)
+            COUITheme.textStyles.headlineM.copy(fontWeight = FontWeight.Bold)
         } else {
-            MiuixTheme.textStyles.title2.copy(fontWeight = FontWeight.Bold)
+            COUITheme.textStyles.displayXS.copy(fontWeight = FontWeight.Bold)
         },
-        color = MiuixTheme.colorScheme.onSurface,
+        color = COUITheme.colorScheme.labelPrimary,
         modifier = Modifier.graphicsLayer {
             val nameProgress = ((scrollProgress - 0.20f) / 0.15f).coerceIn(0f, 1f)
             alpha = 1 - nameProgress
@@ -538,7 +538,7 @@ private fun UpdateHeroStatus(
     updateRelease: Release?,
     scrollProgress: Float,
 ) {
-    val colorScheme = MiuixTheme.colorScheme
+    val colorScheme = COUITheme.colorScheme
     val fontSize = if (compact) 12.sp else 14.sp
     val textAlign = if (compact) null else TextAlign.Center
     val modifier = if (compact) {
@@ -554,7 +554,7 @@ private fun UpdateHeroStatus(
     when {
         isChecking -> Text(
             text = stringResource(R.string.update_checking_hint),
-            color = colorScheme.onSurfaceVariantSummary,
+            color = colorScheme.labelSecondaryVariant,
             fontSize = fontSize,
             textAlign = textAlign,
             modifier = modifier,
@@ -569,7 +569,7 @@ private fun UpdateHeroStatus(
         )
         else -> Text(
             text = stringResource(R.string.update_latest_header, BuildConfig.RAW_VERSION_NAME),
-            color = colorScheme.onSurfaceVariantSummary,
+            color = colorScheme.labelSecondaryVariant,
             fontSize = fontSize,
             textAlign = textAlign,
             modifier = modifier,

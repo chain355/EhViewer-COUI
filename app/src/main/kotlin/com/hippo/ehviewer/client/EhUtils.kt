@@ -43,8 +43,8 @@ import com.materialkolor.ktx.from
 import com.materialkolor.ktx.toColor
 import com.materialkolor.utils.ColorUtils.lstarFromArgb
 import splitties.systemservices.downloadManager
-import top.yukonga.miuix.kmp.theme.LocalContentColor as MiuixLocalContentColor
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.theme.LocalContentColor as MiuixLocalContentColor
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 object EhUtils {
     const val NONE = -1 // Use it for homepage
@@ -138,7 +138,7 @@ object EhUtils {
             }.toInt(),
         )
         return if (Settings.harmonizeCategoryColor.value) {
-            val primaryContainer = MiuixTheme.colorScheme.primaryContainer
+            val primaryContainer = COUITheme.colorScheme.containerTheme
             mergeColor(primaryContainer, primary)
         } else {
             primary
@@ -147,8 +147,8 @@ object EhUtils {
 
     @ReadOnlyComposable
     @Composable
-    fun getCategoryTextColor(color: Color) = if ((MiuixTheme.colorScheme.surface.luminance() < 0.5f) == lstarFromArgb(color.toArgb()) > 70) {
-        MiuixTheme.colorScheme.surface
+    fun getCategoryTextColor(color: Color) = if ((COUITheme.colorScheme.backgroundWithCard.luminance() < 0.5f) == lstarFromArgb(color.toArgb()) > 70) {
+        COUITheme.colorScheme.backgroundWithCard
     } else {
         MiuixLocalContentColor.current
     }
