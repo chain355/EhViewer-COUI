@@ -545,11 +545,31 @@ private fun NativeTopBarFrame(
     actions: @Composable RowScope.() -> Unit,
     scrollBehavior: ScrollBehavior?,
     bottomContent: @Composable () -> Unit,
+    largeTitleMaxLines: Int,
+    largeTitleFontSize: androidx.compose.ui.unit.TextUnit,
 ) {
     // 页面内顶栏只使用 Scaffold/调用方提供的正文采样源；不回退窗口源，避免在窗口源录制树内自采样。
     val provided = LocalCompatCouiBackdrop.current
     val fallback = if (provided == null) rememberCouiBackdrop() else null
     val nativeBehavior = (scrollBehavior as? NativeScrollBehaviorHolder)?.native
+    val density = LocalDensity.current
+    var largeTitleHeightPx by remember { mutableIntStateOf(0) }
+    LaunchedEffect(largeTitle) { largeTitleHeightPx = 0 }
+    val collapsed by remember(nativeBehavior) {
+        derivedStateOf { nativeBehavior != null && nativeBehavior.state.collapsedFraction >= 1f }
+    }
+    // 多行/自定义字号的大标题需要把展开高度撑到实测高度，否则会压住下方封面与信息卡。
+    val expandedHeight = if (nativeBehavior != null && (largeTitleMaxLines > 2 || largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified)) {
+        val measured = with(density) { largeTitleHeightPx.toDp() }
+        maxOf(110.dp, 56.dp + measured + 8.dp)
+    } else {
+        110.dp
+    }
+    val expandedTitleStyle = if (largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified) {
+        TextStyle(fontSize = largeTitleFontSize)
+    } else {
+        TextStyle.Default
+    }
     val column: @Composable (CouiBackdrop) -> Unit = { backdrop ->
         Column(Modifier.fillMaxWidth()) {
             val slot: @Composable () -> Unit = {
@@ -563,9 +583,14 @@ private fun NativeTopBarFrame(
             val largeSlot: @Composable () -> Unit = {
                 BasicText(
                     largeTitle,
-                    maxLines = 2,
+                    maxLines = if (collapsed) 1 else largeTitleMaxLines,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     style = LocalCouiTextStyle.current,
+                    onTextLayout = { layout ->
+                        if (nativeBehavior != null && !collapsed && layout.size.height != largeTitleHeightPx) {
+                            largeTitleHeightPx = layout.size.height
+                        }
+                    },
                 )
             }
             if (nativeBehavior != null) {
@@ -576,6 +601,8 @@ private fun NativeTopBarFrame(
                     actions = actions,
                     scrollBehavior = nativeBehavior,
                     backdrop = backdrop,
+                    expandedHeight = expandedHeight,
+                    expandedTitleStyle = expandedTitleStyle,
                 )
             } else {
                 CouiTopAppBar(
@@ -589,7 +616,16 @@ private fun NativeTopBarFrame(
             bottomContent()
         }
     }
-    if (provided != null) column(provided) else ProvideCouiBackdrop(fallback!!) { column(fallback) }
+    if (provided != null) {
+        column(provided)
+    } else {
+        val actual = fallback!!
+        ProvideCouiBackdrop(actual) {
+            CompositionLocalProvider(LocalCompatCouiBackdrop provides actual) {
+                column(actual)
+            }
+        }
+    }
 }
 
 @Composable
@@ -613,14 +649,18 @@ fun TopAppBar(
     navigationIconPadding: Dp = Dp.Unspecified,
     actionIconPadding: Dp = Dp.Unspecified,
     expandedHeight: Dp = 64.dp,
-    largeTitleFontSize: androidx.compose.ui.unit.TextUnit = 28.sp,
+    largeTitleFontSize: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+    largeTitleMaxLines: Int = 2,
     largeTitleBottomMargin: Dp = Dp.Unspecified,
     fadeLargeTitleOnCollapse: Boolean = false,
     glow: (@Composable BoxScope.() -> Unit)? = null,
     searchState: Any? = null,
     bottomContent: @Composable () -> Unit = {},
 ) {
-    NativeTopBarFrame(title, largeTitle, modifier, navigationIcon, actions, scrollBehavior, bottomContent)
+    NativeTopBarFrame(
+        title, largeTitle, modifier, navigationIcon, actions, scrollBehavior, bottomContent,
+        largeTitleMaxLines, largeTitleFontSize,
+    )
 }
 
 @Composable
@@ -1277,12 +1317,18 @@ fun TopBarIconButton(
                 backdrop = provided,
             ) { content() }
         } else {
-            // 顶栏作用域原生的 LocalCouiToolbarBackdrop / Scaffold 背景源对应用层不可见，直接走默认重载取用。
-            CouiTopAppBarButton(
-                modifier = modifier,
-                onClick = onClick,
-                enabled = enabled,
-            ) { content() }
+            // 独立于 Scaffold/顶栏作用域时（侧边面板、弹窗、查看器菜单等），原生无参重载会要求
+            // LocalCouiToolbarBackdrop/LocalCouiBackdrop，缺失即抛 IllegalStateException。
+            // 与 NativeTopBarFrame 保持一致：页面未提供采样源时自建兜底源并显式传入。
+            val fallback = rememberCouiBackdrop()
+            ProvideCouiBackdrop(fallback) {
+                CouiTopAppBarButton(
+                    modifier = modifier,
+                    onClick = onClick,
+                    enabled = enabled,
+                    backdrop = fallback,
+                ) { content() }
+            }
         }
     } else {
         IconButton(onClick = onClick, modifier = modifier, enabled = enabled) { content() }

@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import io.github.suqi8.coui.kmp.layout.DialogButtonBar
 import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -248,7 +249,8 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                         if (filterList.isNotEmpty()) {
                             item(key = "card_$filterMode") {
                                 Group(title = stringResource(id = title)) {
-                                    filterList.forEach { filter ->
+                                    filterList.forEachIndexed { index, filter ->
+                                        if (index > 0) Divider()
                                         val filterCheckBoxRecomposeScope = currentRecomposeScope
                                         Row(
                                             modifier = Modifier

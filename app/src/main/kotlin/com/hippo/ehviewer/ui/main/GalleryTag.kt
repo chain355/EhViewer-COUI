@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,15 +32,25 @@ import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.client.EhTagDatabase
 import com.hippo.ehviewer.collectAsState
 import com.hippo.ehviewer.ui.tools.includeFontPadding
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu as CouiMenu
+import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.menu.rememberCouiMenuAnchor
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.theme.COUITheme
+
+/** 长按标签弹出的 COUI 菜单条目。 */
+data class TagMenuAction(
+    val label: String,
+    val onClick: () -> Unit,
+)
 
 @Composable
 context(_: Context)
 fun GalleryTags(
     tagGroups: List<GalleryTagGroup>,
     onTagClick: (String) -> Unit,
-    onTagLongClick: (String, String, VoteStatus) -> Unit,
+    tagMenuActions: (tag: String, translation: String, vote: VoteStatus) -> List<TagMenuAction>,
     modifier: Modifier = Modifier,
 ) {
     val canTranslate = Settings.showTagTranslations.value && EhTagDatabase.translatable && EhTagDatabase.initialized
@@ -57,7 +70,10 @@ fun GalleryTags(
                         val translation = text.translate(ns)
                         val tag = ns.value + ":" + text
                         val hapticFeedback = LocalHapticFeedback.current
-                        Box {
+                        val menuAnchor = rememberCouiMenuAnchor()
+                        var menuExpanded by remember { mutableStateOf(false) }
+                        val menuActions = tagMenuActions(tag, translation, vote)
+                        Box(modifier = Modifier.couiMenuAnchor(menuAnchor)) {
                             BaseRoundText(
                                 text = translation,
                                 weak = power == PowerStatus.Weak,
@@ -66,7 +82,7 @@ fun GalleryTags(
                                     onClick = { onTagClick(tag) },
                                     onLongClick = {
                                         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        onTagLongClick(tag, translation, vote)
+                                        menuAnchor.open { menuExpanded = true }
                                     },
                                 ),
                             )
@@ -78,6 +94,19 @@ fun GalleryTags(
                                     style = COUITheme.textStyles.bodyXS.copy(fontSize = 10.sp),
                                 )
                             }
+                            CouiMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false },
+                                items = menuActions.mapIndexed { index, action ->
+                                    CouiMenuItem(value = index, text = action.label)
+                                },
+                                onItemClick = { item ->
+                                    menuExpanded = false
+                                    menuActions.getOrNull(item.value)?.onClick?.invoke()
+                                },
+                                anchor = menuAnchor,
+                                showSelectionCheckmark = false,
+                            )
                         }
                     }
                 }

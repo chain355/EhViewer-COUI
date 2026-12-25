@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
@@ -89,13 +90,14 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                         state = security,
                         enabled = authenticationSupported,
                     )
-                    AnimatedVisibility(visible = security.value) {
+                    if (security.value) {
                         val securityDelay = Settings.securityDelay.asMutableState()
                         val summary = if (securityDelay.value == 0) {
                             stringResource(id = R.string.settings_privacy_require_unlock_delay_summary_immediately)
                         } else {
                             stringResource(id = R.string.settings_privacy_require_unlock_delay_summary, securityDelay.value)
                         }
+                        Divider()
                         IntSliderPreference(
                             maxValue = 30,
                             title = stringResource(id = R.string.settings_privacy_require_unlock_delay),
@@ -104,6 +106,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                             enabled = authenticationSupported,
                         )
                     }
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_privacy_secure),
                         summary = stringResource(id = R.string.settings_privacy_secure_summary),

@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -175,16 +176,19 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                             }
                         },
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.animate_items),
                         summary = stringResource(id = R.string.animate_items_summary),
                         state = Settings.animateItems.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.desktop_site),
                         summary = stringResource(id = R.string.desktop_site_summary),
                         state = Settings.desktopSite.asMutableState(),
                     )
+                    Divider()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_advanced_read_cache_size),
                         entry = com.hippo.ehviewer.R.array.read_cache_size_entries,
@@ -199,11 +203,13 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         summary = stringResource(id = R.string.settings_advanced_save_parse_error_body_summary),
                         state = Settings.saveParseErrorBody.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_advanced_save_crash_log),
                         summary = stringResource(id = R.string.settings_advanced_save_crash_log_summary),
                         state = Settings.saveCrashLog.asMutableState(),
                     )
+                    Divider()
                     Preference(
                         title = stringResource(id = R.string.settings_advanced_export_app_log),
                         summary = stringResource(id = R.string.settings_advanced_export_app_log_summary),
@@ -247,7 +253,8 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         title = stringResource(id = R.string.settings_block_extraneous_ads),
                         state = stripAds,
                     )
-                    AnimatedVisibility(visible = stripAds.value) {
+                    if (stripAds.value) {
+                        Divider()
                         LauncherPreference(
                             title = stringResource(id = R.string.settings_ads_placeholder),
                             contract = ActivityResultContracts.PickVisualMedia(),
@@ -265,12 +272,14 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     if (isCronetAvailable) {
                         val enableCronet = Settings.enableCronet.asMutableState()
                         if (BuildConfig.DEBUG || !enableCronet.value) {
+                            Divider()
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_advanced_enable_cronet),
                                 state = enableCronet,
                             )
                         }
-                        AnimatedVisibility(enableCronet.value) {
+                        if (enableCronet.value) {
+                            Divider()
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_advanced_enable_quic),
                                 state = Settings.enableQuic.asMutableState(),
@@ -286,6 +295,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         }
                     }
                     if (isAtLeastO) {
+                        Divider()
                         IntSliderPreference(
                             maxValue = 16384,
                             step = 3,
@@ -294,6 +304,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                             state = Settings.hardwareBitmapThreshold.asMutableState(),
                         )
                     }
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.preload_thumb_aggressively),
                         state = Settings.preloadThumbAggressively.asMutableState(),
@@ -319,6 +330,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                             }
                         }
                     }
+                    Divider()
                     val importFailed = stringResource(id = R.string.cant_read_the_file)
                     val importSucceed = stringResource(id = R.string.settings_advanced_import_data_successfully)
                     LauncherPreference(
@@ -339,6 +351,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     }
                     val hasSignedIn by Settings.hasSignedIn.collectAsState()
                     if (hasSignedIn) {
+                        Divider()
                         val backupNothing = stringResource(id = R.string.settings_advanced_backup_favorite_nothing)
                         val backupFailed = stringResource(id = R.string.settings_advanced_backup_favorite_failed)
                         val backupSucceed = stringResource(id = R.string.settings_advanced_backup_favorite_success)
@@ -376,9 +389,11 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                             }
                         }
                     }
+                    Divider()
                     Preference(title = stringResource(id = R.string.open_by_default)) {
                         openByDefaultSettings()
                     }
+                    Divider()
                     WorkPreference(
                         title = stringResource(id = R.string.settings_advanced_deep_clean),
                         summary = stringResource(id = R.string.settings_advanced_deep_clean_summary),

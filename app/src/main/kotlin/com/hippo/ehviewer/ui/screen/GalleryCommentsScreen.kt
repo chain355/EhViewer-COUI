@@ -116,6 +116,7 @@ import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.navigate
 import moe.tarsin.snackbar
 import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.FloatingActionButton
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
@@ -567,8 +568,7 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                                         if (it) {
                                             InfiniteProgressIndicator()
                                         } else {
-                                            TextButton(
-                                                text = stringResource(id = R.string.click_more_comments),
+                                            Button(
                                                 onClick = {
                                                     launchIO {
                                                         refreshing = true
@@ -576,8 +576,11 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                                                         refreshing = false
                                                     }
                                                 },
+                                                colors = ButtonDefaults.buttonColors(),
                                                 modifier = Modifier.fillMaxWidth(),
-                                            )
+                                            ) {
+                                                Text(text = stringResource(id = R.string.click_more_comments))
+                                            }
                                         }
                                     }
                                 }

@@ -561,8 +561,13 @@ suspend fun awaitConfirmationOrCancel(
             SecureDialogWindow()
         }
         if (text != null) {
+            // 原生 Dialog 的 contentSlot 本身不带内容边距：统一按原生 24dp 内容边距留白，
+            // 无标题（如设置-Eh-账号凭据弹窗）时补足顶部 24dp，避免内容贴住弹窗上沿。
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = CouiDialogDefaults.contentPadding)
+                    .padding(top = if (title == null) CouiDialogDefaults.titleTop else 8.dp, bottom = 16.dp),
             ) {
                 text()
             }

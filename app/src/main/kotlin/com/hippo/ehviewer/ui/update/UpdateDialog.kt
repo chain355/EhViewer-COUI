@@ -136,12 +136,13 @@ fun UpdateDialog(
             )
 
             if (plan.showIgnore && onIgnore != null) {
-                TextButton(
-                    text = stringResource(R.string.update_dialog_btn_ignore),
+                Button(
                     onClick = { onIgnore(release.version) },
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    colors = ButtonDefaults.buttonColors(),
                     modifier = Modifier.fillMaxWidth(),
-                )
+                ) {
+                    Text(text = stringResource(R.string.update_dialog_btn_ignore))
+                }
             }
 
             if (plan.showProgress) {
@@ -257,14 +258,17 @@ private fun NotesSection(
     }
 
     if (expanded || notes.hiddenLineCount > 0) {
-        TextButton(
-            text = stringResource(
-                if (expanded) R.string.update_dialog_collapse_notes else R.string.update_dialog_expand_notes,
-            ),
+        Button(
             onClick = { expanded = !expanded },
-            colors = ButtonDefaults.textButtonColorsPrimary(),
+            colors = ButtonDefaults.buttonColors(),
             modifier = Modifier.fillMaxWidth(),
-        )
+        ) {
+            Text(
+                text = stringResource(
+                    if (expanded) R.string.update_dialog_collapse_notes else R.string.update_dialog_expand_notes,
+                ),
+            )
+        }
     }
 }
 
@@ -341,11 +345,13 @@ private fun DialogActions(
                     onClick = onStartDownload,
                 ),
             )
-            TextButton(
-                text = stringResource(R.string.update_dialog_btn_later),
+            Button(
                 onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(),
                 modifier = Modifier.fillMaxWidth(),
-            )
+            ) {
+                Text(text = stringResource(R.string.update_dialog_btn_later))
+            }
         }
         else -> {
             DialogButtonBar(

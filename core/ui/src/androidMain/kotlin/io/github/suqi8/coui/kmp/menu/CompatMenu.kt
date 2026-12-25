@@ -14,8 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import io.github.suqi8.coui.kmp.basic.*
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import com.itos.coui.icons.CouiIcons
@@ -66,12 +70,13 @@ fun OverlayDropdownMenu(
             modifier = Modifier.couiMenuAnchor(anchor),
             title = title,
             titleColor = titleColor,
-            summary = summary ?: current,
+            summary = summary?.takeIf { it != current },
             summaryColor = summaryColor,
             startAction = startAction,
             insideMargin = insideMargin,
             enabled = enabled,
             endActions = {
+                if (!current.isNullOrEmpty()) DropdownValueText(current)
                 DropdownMenuArrowEndAction(actionColor = COUITheme.colorScheme.labelTertiary)
             },
             onClick = {
@@ -124,6 +129,20 @@ fun RowScope.DropdownMenuArrowEndAction(actionColor: Color = COUITheme.colorSche
         contentDescription = null,
         tint = actionColor,
         modifier = modifier.padding(horizontal = 4.dp).size(width = 14.dp, height = 24.dp),
+    )
+}
+
+/** 设置行右侧当前值：对齐 COUI 官方 demo，显示在 Popup 箭头左侧，超出两行省略。 */
+@Composable
+fun DropdownValueText(text: String, modifier: Modifier = Modifier) {
+    CouiText(
+        modifier = modifier.widthIn(max = 162.dp).padding(start = 16.dp),
+        text = text,
+        kind = CouiTextKind.ItemValue,
+        color = COUITheme.colorScheme.labelSecondaryVariant,
+        textAlign = TextAlign.End,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 

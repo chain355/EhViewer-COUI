@@ -73,6 +73,7 @@ import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.snackbar
 import moe.tarsin.string
 import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
@@ -324,15 +325,16 @@ fun AnimatedVisibilityScope.UpdateScreen(navigator: DestinationsNavigator) = Scr
                                     )
                                     if (rel.hasUpdate) {
                                         Spacer(modifier = Modifier.height(16.dp))
-                                        TextButton(
-                                            text = stringResource(R.string.update_btn_download_now),
+                                        Button(
                                             onClick = {
                                                 dialogRelease = rel
                                                 showDialog = true
                                             },
-                                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                                            colors = ButtonDefaults.buttonColors(),
                                             modifier = Modifier.fillMaxWidth(),
-                                        )
+                                        ) {
+                                            Text(text = stringResource(R.string.update_btn_download_now))
+                                        }
                                     }
                                 }
                             }

@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastJoinToString
 import androidx.lifecycle.viewModelScope
 import com.ehviewer.core.data.model.findBaseInfo
@@ -57,7 +58,6 @@ import com.hippo.ehviewer.ui.main.NavigationIcon
 import com.hippo.ehviewer.ui.navToReader
 import com.hippo.ehviewer.ui.openBrowser
 import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
-import com.hippo.ehviewer.ui.tools.awaitSelectAction
 import com.hippo.ehviewer.ui.tools.awaitSelectTags
 import com.hippo.ehviewer.util.AppHelper
 import com.hippo.ehviewer.util.awaitActivityResult
@@ -85,10 +85,22 @@ import io.github.suqi8.coui.kmp.icon.extended.More
 import io.github.suqi8.coui.kmp.icon.extended.Refresh
 import io.github.suqi8.coui.kmp.icon.extended.Share
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu as CouiMenu
+import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.menu.rememberCouiMenuAnchor
 
 typealias VoteTag = suspend GalleryDetail.(String, Int) -> Unit
 
 val detailCache = SieveCache<Long, GalleryDetail>(25)
+
+private enum class GalleryMoreAction {
+    AddTag,
+    Refresh,
+    ClearCache,
+    OpenInBrowser,
+    ExportArchive,
+}
 
 @Serializable
 sealed interface GalleryDetailScreenArgs
@@ -178,6 +190,17 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
     val windowSizeClass = LocalWindowSizeClass.current
     val title = galleryInfo?.let { EhUtils.getSuitableTitle(it) }.orEmpty()
     val backdrop = rememberBlurBackdrop()
+    val moreMenuAnchor = rememberCouiMenuAnchor()
+    var moreMenuExpanded by remember { mutableStateOf(false) }
+    val moreMenuItems = buildList {
+        if (!windowSizeClass.isExpanded) {
+            add(CouiMenuItem(value = GalleryMoreAction.AddTag, text = addTag))
+            add(CouiMenuItem(value = GalleryMoreAction.Refresh, text = refresh))
+        }
+        add(CouiMenuItem(value = GalleryMoreAction.ClearCache, text = clearCache))
+        add(CouiMenuItem(value = GalleryMoreAction.OpenInBrowser, text = openInBrowser))
+        add(CouiMenuItem(value = GalleryMoreAction.ExportArchive, text = exportArchive))
+    }
     Scaffold(
         topBar = {
             BlurredBar(
@@ -187,6 +210,8 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                 TopAppBar(
                     title = title,
                     largeTitle = title,
+                    largeTitleFontSize = 16.sp,
+                    largeTitleMaxLines = Int.MAX_VALUE,
                     navigationIcon = { NavigationIcon() },
                     scrollBehavior = scrollBehavior,
                     color = if (backdrop != null) Color.Transparent else COUITheme.colorScheme.backgroundWithCard,
@@ -233,30 +258,38 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                             }
                         }
                         TopBarIconButton(
-                            onClick = {
+                            onClick = { moreMenuAnchor.open { moreMenuExpanded = true } },
+                            modifier = Modifier.couiMenuAnchor(moreMenuAnchor),
+                        ) {
+                            CouiIcon(symbol = COUIIcons.More, contentDescription = stringResource(R.string.more_actions))
+                        }
+                        CouiMenu(
+                            expanded = moreMenuExpanded,
+                            onDismissRequest = { moreMenuExpanded = false },
+                            items = moreMenuItems,
+                            onItemClick = { item ->
+                                moreMenuExpanded = false
                                 launchIO {
-                                    awaitSelectAction {
-                                        if (!windowSizeClass.isExpanded) {
-                                            onSelect(addTag) {
-                                                val detail = galleryInfo as? GalleryDetail ?: return@onSelect
-                                                if (detail.apiUid < 0) {
-                                                    snackbar(signInFirst)
-                                                } else {
-                                                    val tags = awaitSelectTags()
-                                                    if (tags.isNotEmpty()) {
-                                                        val text = tags.fastJoinToString(",")
-                                                        detail.voteTag(text, 1)
-                                                    }
+                                    when (item.value) {
+                                        GalleryMoreAction.AddTag -> {
+                                            val detail = galleryInfo as? GalleryDetail ?: return@launchIO
+                                            if (detail.apiUid < 0) {
+                                                snackbar(signInFirst)
+                                            } else {
+                                                val tags = awaitSelectTags()
+                                                if (tags.isNotEmpty()) {
+                                                    val text = tags.fastJoinToString(",")
+                                                    detail.voteTag(text, 1)
                                                 }
                                             }
-                                            onSelect(refresh) {
-                                                detailCache.remove(gid)
-                                                galleryInfo = galleryInfo?.findBaseInfo()
-                                                getDetailError = ""
-                                            }
                                         }
-                                        onSelect(clearCache) {
-                                            val gd = galleryInfo as? GalleryDetail ?: return@onSelect
+                                        GalleryMoreAction.Refresh -> {
+                                            detailCache.remove(gid)
+                                            galleryInfo = galleryInfo?.findBaseInfo()
+                                            getDetailError = ""
+                                        }
+                                        GalleryMoreAction.ClearCache -> {
+                                            val gd = galleryInfo as? GalleryDetail ?: return@launchIO
                                             awaitConfirmationOrCancel(
                                                 confirmText = R.string.clear_all,
                                                 title = R.string.clear_image_cache,
@@ -266,10 +299,10 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                             SpiderDen(gd).clearCache()
                                             snackbar(cacheCleared)
                                         }
-                                        onSelect(openInBrowser) {
+                                        GalleryMoreAction.OpenInBrowser -> {
                                             openBrowser(galleryDetailUrl)
                                         }
-                                        onSelect(exportArchive) {
+                                        GalleryMoreAction.ExportArchive -> {
                                             val downloadInfo = DownloadManager.getDownloadInfo(gid)
                                             val canExport = downloadInfo?.state == DownloadInfo.STATE_FINISH
                                             if (!canExport) {
@@ -278,7 +311,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                                     text = { Text(text = stringResource(id = R.string.download_gallery_first)) },
                                                 )
                                             } else {
-                                                val info = galleryInfo ?: return@onSelect
+                                                val info = galleryInfo ?: return@launchIO
                                                 val uri = awaitActivityResult(
                                                     CreateDocument("application/vnd.comicbook+zip"),
                                                     EhUtils.getSuitableTitle(info) + ".cbz",
@@ -302,12 +335,12 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                                 }
                                             }
                                         }
-                                    }()
+                                    }
                                 }
                             },
-                        ) {
-                            CouiIcon(symbol = COUIIcons.More, contentDescription = stringResource(R.string.more_actions))
-                        }
+                            anchor = moreMenuAnchor,
+                            showSelectionCheckmark = false,
+                        )
                     },
                 )
             }

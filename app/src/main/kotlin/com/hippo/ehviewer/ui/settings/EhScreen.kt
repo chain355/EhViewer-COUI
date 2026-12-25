@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import io.github.suqi8.coui.kmp.basic.DropdownEntry
 import io.github.suqi8.coui.kmp.basic.DropdownItem
 import io.github.suqi8.coui.kmp.menu.OverlayDropdownMenu
@@ -152,6 +153,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                                 EhUtils.signOut()
                             }
                         }
+                        Divider()
                         val gallerySite = Settings.gallerySite.asMutableState()
                         SimpleMenuPreferenceInt(
                             title = stringResource(id = R.string.settings_eh_gallery_site),
@@ -159,10 +161,12 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                             entryValueRes = com.hippo.ehviewer.R.array.gallery_site_entry_values,
                             state = gallerySite,
                         )
+                        Divider()
                         Preference(
                             title = stringResource(id = R.string.settings_u_config),
                             summary = stringResource(id = R.string.settings_u_config_summary),
                         ) { navigate(UConfigScreenDestination) }
+                        Divider()
                         Preference(
                             title = stringResource(id = R.string.settings_my_tags),
                             summary = stringResource(id = R.string.settings_my_tags_summary),
@@ -202,12 +206,14 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         title = stringResource(id = R.string.default_favorites_collection),
                         summary = summary,
                     )
+                    Divider()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_eh_launch_page),
                         entry = com.hippo.ehviewer.R.array.launch_page_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.launch_page_entry_values,
                         state = Settings.launchPage.asMutableState(),
                     )
+                    Divider()
                     val listMode = Settings.listMode.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_eh_list_mode),
@@ -215,30 +221,32 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         entryValueRes = com.hippo.ehviewer.R.array.list_mode_entry_values,
                         state = listMode,
                     )
-                    AnimatedVisibility(visible = listMode.value == 0) {
-                        Column {
-                            IntSliderPreference(
-                                maxValue = 60,
-                                minValue = 20,
-                                step = 7,
-                                title = stringResource(id = R.string.list_tile_thumb_size),
-                                state = Settings.listThumbSize.asMutableState(),
-                            )
-                            SimpleMenuPreferenceInt(
-                                title = stringResource(id = R.string.settings_eh_detail_size),
-                                summary = stringResource(id = R.string.settings_eh_detail_size_summary),
-                                entry = com.hippo.ehviewer.R.array.detail_size_entries,
-                                entryValueRes = com.hippo.ehviewer.R.array.detail_size_entry_values,
-                                state = Settings.detailSize.asMutableState(),
-                            )
-                        }
+                    if (listMode.value == 0) {
+                        Divider()
+                        IntSliderPreference(
+                            maxValue = 60,
+                            minValue = 20,
+                            step = 7,
+                            title = stringResource(id = R.string.list_tile_thumb_size),
+                            state = Settings.listThumbSize.asMutableState(),
+                        )
+                        Divider()
+                        SimpleMenuPreferenceInt(
+                            title = stringResource(id = R.string.settings_eh_detail_size),
+                            summary = stringResource(id = R.string.settings_eh_detail_size_summary),
+                            entry = com.hippo.ehviewer.R.array.detail_size_entries,
+                            entryValueRes = com.hippo.ehviewer.R.array.detail_size_entry_values,
+                            state = Settings.detailSize.asMutableState(),
+                        )
                     }
+                    Divider()
                     IntSliderPreference(
                         maxValue = AdaptiveBreakpoints.THUMB_COLUMNS_MAX,
                         minValue = 1,
                         title = stringResource(id = R.string.settings_eh_thumb_columns),
                         state = Settings.thumbColumns.asMutableState(),
                     )
+                    Divider()
                     IntSliderPreference(
                         maxValue = AdaptiveBreakpoints.THUMB_COLUMNS_MAX,
                         minValue = 0,
@@ -246,22 +254,26 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         summary = stringResource(id = R.string.settings_eh_thumb_columns_land_summary),
                         state = Settings.thumbColumnsLand.asMutableState(),
                     )
+                    Divider()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_eh_detail_layout),
                         entry = com.hippo.ehviewer.R.array.gallery_detail_layout_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.gallery_detail_layout_entry_values,
                         state = Settings.galleryDetailLayout.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_gallery_pages),
                         summary = stringResource(id = R.string.settings_eh_show_gallery_pages_summary),
                         state = Settings.showGalleryPages.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_reading_progress),
                         summary = stringResource(id = R.string.settings_eh_show_reading_progress_summary),
                         state = Settings.showReadingProgress.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_vote_status),
                         state = Settings.showVoteStatus.asMutableState(),
@@ -275,10 +287,12 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         entryValueRes = com.hippo.ehviewer.R.array.night_mode_values,
                         state = Settings.theme.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.black_dark_theme),
                         state = Settings.blackDarkTheme.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.harmonize_category_color),
                         state = Settings.harmonizeCategoryColor.asMutableState(),
@@ -292,7 +306,8 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         summary = stringResource(id = R.string.settings_eh_show_gallery_comments_summary),
                         state = showComments,
                     )
-                    AnimatedVisibility(visible = showComments.value) {
+                    if (showComments.value) {
+                        Divider()
                         IntSliderPreference(
                             maxValue = 100,
                             minValue = -101,
@@ -303,17 +318,20 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         )
                     }
                     if (hasSignedIn) {
+                        Divider()
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_show_jpn_title),
                             summary = stringResource(id = R.string.settings_eh_show_jpn_title_summary),
                             state = Settings.showJpnTitle.asMutableState(),
                         )
+                        Divider()
                         val reqNews = Settings.requestNews.asMutableState()
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_request_news),
                             state = reqNews,
                         )
-                        AnimatedVisibility(visible = reqNews.value) {
+                        if (reqNews.value) {
+                            Divider()
                             val pickerTitle = stringResource(id = R.string.settings_eh_request_news_timepicker)
                             Preference(title = pickerTitle) {
                                 launch {
@@ -323,6 +341,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                                 }
                             }
                         }
+                        Divider()
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_hide_hv_events),
                             state = Settings.hideHvEvents.asMutableState(),
@@ -337,15 +356,18 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                             summary = stringResource(id = R.string.settings_eh_show_tag_translations_summary),
                             state = Settings.showTagTranslations.asMutableState(),
                         )
+                        Divider()
                         UrlPreference(
                             title = stringResource(id = R.string.settings_eh_tag_translations_source),
                             url = stringResource(id = R.string.settings_eh_tag_translations_source_url),
                         )
+                        Divider()
                     }
                     Preference(
                         title = stringResource(id = R.string.settings_eh_filter),
                         summary = stringResource(id = R.string.settings_eh_filter_summary),
                     ) { navigate(FilterScreenDestination) }
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_metered_network_warning),
                         state = Settings.meteredNetworkWarning.asMutableState(),

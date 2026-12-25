@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -112,30 +113,35 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                         childRoute = EhScreenDestination,
                         navigator = navigator,
                     )
+                    Divider()
                     PreferenceHeader(
                         icon = UiIcon.Symbol(COUIIcons.Download),
                         title = R.string.settings_download,
                         childRoute = DownloadScreenDestination,
                         navigator = navigator,
                     )
+                    Divider()
                     PreferenceHeader(
                         icon = UiIcon.Symbol(COUIIcons.Lock),
                         title = R.string.settings_privacy,
                         childRoute = PrivacyScreenDestination,
                         navigator = navigator,
                     )
+                    Divider()
                     PreferenceHeader(
                         icon = UiIcon.Symbol(COUIIcons.Tune),
                         title = R.string.settings_advanced,
                         childRoute = AdvancedScreenDestination,
                         navigator = navigator,
                     )
+                    Divider()
                     PreferenceHeader(
                         icon = UiIcon.Symbol(COUIIcons.Info),
                         title = R.string.settings_about,
                         childRoute = AboutScreenDestination,
                         navigator = navigator,
                     )
+                    Divider()
                     PreferenceHeader(
                         icon = UiIcon.Symbol(COUIIcons.More),
                         title = R.string.desktop_nav_items_title,
@@ -160,9 +166,9 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                     config.order.filter { it in config.hidden }
                 }
                 if (hiddenNavItems.isNotEmpty()) {
-                    Group(title = stringResource(id = R.string.settings_hidden_pages),
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),){
-                        hiddenNavItems.forEach { item ->
+                    Group(title = stringResource(id = R.string.settings_hidden_pages)) {
+                        hiddenNavItems.forEachIndexed { index, item ->
+                            if (index > 0) Divider()
                             ArrowPreference(
                                 title = stringResource(id = item.titleRes),
                                 startAction = {

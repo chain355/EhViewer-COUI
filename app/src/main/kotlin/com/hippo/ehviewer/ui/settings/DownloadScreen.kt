@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -220,6 +221,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                         },
                     )
                     val mediaScan = Settings.mediaScan.asMutableState()
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_media_scan),
                         summary = if (mediaScan.value) stringResource(id = R.string.settings_download_media_scan_summary_on) else stringResource(id = R.string.settings_download_media_scan_summary_off),
@@ -236,6 +238,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                         entryValueRes = com.hippo.ehviewer.R.array.multi_thread_download_entry_values,
                         state = multiThreadDownload,
                     )
+                    Divider()
                     val downloadDelay = Settings.downloadDelay.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_download_download_delay),
@@ -244,6 +247,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                         entryValueRes = com.hippo.ehviewer.R.array.download_delay_entry_values,
                         state = downloadDelay,
                     )
+                    Divider()
                     IntSliderPreference(
                         maxValue = 10,
                         minValue = MIN_SPEED_LEVEL,
@@ -251,6 +255,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                         state = Settings.timeoutSpeed.asMutableState(),
                         display = ::speedLevelToSpeed,
                     )
+                    Divider()
                     val preloadImage = Settings.preloadImage.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_download_preload_image),
@@ -267,15 +272,18 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                         summary = stringResource(id = R.string.settings_download_download_origin_image_summary),
                         state = Settings.downloadOriginImage.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_save_as_cbz),
                         state = Settings.saveAsCbz.asMutableState(),
                     )
+                    Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_archive_metadata),
                         summary = stringResource(id = R.string.settings_download_archive_metadata_summary),
                         state = Settings.archiveMetadata.asMutableState(),
                     )
+                    Divider()
                     WorkPreference(
                         title = stringResource(id = R.string.settings_download_reload_metadata),
                         summary = stringResource(id = R.string.settings_download_reload_metadata_summary),
@@ -302,6 +310,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                             launchSnackbar(string(R.string.settings_download_reload_metadata_failed, it.displayString()))
                         }
                     }
+                    Divider()
                     val restoreFailed = stringResource(id = R.string.settings_download_restore_failed)
                     WorkPreference(
                         title = stringResource(id = R.string.settings_download_restore_download_items),
@@ -360,6 +369,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                             launchSnackbar(restoreFailed)
                         }
                     }
+                    Divider()
                     WorkPreference(
                         title = stringResource(id = R.string.settings_download_clean_redundancy),
                         summary = stringResource(id = R.string.settings_download_clean_redundancy_summary),

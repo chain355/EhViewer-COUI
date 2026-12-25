@@ -1,7 +1,5 @@
 package com.hippo.ehviewer.ui.login
 
-import io.github.suqi8.coui.kmp.layout.DialogButtonBar
-import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,12 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,14 +25,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.CouiIcon
-import io.github.suqi8.coui.kmp.basic.Icon
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogActionStyle
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.basic.TextField
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Info
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.layout.WindowDialog
 
 @Composable
 fun CookieSignInDialog(
@@ -73,16 +74,51 @@ fun CookieSignInDialog(
         }
     }
 
-    WindowDialog(
-        show = true,
+    fun submit() {
+        val parsed = CookieLoginHelper.validateAndFormat(
+            memberId = memberIdState.text.toString(),
+            passHash = passHashState.text.toString(),
+            igneous = igneousState.text.toString().ifEmpty { null },
+        )
+        if (parsed == null || !parsed.isValid) {
+            errorResId = R.string.cookie_invalid
+        } else {
+            onConfirm(
+                parsed.memberId!!,
+                parsed.passHash!!,
+                parsed.igneous,
+            )
+        }
+    }
+
+    val windowBackdrop = rememberCouiWindowBackdrop()
+    val dialogMaterial = if (CouiDialogDefaults.isMaterialSupported() && windowBackdrop != null) {
+        CouiDialogDefaults.material(CouiTheme.isDark)
+    } else {
+        null
+    }
+
+    CouiDialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(R.string.cookie_sign_in_dialog_title),
+        confirmAction = CouiDialogAction(
+            text = stringResource(R.string.sign_in),
+            style = CouiDialogActionStyle.Primary,
+            onClick = ::submit,
+        ),
+        dismissAction = CouiDialogAction(
+            text = stringResource(android.R.string.cancel),
+            style = CouiDialogActionStyle.Secondary,
+            onClick = onDismissRequest,
+        ),
+        material = dialogMaterial,
+        backdrop = windowBackdrop,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(horizontal = CouiDialogDefaults.contentPadding)
+                .padding(top = 8.dp, bottom = 8.dp),
         ) {
             Text(
                 text = stringResource(R.string.cookie_sign_in_tip),
@@ -104,11 +140,10 @@ fun CookieSignInDialog(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 8.dp),
+                    .padding(top = 8.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(
-                    text = stringResource(R.string.cookie_smart_paste),
+                Button(
                     onClick = {
                         val clip = clipboardManager.getText()?.text
                         val toParse = if (rawCookieState.text.isNotEmpty()) {
@@ -123,7 +158,10 @@ fun CookieSignInDialog(
                             smartParse(toParse)
                         }
                     },
-                )
+                    colors = ButtonDefaults.buttonColors(),
+                ) {
+                    Text(text = stringResource(R.string.cookie_smart_paste))
+                }
             }
 
             // ipb_member_id
@@ -173,35 +211,6 @@ fun CookieSignInDialog(
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            DialogButtonBar(
-                negative = DialogButtonBarAction(
-                    text = stringResource(android.R.string.cancel),
-                    onClick = onDismissRequest,
-                ),
-                positive = DialogButtonBarAction(
-                    text = stringResource(R.string.sign_in),
-                    recommended = true,
-                    onClick = {
-                        val parsed = CookieLoginHelper.validateAndFormat(
-                            memberId = memberIdState.text.toString(),
-                            passHash = passHashState.text.toString(),
-                            igneous = igneousState.text.toString().ifEmpty { null },
-                        )
-                        if (parsed == null || !parsed.isValid) {
-                            errorResId = R.string.cookie_invalid
-                        } else {
-                            onConfirm(
-                                parsed.memberId!!,
-                                parsed.passHash!!,
-                                parsed.igneous,
-                            )
-                        }
-                    },
-                ),
-            )
         }
     }
 }

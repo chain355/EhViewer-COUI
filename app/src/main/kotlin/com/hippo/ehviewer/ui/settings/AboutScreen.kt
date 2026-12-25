@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -118,22 +119,27 @@ fun AnimatedVisibilityScope.AboutScreen(navigator: DestinationsNavigator) = Scre
                         summary = stringResource(id = R.string.settings_about_declaration_summary),
                         onClick = ::showDisclaimer,
                     )
+                    Divider()
                     HtmlPreference(
                         title = stringResource(id = R.string.settings_about_author),
                         summary = author(),
                     )
+                    Divider()
                     UrlPreference(
                         title = stringResource(id = R.string.settings_about_latest_release),
                         url = RELEASE_URL,
                     )
+                    Divider()
                     UrlPreference(
                         title = stringResource(id = R.string.settings_about_source),
                         url = REPO_URL,
                     )
+                    Divider()
                     ArrowPreference(
                         title = stringResource(id = R.string.license),
                         onClick = { navigate(LicenseScreenDestination) },
                     )
+                    Divider()
                     Preference(
                         title = stringResource(id = R.string.settings_about_version),
                         summary = versionCode(),

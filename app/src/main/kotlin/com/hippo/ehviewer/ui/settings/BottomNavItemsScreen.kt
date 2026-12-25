@@ -1,6 +1,7 @@
 package com.hippo.ehviewer.ui.settings
 
 import com.itos.coui.layout.Group
+import com.itos.coui.layout.Divider
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -138,6 +139,7 @@ fun AnimatedVisibilityScope.BottomNavItemsScreen(navigator: DestinationsNavigato
         ) {
             Group{
                 config.order.forEachIndexed { index, item ->
+                    if (index > 0) Divider()
                     val isDragging = draggingIndex == index
                     NavItemConfigRow(
                         item = item,

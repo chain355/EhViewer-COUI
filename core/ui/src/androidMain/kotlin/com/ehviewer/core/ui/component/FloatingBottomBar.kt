@@ -73,15 +73,21 @@ fun IosLiquidGlassNavigationBarWithUiIcons(
         val safeSelectedIndex = selectedIndex.coerceIn(0, items.lastIndex)
         val dark = COUITheme.colorScheme.backgroundWithCard.luminance() < 0.5f
         val base = if (dark) Color.White else Color.Black
-        // 原生 NavigationBar 内部会为左右附件预留各 68dp（共 136dp），本应用没有左右附件；
-        // 在完全不修改 COUI 胶囊样式/内部间距的前提下，把宿主量测宽度增加 136dp 并居中裁回屏幕，
-        // 让胶囊实际获得「屏幕宽 - 32dp」的宽度，六个按钮不再拥挤。
+        // 原生 NavigationBar 固定为左右附件各预留 68dp（共 136dp），外层还有 16dp 水平边距（共 32dp）。
+        // 不改 COUI 胶囊样式/内部间距：按原生公式（24 + 70*n + 8*(n-1)）算出该数量按钮的理想宽度，
+        // 再以「理想宽度 / 可用宽度（屏幕宽 - 32dp）」中的较小值作为胶囊宽度；宿主量测宽度补回
+        // 原生固定占用（136dp + 32dp），避免把胶囊宽度写死成整屏宽，按钮少时自动收窄。
         BoxWithConstraints(
             modifier = modifier,
             contentAlignment = Alignment.BottomCenter,
         ) {
+            val nativeAccessoryReserve = 136.dp
+            val nativeHorizontalMargin = 32.dp
+            val idealMenuWidth = 24.dp + 70.dp * items.size + 8.dp * (items.size - 1)
+            val availableMenuWidth = (maxWidth - nativeHorizontalMargin).coerceAtLeast(0.dp)
+            val targetMenuWidth = minOf(availableMenuWidth, idealMenuWidth)
             val nativeModifier = if (maxWidth.value.isFinite()) {
-                Modifier.requiredWidth(maxWidth + 136.dp)
+                Modifier.requiredWidth(targetMenuWidth + nativeHorizontalMargin + nativeAccessoryReserve)
             } else {
                 Modifier
             }

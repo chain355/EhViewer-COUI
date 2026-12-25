@@ -145,6 +145,7 @@ import com.hippo.ehviewer.ui.main.GalleryCommentCard
 import com.hippo.ehviewer.ui.main.GalleryDetailErrorTip
 import com.hippo.ehviewer.ui.main.GalleryDetailHeaderCard
 import com.hippo.ehviewer.ui.main.GalleryTags
+import com.hippo.ehviewer.ui.main.TagMenuAction
 import com.hippo.ehviewer.ui.main.TorrentList
 import com.hippo.ehviewer.ui.modifyFavorites
 import com.hippo.ehviewer.ui.navToReader
@@ -153,7 +154,6 @@ import com.hippo.ehviewer.ui.startDownload
 import com.hippo.ehviewer.ui.tools.DialogState
 import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
 import com.hippo.ehviewer.ui.tools.awaitResult
-import com.hippo.ehviewer.ui.tools.awaitSelectAction
 import com.hippo.ehviewer.ui.tools.awaitSelectItem
 import com.hippo.ehviewer.ui.tools.dialog
 import com.hippo.ehviewer.ui.tools.foldToLoadResult
@@ -706,13 +706,15 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
                     ellipsis = true,
                 )
             }
-            TextButton(
-                text = commentText,
+            Button(
                 onClick = ::navigateToCommentScreen,
+                colors = ButtonDefaults.buttonColors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = dimensionResource(id = com.hippo.ehviewer.R.dimen.strip_item_padding_v)),
-            )
+            ) {
+                Text(text = commentText)
+            }
         }
     }
     suspend fun showNewerVersionDialog() {
@@ -986,40 +988,34 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
         GalleryTags(
             tagGroups = tags,
             onTagClick = ::search,
-            onTagLongClick = { tag, translation, vote ->
+            tagMenuActions = { tag, translation, vote ->
                 val rawValue = tag.substringAfter(':')
-                launchIO {
-                    awaitSelectAction {
-                        onSelect(ctx.getString(R.string.search_bar_hint, tag)) {
-                            withUIContext { search(tag) }
-                        }
-                        onSelect(copy) {
-                            addTextToClipboard(tag)
-                        }
-                        if (rawValue != translation) {
-                            onSelect(copyTrans) {
-                                addTextToClipboard(translation)
+                buildList {
+                    add(TagMenuAction(ctx.getString(R.string.search_bar_hint, tag)) { search(tag) })
+                    add(TagMenuAction(copy) { addTextToClipboard(tag) })
+                    if (rawValue != translation) {
+                        add(TagMenuAction(copyTrans) { addTextToClipboard(translation) })
+                    }
+                    add(TagMenuAction(showDefine) { openBrowser(EhUrl.getTagDefinitionUrl(rawValue)) })
+                    add(
+                        TagMenuAction(addFilter) {
+                            launchIO {
+                                awaitConfirmationOrCancel { Text(text = stringResource(R.string.filter_the_tag, tag)) }
+                                Filter(FilterMode.TAG, tag).remember()
+                                snackbar(filterAdded)
                             }
-                        }
-                        onSelect(showDefine) {
-                            openBrowser(EhUrl.getTagDefinitionUrl(rawValue))
-                        }
-                        onSelect(addFilter) {
-                            awaitConfirmationOrCancel { Text(text = stringResource(R.string.filter_the_tag, tag)) }
-                            Filter(FilterMode.TAG, tag).remember()
-                            snackbar(filterAdded)
-                        }
-                        if (galleryDetail.apiUid >= 0) {
-                            when (vote) {
-                                VoteStatus.None -> {
-                                    onSelect(upTag) { galleryDetail.voteTag(tag, 1) }
-                                    onSelect(downTag) { galleryDetail.voteTag(tag, -1) }
-                                }
-                                VoteStatus.Up -> onSelect(withDraw) { galleryDetail.voteTag(tag, -1) }
-                                VoteStatus.Down -> onSelect(withDraw) { galleryDetail.voteTag(tag, 1) }
+                        },
+                    )
+                    if (galleryDetail.apiUid >= 0) {
+                        when (vote) {
+                            VoteStatus.None -> {
+                                add(TagMenuAction(upTag) { launchIO { galleryDetail.voteTag(tag, 1) } })
+                                add(TagMenuAction(downTag) { launchIO { galleryDetail.voteTag(tag, -1) } })
                             }
+                            VoteStatus.Up -> add(TagMenuAction(withDraw) { launchIO { galleryDetail.voteTag(tag, -1) } })
+                            VoteStatus.Down -> add(TagMenuAction(withDraw) { launchIO { galleryDetail.voteTag(tag, 1) } })
                         }
-                    }()
+                    }
                 }
             },
         )

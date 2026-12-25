@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import io.github.suqi8.coui.kmp.basic.*
 import io.github.suqi8.coui.kmp.menu.DropdownArrowEndAction
 import io.github.suqi8.coui.kmp.menu.DropdownMenuArrowEndAction
+import io.github.suqi8.coui.kmp.menu.DropdownValueText
 import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
@@ -159,11 +160,15 @@ private fun DropdownPreferenceImpl(
     var expanded by remember { mutableStateOf(false) }
     val anchor = rememberCouiMenuAnchor()
     Box(modifier) {
+        val current = if (showValue) items.getOrNull(selectedIndex) else null
         BasicComponent(
             modifier = Modifier.couiMenuAnchor(anchor),
-            title = title, titleColor = titleColor, summary = summary ?: if (showValue) items.getOrNull(selectedIndex) else null,
+            title = title, titleColor = titleColor, summary = summary,
             summaryColor = summaryColor, startAction = startAction, insideMargin = insideMargin, enabled = enabled,
-            endActions = { DropdownMenuArrowEndAction(actionColor = COUITheme.colorScheme.labelTertiary) },
+            endActions = {
+                if (!current.isNullOrEmpty()) DropdownValueText(current)
+                DropdownMenuArrowEndAction(actionColor = COUITheme.colorScheme.labelTertiary)
+            },
             onClick = { if (enabled) { anchor.open { expanded = true; onExpandedChange?.invoke(true) } } },
         )
         // 原生 COUI 菜单：模糊材质由根部 ProvideCouiMenuBackdrop 的窗口采样源提供。
