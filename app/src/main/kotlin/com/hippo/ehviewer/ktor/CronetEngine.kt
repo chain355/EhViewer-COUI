@@ -168,9 +168,14 @@ class CronetEngine(override val config: CronetConfig) : HttpClientEngineBase("Cr
 
         val request = client.newUrlRequestBuilder(data.url.toString(), executor, callback).apply {
             setHttpMethod(data.method.value)
-            data.headers.flattenForEach { key, value -> addHeader(key, value) }
-            data.body.contentType?.let { addHeader(HttpHeaders.ContentType, it.toString()) }
-            data.body.contentLength?.let { addHeader(HttpHeaders.ContentLength, it.toString()) }
+            data.headers.flattenForEach { key, value ->
+                if (!key.equals(HttpHeaders.ContentLength, ignoreCase = true)) addHeader(key, value)
+            }
+            // Content-Length 交给 UploadDataProvider.getLength() 自动生成；手动再 addHeader 会与
+            // Cronet 内部长度校验冲突，表现为 “Exception received from UploadDataProvider”。
+            if (data.headers[HttpHeaders.ContentType] == null) {
+                data.body.contentType?.let { addHeader(HttpHeaders.ContentType, it.toString()) }
+            }
             data.body.toUploadDataProvider()?.let { setUploadDataProvider(it, executor) }
         }.build()
 
@@ -233,21 +238,25 @@ private fun UrlResponseInfo.toHttpResponseData(
 
 private fun OutgoingContent.toUploadDataProvider() = when (this) {
     is OutgoingContent.NoContent -> null
-    is OutgoingContent.ByteArrayContent -> object : UploadDataProvider() {
-        val buffer = ByteBuffer.wrap(bytes()).slice()
-        private val length = buffer.limit()
-        override fun getLength() = length.toLong()
-        override fun read(uploadDataSink: UploadDataSink, byteBuffer: ByteBuffer) {
-            // The sink buffer owned by Cronet is small (16 KiB), so a single put would overflow
-            // for larger bodies. Copy at most what both sides can still take.
-            val size = minOf(byteBuffer.remaining(), buffer.remaining())
-            byteBuffer.put(buffer.duplicate().apply { limit(position() + size) })
-            buffer.position(buffer.position() + size)
-            uploadDataSink.onReadSucceeded(buffer.remaining() == 0)
-        }
-        override fun rewind(uploadDataSink: UploadDataSink) {
-            buffer.position(0)
-            uploadDataSink.onRewindSucceeded()
+    is OutgoingContent.ByteArrayContent -> bytes().let { body ->
+        object : UploadDataProvider() {
+            private var offset = 0
+            override fun getLength() = body.size.toLong()
+            override fun read(uploadDataSink: UploadDataSink, byteBuffer: ByteBuffer) {
+                if (offset >= body.size) {
+                    uploadDataSink.onReadSucceeded(true)
+                    return
+                }
+                // The sink buffer owned by Cronet is small (16 KiB), so copy at most what both sides can take.
+                val size = minOf(byteBuffer.remaining(), body.size - offset)
+                byteBuffer.put(body, offset, size)
+                offset += size
+                uploadDataSink.onReadSucceeded(offset >= body.size)
+            }
+            override fun rewind(uploadDataSink: UploadDataSink) {
+                offset = 0
+                uploadDataSink.onRewindSucceeded()
+            }
         }
     }
     else -> error("UnsupportedContentType $this")

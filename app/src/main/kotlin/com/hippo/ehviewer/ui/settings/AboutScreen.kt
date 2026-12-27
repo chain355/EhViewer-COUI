@@ -1,7 +1,5 @@
 package com.hippo.ehviewer.ui.settings
 
-import com.itos.coui.layout.Group
-import com.itos.coui.layout.Divider
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -24,6 +22,7 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.readableWidth
@@ -34,20 +33,28 @@ import com.hippo.ehviewer.ui.destinations.LicenseScreenDestination
 import com.hippo.ehviewer.ui.main.NavigationIcon
 import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
 import com.hippo.ehviewer.util.AppConfig
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Group
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import moe.tarsin.navigate
-import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
-import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Contacts
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.icon.extended.Link
+import io.github.suqi8.coui.kmp.icon.extended.Notes
+import io.github.suqi8.coui.kmp.icon.extended.Update
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import com.itos.coui.layout.CouiPageDefaults
+import moe.tarsin.navigate
 
 private const val REPO_URL = "https://github.com/${BuildConfig.REPO_NAME}"
 private const val RELEASE_URL = "$REPO_URL/releases"
@@ -119,32 +126,38 @@ fun AnimatedVisibilityScope.AboutScreen(navigator: DestinationsNavigator) = Scre
                 Group(title = stringResource(id = R.string.settings_about)){
                     Preference(
                         title = stringResource(id = R.string.settings_about_disclaimer),
+                        icon = UiIcon.Symbol(COUIIcons.Info),
                         summary = stringResource(id = R.string.settings_about_declaration_summary),
                         onClick = ::showDisclaimer,
                     )
                     Divider()
                     HtmlPreference(
                         title = stringResource(id = R.string.settings_about_author),
+                        icon = UiIcon.Symbol(COUIIcons.Contacts),
                         summary = author(),
                     )
                     Divider()
                     UrlPreference(
                         title = stringResource(id = R.string.settings_about_latest_release),
+                        icon = UiIcon.Symbol(COUIIcons.Update),
                         url = RELEASE_URL,
                     )
                     Divider()
                     UrlPreference(
                         title = stringResource(id = R.string.settings_about_source),
+                        icon = UiIcon.Symbol(COUIIcons.Link),
                         url = REPO_URL,
                     )
                     Divider()
                     ArrowPreference(
                         title = stringResource(id = R.string.license),
+                        startAction = { SettingIcon(UiIcon.Symbol(COUIIcons.Notes)) },
                         onClick = { navigate(LicenseScreenDestination) },
                     )
                     Divider()
                     Preference(
                         title = stringResource(id = R.string.settings_about_version),
+                        icon = UiIcon.Symbol(COUIIcons.Info),
                         summary = versionCode(),
                     )
                 }

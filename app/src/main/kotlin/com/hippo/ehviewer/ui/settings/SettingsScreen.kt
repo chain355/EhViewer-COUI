@@ -1,7 +1,5 @@
 package com.hippo.ehviewer.ui.settings
 
-import com.itos.coui.layout.Group
-import com.itos.coui.layout.Divider
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
 import com.ehviewer.core.ui.component.UiIcon
-import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.icons.EhIcons
@@ -42,31 +39,36 @@ import com.hippo.ehviewer.ui.Screen
 import com.hippo.ehviewer.ui.destinations.AboutScreenDestination
 import com.hippo.ehviewer.ui.destinations.AdvancedScreenDestination
 import com.hippo.ehviewer.ui.destinations.BottomNavItemsScreenDestination
+import com.hippo.ehviewer.ui.destinations.DataManagementScreenDestination
 import com.hippo.ehviewer.ui.destinations.DownloadScreenDestination
 import com.hippo.ehviewer.ui.destinations.EhScreenDestination
 import com.hippo.ehviewer.ui.destinations.PrivacyScreenDestination
 import com.hippo.ehviewer.ui.direction
 import com.hippo.ehviewer.ui.main.NavigationIcon
 import com.hippo.ehviewer.ui.titleRes
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Group
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
-import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.GridView
+import io.github.suqi8.coui.kmp.icon.extended.HorizontalSplit
 import io.github.suqi8.coui.kmp.icon.extended.Info
 import io.github.suqi8.coui.kmp.icon.extended.Lock
-import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.Sidebar
 import io.github.suqi8.coui.kmp.icon.extended.Tune
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import com.itos.coui.layout.CouiPageDefaults
 
 @Destination<RootGraph>
 @Composable
@@ -146,21 +148,27 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                     )
                     Divider()
                     PreferenceHeader(
-                        icon = UiIcon.Symbol(COUIIcons.More),
+                        icon = UiIcon.Symbol(COUIIcons.Sidebar),
                         title = R.string.desktop_nav_items_title,
                         childRoute = BottomNavItemsScreenDestination,
                         navigator = navigator,
                     )
-                }
-                DataManagementSection()
-                // 大屏导航栏样式：平板/横屏下可在侧边栏与悬浮底栏间切换，Auto 按窗口尺寸判定
-                Group{
+                    Divider()
+                    PreferenceHeader(
+                        icon = UiIcon.Symbol(COUIIcons.GridView),
+                        title = R.string.settings_data_management,
+                        childRoute = DataManagementScreenDestination,
+                        navigator = navigator,
+                    )
+                    Divider()
+                    // 大屏导航栏样式：平板/横屏下可在侧边栏与悬浮底栏间切换，Auto 按窗口尺寸判定
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.desktop_nav_bar_style),
                         summary = stringResource(id = R.string.desktop_nav_bar_style_summary),
                         entry = com.hippo.ehviewer.R.array.nav_bar_style_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.nav_bar_style_entry_values,
                         state = Settings.navBarStyle.asMutableState(),
+                        icon = UiIcon.Symbol(COUIIcons.HorizontalSplit),
                     )
                 }
                 // 底栏未显示的页面在此保留入口，避免自定义底栏后页面不可达
@@ -175,13 +183,7 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                             if (index > 0) Divider()
                             ArrowPreference(
                                 title = stringResource(id = item.titleRes),
-                                startAction = {
-                                    UiIconRenderer(
-                                        icon = item.icon(),
-                                        contentDescription = null,
-                                        tint = COUITheme.colorScheme.primary,
-                                    )
-                                },
+                                startAction = { SettingIcon(item.icon()) },
                                 onClick = { navigator.navigate(item.direction) },
                             )
                         }

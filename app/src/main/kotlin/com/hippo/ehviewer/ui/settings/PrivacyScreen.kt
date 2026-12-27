@@ -1,7 +1,5 @@
 package com.hippo.ehviewer.ui.settings
 
-import com.itos.coui.layout.Group
-import com.itos.coui.layout.Divider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
@@ -22,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.readableWidth
@@ -33,18 +32,25 @@ import com.hippo.ehviewer.ui.Screen
 import com.hippo.ehviewer.ui.isAuthenticationSupported
 import com.hippo.ehviewer.ui.main.NavigationIcon
 import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Group
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import moe.tarsin.snackbar
-import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
-import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Lock
+import io.github.suqi8.coui.kmp.icon.extended.ScreenCapture
+import io.github.suqi8.coui.kmp.icon.extended.Timer
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import com.itos.coui.layout.CouiPageDefaults
+import moe.tarsin.snackbar
 
 @Destination<RootGraph>
 @Composable
@@ -90,6 +96,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     val security = Settings.security.asMutableState()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_privacy_require_unlock),
+                        icon = UiIcon.Symbol(COUIIcons.Lock),
                         state = security,
                         enabled = authenticationSupported,
                     )
@@ -104,6 +111,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                         IntSliderPreference(
                             maxValue = 30,
                             title = stringResource(id = R.string.settings_privacy_require_unlock_delay),
+                            icon = UiIcon.Symbol(COUIIcons.Timer),
                             summary = summary,
                             state = securityDelay,
                             enabled = authenticationSupported,
@@ -112,6 +120,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_privacy_secure),
+                        icon = UiIcon.Symbol(COUIIcons.ScreenCapture),
                         summary = stringResource(id = R.string.settings_privacy_secure_summary),
                         state = Settings.enabledSecurity.asMutableState(),
                     )
@@ -121,6 +130,7 @@ fun AnimatedVisibilityScope.PrivacyScreen(navigator: DestinationsNavigator) = Sc
                     val searchHistoryCleared = stringResource(id = R.string.search_history_cleared)
                     Preference(
                         title = stringResource(id = R.string.clear_search_history),
+                        icon = UiIcon.Symbol(COUIIcons.Delete),
                         summary = stringResource(id = R.string.clear_search_history_summary),
                     ) {
                         launch {

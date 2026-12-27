@@ -1,7 +1,5 @@
 package com.hippo.ehviewer.ui.settings
 
-import com.itos.coui.layout.Group
-import com.itos.coui.layout.Divider
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -48,6 +46,7 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.readableWidth
@@ -82,9 +81,33 @@ import com.hippo.ehviewer.util.AppConfig
 import com.hippo.ehviewer.util.displayPath
 import com.hippo.ehviewer.util.displayString
 import com.hippo.ehviewer.util.requestPermission
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Group
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.File
+import io.github.suqi8.coui.kmp.icon.extended.Folder
+import io.github.suqi8.coui.kmp.icon.extended.Image
+import io.github.suqi8.coui.kmp.icon.extended.Import
+import io.github.suqi8.coui.kmp.icon.extended.Layers
+import io.github.suqi8.coui.kmp.icon.extended.Notes
+import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.Scan
+import io.github.suqi8.coui.kmp.icon.extended.Stopwatch
+import io.github.suqi8.coui.kmp.icon.extended.Timer
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.fetchAndIncrement
 import moe.tarsin.coroutines.runSuspendCatching
@@ -92,16 +115,6 @@ import moe.tarsin.snackbar
 import moe.tarsin.string
 import okio.Path
 import okio.Path.Companion.toOkioPath
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
-import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
-import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.basic.SmallTitle
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TopAppBar
-import io.github.suqi8.coui.kmp.preference.ArrowPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import com.itos.coui.layout.CouiPageDefaults
 
 private const val URI_FLAGS = FLAG_GRANT_READ_URI_PERMISSION or FLAG_GRANT_WRITE_URI_PERMISSION
 
@@ -173,6 +186,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                 Group(title = stringResource(id = R.string.settings_download_download_location)){
                     ArrowPreference(
                         title = stringResource(id = R.string.settings_download_download_location),
+                        startAction = { SettingIcon(UiIcon.Symbol(COUIIcons.Folder)) },
                         summary = downloadLocationState.toUri().displayPath,
                         onClick = {
                             launchIO {
@@ -227,6 +241,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_media_scan),
+                        icon = UiIcon.Symbol(COUIIcons.Scan),
                         summary = if (mediaScan.value) stringResource(id = R.string.settings_download_media_scan_summary_on) else stringResource(id = R.string.settings_download_media_scan_summary_off),
                         state = mediaScan,
                     )
@@ -236,6 +251,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     val multiThreadDownload = Settings.multiThreadDownload.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_download_concurrency),
+                        icon = UiIcon.Symbol(COUIIcons.Layers),
                         summary = stringResource(id = R.string.settings_download_concurrency_summary, multiThreadDownload.value),
                         entry = com.hippo.ehviewer.R.array.multi_thread_download_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.multi_thread_download_entry_values,
@@ -245,6 +261,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     val downloadDelay = Settings.downloadDelay.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_download_download_delay),
+                        icon = UiIcon.Symbol(COUIIcons.Timer),
                         summary = stringResource(id = R.string.settings_download_download_delay_summary, downloadDelay.value),
                         entry = com.hippo.ehviewer.R.array.download_delay_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.download_delay_entry_values,
@@ -255,6 +272,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                         maxValue = 10,
                         minValue = MIN_SPEED_LEVEL,
                         title = stringResource(id = R.string.settings_download_timeout_speed),
+                        icon = UiIcon.Symbol(COUIIcons.Stopwatch),
                         state = Settings.timeoutSpeed.asMutableState(),
                         display = ::speedLevelToSpeed,
                     )
@@ -262,6 +280,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     val preloadImage = Settings.preloadImage.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_download_preload_image),
+                        icon = UiIcon.Symbol(COUIIcons.Image),
                         summary = stringResource(id = R.string.settings_download_preload_image_summary, preloadImage.value),
                         entry = com.hippo.ehviewer.R.array.preload_image_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.preload_image_entry_values,
@@ -272,23 +291,27 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                 Group(title = stringResource(id = R.string.settings_download_download_origin_image)){
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_download_origin_image),
+                        icon = UiIcon.Symbol(COUIIcons.File),
                         summary = stringResource(id = R.string.settings_download_download_origin_image_summary),
                         state = Settings.downloadOriginImage.asMutableState(),
                     )
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_save_as_cbz),
+                        icon = UiIcon.Symbol(COUIIcons.Folder),
                         state = Settings.saveAsCbz.asMutableState(),
                     )
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_download_archive_metadata),
+                        icon = UiIcon.Symbol(COUIIcons.Notes),
                         summary = stringResource(id = R.string.settings_download_archive_metadata_summary),
                         state = Settings.archiveMetadata.asMutableState(),
                     )
                     Divider()
                     WorkPreference(
                         title = stringResource(id = R.string.settings_download_reload_metadata),
+                        icon = UiIcon.Symbol(COUIIcons.Refresh),
                         summary = stringResource(id = R.string.settings_download_reload_metadata_summary),
                     ) {
                         fun DownloadInfo.isStable(): Boolean {
@@ -317,6 +340,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     val restoreFailed = stringResource(id = R.string.settings_download_restore_failed)
                     WorkPreference(
                         title = stringResource(id = R.string.settings_download_restore_download_items),
+                        icon = UiIcon.Symbol(COUIIcons.Import),
                         summary = stringResource(id = R.string.settings_download_restore_download_items_summary),
                     ) {
                         // getRestoreItem 在 parMapNotNull 中并发执行，计数器必须原子
@@ -375,6 +399,7 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                     Divider()
                     WorkPreference(
                         title = stringResource(id = R.string.settings_download_clean_redundancy),
+                        icon = UiIcon.Symbol(COUIIcons.Delete),
                         summary = stringResource(id = R.string.settings_download_clean_redundancy_summary),
                     ) {
                         fun isRedundant(file: Path): Boolean {

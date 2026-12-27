@@ -1,10 +1,5 @@
 package com.hippo.ehviewer.ui.settings
 
-import com.itos.coui.layout.Group
-import com.itos.coui.layout.Divider
-import io.github.suqi8.coui.kmp.basic.DropdownEntry
-import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.menu.OverlayDropdownMenu
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
@@ -34,6 +29,7 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
 import com.ehviewer.core.ui.component.BlurredBar
 import com.ehviewer.core.ui.component.CouiIcon
+import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.AdaptiveBreakpoints
@@ -54,26 +50,53 @@ import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
 import com.hippo.ehviewer.ui.tools.awaitSelectItem
 import com.hippo.ehviewer.ui.tools.awaitSelectTime
 import com.hippo.ehviewer.util.copyTextToClipboard
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Group
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import kotlinx.datetime.LocalTime
-import moe.tarsin.navigate
-import moe.tarsin.snackbar
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
-import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextField
 import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
 import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Alarm
+import io.github.suqi8.coui.kmp.icon.extended.Background
+import io.github.suqi8.coui.kmp.icon.extended.Contacts
 import io.github.suqi8.coui.kmp.icon.extended.Copy
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Filter
+import io.github.suqi8.coui.kmp.icon.extended.GridView
+import io.github.suqi8.coui.kmp.icon.extended.Hide
+import io.github.suqi8.coui.kmp.icon.extended.Home
+import io.github.suqi8.coui.kmp.icon.extended.HorizontalSplit
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.icon.extended.Link
+import io.github.suqi8.coui.kmp.icon.extended.ListView
+import io.github.suqi8.coui.kmp.icon.extended.Messages
+import io.github.suqi8.coui.kmp.icon.extended.Notes
+import io.github.suqi8.coui.kmp.icon.extended.Ok
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.icon.extended.Store
+import io.github.suqi8.coui.kmp.icon.extended.Theme
+import io.github.suqi8.coui.kmp.icon.extended.ThemeFill
+import io.github.suqi8.coui.kmp.icon.extended.Timer
+import io.github.suqi8.coui.kmp.icon.extended.Translate
+import io.github.suqi8.coui.kmp.icon.extended.VerticalSplit
+import io.github.suqi8.coui.kmp.menu.OverlayDropdownMenu
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import com.itos.coui.layout.CouiPageDefaults
+import kotlinx.datetime.LocalTime
+import moe.tarsin.navigate
+import moe.tarsin.snackbar
 
 @Destination<RootGraph>
 @Composable
@@ -120,6 +143,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     Group(title = stringResource(id = R.string.account_name)){
                         Preference(
                             title = stringResource(id = R.string.account_name),
+                            icon = UiIcon.Symbol(COUIIcons.Contacts),
                             summary = displayName,
                         ) {
                             launch {
@@ -160,6 +184,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         val gallerySite = Settings.gallerySite.asMutableState()
                         SimpleMenuPreferenceInt(
                             title = stringResource(id = R.string.settings_eh_gallery_site),
+                            icon = UiIcon.Symbol(COUIIcons.Store),
                             entry = com.hippo.ehviewer.R.array.gallery_site_entries,
                             entryValueRes = com.hippo.ehviewer.R.array.gallery_site_entry_values,
                             state = gallerySite,
@@ -167,11 +192,13 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         Divider()
                         Preference(
                             title = stringResource(id = R.string.settings_u_config),
+                            icon = UiIcon.Symbol(COUIIcons.Settings),
                             summary = stringResource(id = R.string.settings_u_config_summary),
                         ) { navigate(UConfigScreenDestination) }
                         Divider()
                         Preference(
                             title = stringResource(id = R.string.settings_my_tags),
+                            icon = UiIcon.Symbol(COUIIcons.Notes),
                             summary = stringResource(id = R.string.settings_my_tags_summary),
                         ) { navigate(MyTagsScreenDestination) }
                     }
@@ -207,11 +234,13 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                             ),
                         ),
                         title = stringResource(id = R.string.default_favorites_collection),
+                        startAction = { SettingIcon(UiIcon.Symbol(COUIIcons.Favorites)) },
                         summary = summary,
                     )
                     Divider()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_eh_launch_page),
+                        icon = UiIcon.Symbol(COUIIcons.Home),
                         entry = com.hippo.ehviewer.R.array.launch_page_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.launch_page_entry_values,
                         state = Settings.launchPage.asMutableState(),
@@ -220,6 +249,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     val listMode = Settings.listMode.asMutableState()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_eh_list_mode),
+                        icon = UiIcon.Symbol(COUIIcons.ListView),
                         entry = com.hippo.ehviewer.R.array.list_mode_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.list_mode_entry_values,
                         state = listMode,
@@ -231,11 +261,13 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                             minValue = 20,
                             step = 7,
                             title = stringResource(id = R.string.list_tile_thumb_size),
+                            icon = UiIcon.Symbol(COUIIcons.GridView),
                             state = Settings.listThumbSize.asMutableState(),
                         )
                         Divider()
                         SimpleMenuPreferenceInt(
                             title = stringResource(id = R.string.settings_eh_detail_size),
+                            icon = UiIcon.Symbol(COUIIcons.ListView),
                             summary = stringResource(id = R.string.settings_eh_detail_size_summary),
                             entry = com.hippo.ehviewer.R.array.detail_size_entries,
                             entryValueRes = com.hippo.ehviewer.R.array.detail_size_entry_values,
@@ -247,6 +279,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         maxValue = AdaptiveBreakpoints.THUMB_COLUMNS_MAX,
                         minValue = 1,
                         title = stringResource(id = R.string.settings_eh_thumb_columns),
+                        icon = UiIcon.Symbol(COUIIcons.GridView),
                         state = Settings.thumbColumns.asMutableState(),
                     )
                     Divider()
@@ -254,12 +287,14 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         maxValue = AdaptiveBreakpoints.THUMB_COLUMNS_MAX,
                         minValue = 0,
                         title = stringResource(id = R.string.settings_eh_thumb_columns_land),
+                        icon = UiIcon.Symbol(COUIIcons.HorizontalSplit),
                         summary = stringResource(id = R.string.settings_eh_thumb_columns_land_summary),
                         state = Settings.thumbColumnsLand.asMutableState(),
                     )
                     Divider()
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_eh_detail_layout),
+                        icon = UiIcon.Symbol(COUIIcons.VerticalSplit),
                         entry = com.hippo.ehviewer.R.array.gallery_detail_layout_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.gallery_detail_layout_entry_values,
                         state = Settings.galleryDetailLayout.asMutableState(),
@@ -267,18 +302,21 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_gallery_pages),
+                        icon = UiIcon.Symbol(COUIIcons.GridView),
                         summary = stringResource(id = R.string.settings_eh_show_gallery_pages_summary),
                         state = Settings.showGalleryPages.asMutableState(),
                     )
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_reading_progress),
+                        icon = UiIcon.Symbol(COUIIcons.Timer),
                         summary = stringResource(id = R.string.settings_eh_show_reading_progress_summary),
                         state = Settings.showReadingProgress.asMutableState(),
                     )
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_vote_status),
+                        icon = UiIcon.Symbol(COUIIcons.Ok),
                         state = Settings.showVoteStatus.asMutableState(),
                     )
                 }
@@ -286,6 +324,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                 Group(title = stringResource(id = R.string.dark_theme)){
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.dark_theme),
+                        icon = UiIcon.Symbol(COUIIcons.Theme),
                         entry = com.hippo.ehviewer.R.array.night_mode_entries,
                         entryValueRes = com.hippo.ehviewer.R.array.night_mode_values,
                         state = Settings.theme.asMutableState(),
@@ -293,11 +332,13 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.black_dark_theme),
+                        icon = UiIcon.Symbol(COUIIcons.ThemeFill),
                         state = Settings.blackDarkTheme.asMutableState(),
                     )
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.harmonize_category_color),
+                        icon = UiIcon.Symbol(COUIIcons.Background),
                         state = Settings.harmonizeCategoryColor.asMutableState(),
                     )
                 }
@@ -306,6 +347,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     val showComments = Settings.showComments.asMutableState()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_show_gallery_comments),
+                        icon = UiIcon.Symbol(COUIIcons.Messages),
                         summary = stringResource(id = R.string.settings_eh_show_gallery_comments_summary),
                         state = showComments,
                     )
@@ -315,6 +357,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                             maxValue = 100,
                             minValue = -101,
                             title = stringResource(id = R.string.settings_eh_show_gallery_comment_threshold),
+                            icon = UiIcon.Symbol(COUIIcons.Filter),
                             summary = stringResource(id = R.string.settings_eh_show_gallery_comment_threshold_summary),
                             state = Settings.commentThreshold.asMutableState(),
                             continuous = true,
@@ -324,6 +367,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         Divider()
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_show_jpn_title),
+                            icon = UiIcon.Symbol(COUIIcons.Translate),
                             summary = stringResource(id = R.string.settings_eh_show_jpn_title_summary),
                             state = Settings.showJpnTitle.asMutableState(),
                         )
@@ -331,12 +375,13 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         val reqNews = Settings.requestNews.asMutableState()
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_request_news),
+                            icon = UiIcon.Symbol(COUIIcons.Alarm),
                             state = reqNews,
                         )
                         if (reqNews.value) {
                             Divider()
                             val pickerTitle = stringResource(id = R.string.settings_eh_request_news_timepicker)
-                            Preference(title = pickerTitle) {
+                            Preference(title = pickerTitle, icon = UiIcon.Symbol(COUIIcons.Timer)) {
                                 launch {
                                     val time = LocalTime.fromSecondOfDay(Settings.requestNewsTime)
                                     val (hour, minute) = awaitSelectTime(pickerTitle, time.hour, time.minute)
@@ -347,6 +392,7 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                         Divider()
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_hide_hv_events),
+                            icon = UiIcon.Symbol(COUIIcons.Hide),
                             state = Settings.hideHvEvents.asMutableState(),
                         )
                     }
@@ -356,23 +402,27 @@ fun AnimatedVisibilityScope.EhScreen(navigator: DestinationsNavigator) = Screen(
                     if (EhTagDatabase.translatable) {
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_eh_show_tag_translations),
+                            icon = UiIcon.Symbol(COUIIcons.Translate),
                             summary = stringResource(id = R.string.settings_eh_show_tag_translations_summary),
                             state = Settings.showTagTranslations.asMutableState(),
                         )
                         Divider()
                         UrlPreference(
                             title = stringResource(id = R.string.settings_eh_tag_translations_source),
+                            icon = UiIcon.Symbol(COUIIcons.Link),
                             url = stringResource(id = R.string.settings_eh_tag_translations_source_url),
                         )
                         Divider()
                     }
                     Preference(
                         title = stringResource(id = R.string.settings_eh_filter),
+                        icon = UiIcon.Symbol(COUIIcons.Filter),
                         summary = stringResource(id = R.string.settings_eh_filter_summary),
                     ) { navigate(FilterScreenDestination) }
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_eh_metered_network_warning),
+                        icon = UiIcon.Symbol(COUIIcons.Info),
                         state = Settings.meteredNetworkWarning.asMutableState(),
                     )
                 }

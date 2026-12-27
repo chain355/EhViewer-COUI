@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.files.toOkioPath
 import com.ehviewer.core.i18n.R
+import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.util.logcat
 import com.ehviewer.core.util.withIOContext
 import com.hippo.ehviewer.BuildConfig
@@ -531,7 +532,7 @@ fun DataManagementSection() {
             entry = com.hippo.ehviewer.R.array.read_cache_size_entries,
             entryValueRes = com.hippo.ehviewer.R.array.read_cache_size_entry_values,
             state = Settings.readCacheSize.asMutableState(),
-            icon = { DataIcon { CouiIcons.Filled.Album } },
+            icon = UiIcon.Vector(CouiIcons.Filled.Album),
         )
         Divider()
 
@@ -627,7 +628,7 @@ private fun NextIcon() {
         imageVector = next,
         contentDescription = null,
         modifier = Modifier.size(18.dp),
-        tint = pageColors.summary,
+        tint = pageColors.title,
     )
 }
 

@@ -1,13 +1,11 @@
 package com.hippo.ehviewer.ui.settings
 
-import com.itos.coui.layout.Group
-import com.itos.coui.layout.Divider
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.os.Environment
 import android.net.Uri
+import android.os.Environment
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS
 import androidx.activity.result.PickVisualMediaRequest
@@ -33,8 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -43,6 +41,7 @@ import com.ehviewer.core.files.sendTo
 import com.ehviewer.core.files.toOkioPath
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.readableWidth
@@ -64,17 +63,42 @@ import com.hippo.ehviewer.ui.showRestartDialog
 import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
 import com.hippo.ehviewer.util.AdsPlaceholderFile
 import com.hippo.ehviewer.util.AppConfig
+import com.hippo.ehviewer.util.AppLog
 import com.hippo.ehviewer.util.CrashHandler
 import com.hippo.ehviewer.util.ReadableTime
 import com.hippo.ehviewer.util.StorageCleaner
-import com.hippo.ehviewer.util.AppLog
 import com.hippo.ehviewer.util.displayPath
 import com.hippo.ehviewer.util.getAppLanguage
 import com.hippo.ehviewer.util.getLanguages
 import com.hippo.ehviewer.util.setAppLanguage
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Group
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Blocklist
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.File
+import io.github.suqi8.coui.kmp.icon.extended.Image
+import io.github.suqi8.coui.kmp.icon.extended.Link
+import io.github.suqi8.coui.kmp.icon.extended.Photos
+import io.github.suqi8.coui.kmp.icon.extended.Play
+import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.Report
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.icon.extended.Theme
+import io.github.suqi8.coui.kmp.icon.extended.Translate
+import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -84,16 +108,6 @@ import kotlinx.coroutines.flow.merge
 import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.snackbar
 import moe.tarsin.string
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
-import io.github.suqi8.coui.kmp.basic.collapsingContentPadding
-import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.basic.SmallTitle
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TopAppBar
-import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import com.itos.coui.layout.CouiPageDefaults
 
 @Destination<RootGraph>
 @Composable
@@ -156,6 +170,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     val selectedLangIndex = languageKeys.indexOf(currentLanguage).coerceAtLeast(0)
                     OverlayDropdownPreference(
                         title = stringResource(id = R.string.settings_advanced_app_language_title),
+                        startAction = { SettingIcon(UiIcon.Symbol(COUIIcons.Translate)) },
                         items = languageValues,
                         selectedIndex = selectedLangIndex,
                         showValue = true,
@@ -170,12 +185,14 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.animate_items),
+                        icon = UiIcon.Symbol(COUIIcons.Play),
                         summary = stringResource(id = R.string.animate_items_summary),
                         state = Settings.animateItems.asMutableState(),
                     )
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.desktop_site),
+                        icon = UiIcon.Symbol(COUIIcons.Theme),
                         summary = stringResource(id = R.string.desktop_site_summary),
                         state = Settings.desktopSite.asMutableState(),
                     )
@@ -184,12 +201,14 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                 Group(title = stringResource(id = R.string.settings_advanced_save_crash_log)){
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_advanced_save_parse_error_body),
+                        icon = UiIcon.Symbol(COUIIcons.File),
                         summary = stringResource(id = R.string.settings_advanced_save_parse_error_body_summary),
                         state = Settings.saveParseErrorBody.asMutableState(),
                     )
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_advanced_save_crash_log),
+                        icon = UiIcon.Symbol(COUIIcons.Report),
                         summary = stringResource(id = R.string.settings_advanced_save_crash_log_summary),
                         state = Settings.saveCrashLog.asMutableState(),
                     )
@@ -199,12 +218,14 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     val stripAds = Settings.stripExtraneousAds.asMutableState()
                     SwitchPreference(
                         title = stringResource(id = R.string.settings_block_extraneous_ads),
+                        icon = UiIcon.Symbol(COUIIcons.Blocklist),
                         state = stripAds,
                     )
                     if (stripAds.value) {
                         Divider()
                         LauncherPreference(
                             title = stringResource(id = R.string.settings_ads_placeholder),
+                            icon = UiIcon.Symbol(COUIIcons.Image),
                             contract = ActivityResultContracts.PickVisualMedia(),
                             key = PickVisualMediaRequest(mediaType = ImageOnly),
                         ) { uri ->
@@ -223,6 +244,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                             Divider()
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_advanced_enable_cronet),
+                                icon = UiIcon.Symbol(COUIIcons.Refresh),
                                 state = enableCronet,
                             )
                         }
@@ -230,6 +252,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                             Divider()
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_advanced_enable_quic),
+                                icon = UiIcon.Symbol(COUIIcons.Link),
                                 state = Settings.enableQuic.asMutableState(),
                             )
                         }
@@ -248,6 +271,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                             maxValue = 16384,
                             step = 3,
                             title = stringResource(id = R.string.settings_advanced_hardware_bitmap_threshold),
+                            icon = UiIcon.Symbol(COUIIcons.Photos),
                             summary = stringResource(id = R.string.settings_advanced_hardware_bitmap_threshold_summary),
                             state = Settings.hardwareBitmapThreshold.asMutableState(),
                         )
@@ -255,10 +279,14 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                     Divider()
                     SwitchPreference(
                         title = stringResource(id = R.string.preload_thumb_aggressively),
+                        icon = UiIcon.Symbol(COUIIcons.Download),
                         state = Settings.preloadThumbAggressively.asMutableState(),
                     )
                     Divider()
-                    Preference(title = stringResource(id = R.string.open_by_default)) {
+                    Preference(
+                        title = stringResource(id = R.string.open_by_default),
+                        icon = UiIcon.Symbol(COUIIcons.Settings),
+                    ) {
                         openByDefaultSettings()
                     }
                 }

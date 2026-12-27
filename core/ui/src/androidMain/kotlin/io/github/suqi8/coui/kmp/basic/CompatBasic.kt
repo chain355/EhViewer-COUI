@@ -1,13 +1,13 @@
 package io.github.suqi8.coui.kmp.basic
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -15,94 +15,97 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.MutableWindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import com.itos.coui.segmentbutton.SegmentedControl
-import com.itos.coui.layout.Item as CouiItem
-import com.itos.coui.text.Text as CouiNativeText
-import com.itos.coui.text.CouiTextKind
-import com.itos.coui.theme.LocalCouiTextStyle
-import com.itos.coui.theme.LocalCouiContentColor
-import com.itos.coui.button.CouiButtonDefaults
-import com.itos.coui.textfield.UnderlinedTextField as CouiUnderlinedTextField
-import com.itos.coui.textfield.CouiTextFieldDefaults
-import com.itos.coui.textfield.CouiUnderlinedTextFieldColors
-import com.itos.coui.floatingactionbutton.CouiFabDefaults
-import androidx.compose.ui.platform.LocalLayoutDirection
-import com.itos.coui.layout.CouiPageDefaults
-import com.itos.coui.theme.CouiTheme as NativeCouiTheme
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.ui.res.stringResource
-import com.itos.coui.backdrop.CouiBackdrop
-import com.itos.coui.backdrop.ProvideCouiBackdrop
-import com.itos.coui.backdrop.rememberCouiBackdrop
-import com.itos.coui.backdrop.couiBackdrop
-import com.itos.coui.topappbar.TopAppBar as CouiTopAppBar
-import com.itos.coui.topappbar.LargeTopAppBar as CouiLargeTopAppBar
-import com.itos.coui.topappbar.CouiTopAppBarDefaults
-import com.itos.coui.topappbar.TopAppBarButton as CouiTopAppBarButton
-import com.itos.coui.topappbar.CouiTopAppBarScrollBehavior
-import com.itos.coui.search.SearchBar as CouiSearchBar
-import com.ehviewer.core.ui.component.LocalCompatCouiBackdrop
-import com.ehviewer.core.ui.component.CouiMaterialEffects
-import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.foundation.layout.MutableWindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
-import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.search.rememberCouiSearchBarState
-import com.itos.coui.floatingactionbutton.Fab as CouiFab
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator as M3LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration as M3SnackbarDuration
 import androidx.compose.material3.SnackbarHost as M3SnackbarHost
 import androidx.compose.material3.SnackbarHostState as M3SnackbarHostState
-import androidx.compose.material3.SnackbarDuration as M3SnackbarDuration
 import androidx.compose.material3.SnackbarResult as M3SnackbarResult
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.ehviewer.core.ui.component.CouiMaterialEffects
+import com.ehviewer.core.ui.component.LocalCompatCouiBackdrop
+import com.itos.coui.backdrop.CouiBackdrop
+import com.itos.coui.backdrop.ProvideCouiBackdrop
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonColors
+import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.floatingactionbutton.CouiFabDefaults
+import com.itos.coui.floatingactionbutton.Fab as CouiFab
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Item as CouiItem
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.search.SearchBar as CouiSearchBar
+import com.itos.coui.search.rememberCouiSearchBarState
+import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.slider.Slider as CouiSlider
 import com.itos.coui.switch.Switch as CouiSwitch
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiNativeText
+import com.itos.coui.textfield.CouiTextFieldDefaults
+import com.itos.coui.textfield.CouiUnderlinedTextFieldColors
+import com.itos.coui.textfield.UnderlinedTextField as CouiUnderlinedTextField
+import com.itos.coui.theme.CouiTheme as NativeCouiTheme
+import com.itos.coui.theme.LocalCouiContentColor
+import com.itos.coui.theme.LocalCouiTextStyle
+import com.itos.coui.topappbar.CouiCollapsingAppBarDefaults
+import com.itos.coui.topappbar.CouiTopAppBarDefaults
+import com.itos.coui.topappbar.CouiTopAppBarScrollBehavior
+import com.itos.coui.topappbar.LargeTopAppBar as CouiLargeTopAppBar
+import com.itos.coui.topappbar.TopAppBar as CouiTopAppBar
+import com.itos.coui.topappbar.TopAppBarButton as CouiTopAppBarButton
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.LocalContentColor
 import io.github.suqi8.coui.kmp.theme.LocalTextStyles
@@ -558,14 +561,35 @@ private fun NativeTopBarFrame(
     val collapsed by remember(nativeBehavior) {
         derivedStateOf { nativeBehavior != null && nativeBehavior.state.collapsedFraction >= 1f }
     }
-    // 多行/自定义字号的大标题需要把展开高度撑到实测高度，否则会压住下方封面与信息卡。
-    val expandedHeight = if (nativeBehavior != null && (largeTitleMaxLines > 2 || largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified)) {
-        val measured = with(density) { largeTitleHeightPx.toDp() }
-        maxOf(110.dp, 56.dp + measured + 8.dp)
+    // 原生大标题把标题顶边固定在 expandedHeight - 56dp，标题高度超过 56dp 后就会画出顶栏边界压住正文，
+    // 单纯增大 expandedHeight 会连同标题一起下移，重叠量不变。多行标题改用“空标题 + 自绘展开标题”
+    // 方案：展开标题固定在 54dp 处独立排布，顶栏高度按实测行数撑开，折叠时淡出并交还原生单行标题。
+    val customMultiLine = nativeBehavior != null && largeTitleMaxLines > 2
+    val compactTitleStyle = if (customMultiLine) CouiTopAppBarDefaults.titleTextStyle() else TextStyle.Default
+    val customTitleStyle = if (largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified) {
+        compactTitleStyle.copy(
+            fontSize = largeTitleFontSize,
+            lineHeight = largeTitleFontSize * 1.15f,
+        )
     } else {
-        110.dp
+        compactTitleStyle
     }
-    val expandedTitleStyle = if (largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified) {
+    val measuredTitle = with(density) { largeTitleHeightPx.toDp() }
+    val expandedHeight = when {
+        customMultiLine -> maxOf(110.dp, CouiCollapsingAppBarDefaults.titleOnlyTop + measuredTitle + 8.dp)
+        // 自定义字号的单行/双行标题仍按实测高度撑开顶栏
+        nativeBehavior != null && largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified ->
+            maxOf(110.dp, 56.dp + measuredTitle + 8.dp)
+        else -> 110.dp
+    }
+    val expandedTitleStyle = when {
+        customMultiLine -> customTitleStyle
+        largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified -> TextStyle(fontSize = largeTitleFontSize)
+        else -> TextStyle.Default
+    }
+    val collapsedTitleStyle = if (customMultiLine) {
+        customTitleStyle
+    } else if (largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified) {
         TextStyle(fontSize = largeTitleFontSize)
     } else {
         TextStyle.Default
@@ -581,35 +605,108 @@ private fun NativeTopBarFrame(
                 )
             }
             val largeSlot: @Composable () -> Unit = {
-                BasicText(
-                    largeTitle,
-                    maxLines = if (collapsed) 1 else largeTitleMaxLines,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    style = LocalCouiTextStyle.current,
-                    onTextLayout = { layout ->
-                        if (nativeBehavior != null && largeTitleHeightPx != layout.size.height) {
-                            // 折叠动画过程中标题被收缩约束重排，高度会随帧变化；若此时回写 expandedHeight，
-                            // 原生 updateRange 会 cancelAnimations 并重算 range，导致滚动动画掉帧、不连贯。
-                            // 只在展开静止态记录自然高度，滚动中保持 expandedHeight 稳定。
+                if (customMultiLine) {
+                    // 展开态由外层覆盖标题展示，原生槽只负责折叠后的单行标题并随折叠进度淡入
+                    BasicText(
+                        largeTitle,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        style = LocalCouiTextStyle.current,
+                        modifier = Modifier.graphicsLayer {
                             val fraction = nativeBehavior.state.collapsedFraction
-                            if (fraction <= 0f && layout.size.height > 0) {
-                                largeTitleHeightPx = layout.size.height
+                            alpha = ((fraction - 0.45f) / 0.4f).coerceIn(0f, 1f)
+                        },
+                    )
+                } else {
+                    BasicText(
+                        largeTitle,
+                        maxLines = if (collapsed) 1 else largeTitleMaxLines,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        style = LocalCouiTextStyle.current,
+                        onTextLayout = { layout ->
+                            if (nativeBehavior != null && largeTitleHeightPx != layout.size.height) {
+                                // 折叠动画过程中标题被收缩约束重排，高度会随帧变化；若此时回写 expandedHeight，
+                                // 原生 updateRange 会 cancelAnimations 并重算 range，导致滚动动画掉帧、不连贯。
+                                // 只在展开静止态记录自然高度，滚动中保持 expandedHeight 稳定。
+                                val fraction = nativeBehavior.state.collapsedFraction
+                                if (fraction <= 0f && layout.size.height > 0) {
+                                    largeTitleHeightPx = layout.size.height
+                                }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
             if (nativeBehavior != null) {
-                CouiLargeTopAppBar(
-                    modifier = modifier,
-                    title = largeSlot,
-                    navigationIcon = navigationIcon,
-                    actions = actions,
-                    scrollBehavior = nativeBehavior,
-                    backdrop = backdrop,
-                    expandedHeight = expandedHeight,
-                    expandedTitleStyle = expandedTitleStyle,
-                )
+                if (customMultiLine) {
+                    Box(modifier.fillMaxWidth()) {
+                        CouiLargeTopAppBar(
+                            modifier = Modifier.fillMaxWidth(),
+                            title = largeSlot,
+                            navigationIcon = navigationIcon,
+                            actions = actions,
+                            scrollBehavior = nativeBehavior,
+                            backdrop = backdrop,
+                            expandedHeight = expandedHeight,
+                            expandedTitleStyle = expandedTitleStyle,
+                            collapsedTitleStyle = collapsedTitleStyle,
+                        )
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .clipToBounds(),
+                        ) {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .windowInsetsPadding(CouiTopAppBarDefaults.windowInsets),
+                            ) {
+                                BasicText(
+                                    largeTitle,
+                                    maxLines = largeTitleMaxLines,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    style = customTitleStyle,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        // 必须解除高度上限，否则初始 110dp 顶栏会把 4 行以上标题先截断再参与测量
+                                        .wrapContentHeight(unbounded = true, align = Alignment.Top)
+                                        .padding(
+                                            start = 24.dp,
+                                            top = CouiCollapsingAppBarDefaults.titleOnlyTop,
+                                            end = 16.dp,
+                                        )
+                                        .graphicsLayer {
+                                            val fraction = nativeBehavior.state.collapsedFraction
+                                            val progress = (fraction / 0.5f).coerceIn(0f, 1f)
+                                            alpha = 1f - progress
+                                            // 随折叠向上收拢，避免固定在 54dp 后被收缩中的顶栏裁切
+                                            translationY = -progress * 36.dp.toPx()
+                                        },
+                                    onTextLayout = { layout ->
+                                        if (largeTitleHeightPx != layout.size.height) {
+                                            val fraction = nativeBehavior.state.collapsedFraction
+                                            if (fraction <= 0f && layout.size.height > 0) {
+                                                largeTitleHeightPx = layout.size.height
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    CouiLargeTopAppBar(
+                        modifier = modifier,
+                        title = largeSlot,
+                        navigationIcon = navigationIcon,
+                        actions = actions,
+                        scrollBehavior = nativeBehavior,
+                        backdrop = backdrop,
+                        expandedHeight = expandedHeight,
+                        expandedTitleStyle = expandedTitleStyle,
+                        collapsedTitleStyle = collapsedTitleStyle,
+                    )
+                }
             } else {
                 CouiTopAppBar(
                     modifier = modifier,
