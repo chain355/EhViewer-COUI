@@ -544,6 +544,8 @@ private fun NativeTopBarFrame(
     title: String,
     largeTitle: String,
     modifier: Modifier,
+    titleColor: Color,
+    largeTitleColor: Color,
     navigationIcon: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
     scrollBehavior: ScrollBehavior?,
@@ -566,14 +568,14 @@ private fun NativeTopBarFrame(
     // 方案：展开标题固定在 54dp 处独立排布，顶栏高度按实测行数撑开，折叠时淡出并交还原生单行标题。
     val customMultiLine = nativeBehavior != null && largeTitleMaxLines > 2
     val compactTitleStyle = if (customMultiLine) CouiTopAppBarDefaults.titleTextStyle() else TextStyle.Default
-    val customTitleStyle = if (largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified) {
+    val customTitleStyle = (if (largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified) {
         compactTitleStyle.copy(
             fontSize = largeTitleFontSize,
             lineHeight = largeTitleFontSize * 1.15f,
         )
     } else {
         compactTitleStyle
-    }
+    }).let { if (customMultiLine) it.copy(color = largeTitleColor) else it }
     val measuredTitle = with(density) { largeTitleHeightPx.toDp() }
     val expandedHeight = when {
         customMultiLine -> maxOf(110.dp, CouiCollapsingAppBarDefaults.titleOnlyTop + measuredTitle + 8.dp)
@@ -601,7 +603,7 @@ private fun NativeTopBarFrame(
                     title,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    style = LocalCouiTextStyle.current,
+                    style = if (customMultiLine) LocalCouiTextStyle.current.copy(color = titleColor) else LocalCouiTextStyle.current,
                 )
             }
             val largeSlot: @Composable () -> Unit = {
@@ -611,7 +613,7 @@ private fun NativeTopBarFrame(
                         largeTitle,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        style = LocalCouiTextStyle.current,
+                        style = LocalCouiTextStyle.current.copy(color = largeTitleColor),
                         modifier = Modifier.graphicsLayer {
                             val fraction = nativeBehavior.state.collapsedFraction
                             alpha = ((fraction - 0.45f) / 0.4f).coerceIn(0f, 1f)
@@ -761,7 +763,7 @@ fun TopAppBar(
     bottomContent: @Composable () -> Unit = {},
 ) {
     NativeTopBarFrame(
-        title, largeTitle, modifier, navigationIcon, actions, scrollBehavior, bottomContent,
+        title, largeTitle, modifier, titleColor, largeTitleColor, navigationIcon, actions, scrollBehavior, bottomContent,
         largeTitleMaxLines, largeTitleFontSize,
     )
 }

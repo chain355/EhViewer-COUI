@@ -243,15 +243,18 @@ private fun OutgoingContent.toUploadDataProvider() = when (this) {
             private var offset = 0
             override fun getLength() = body.size.toLong()
             override fun read(uploadDataSink: UploadDataSink, byteBuffer: ByteBuffer) {
+                // 固定长度上传（getLength() >= 0）不能把 lastChunk 传 true：Cronet 会直接抛出
+                // “Non-chunked upload can't have last chunk”，最终表现为 “Exception received from
+                // UploadDataProvider”。长度已知时始终传 false，由网络层按 Content-Length 结束传输。
                 if (offset >= body.size) {
-                    uploadDataSink.onReadSucceeded(true)
+                    uploadDataSink.onReadSucceeded(false)
                     return
                 }
                 // The sink buffer owned by Cronet is small (16 KiB), so copy at most what both sides can take.
                 val size = minOf(byteBuffer.remaining(), body.size - offset)
                 byteBuffer.put(body, offset, size)
                 offset += size
-                uploadDataSink.onReadSucceeded(offset >= body.size)
+                uploadDataSink.onReadSucceeded(false)
             }
             override fun rewind(uploadDataSink: UploadDataSink) {
                 offset = 0
