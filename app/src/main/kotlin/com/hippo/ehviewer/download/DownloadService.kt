@@ -200,6 +200,7 @@ private fun buildLiveProgressStyle(
             .setAutoCancel(false)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOnlyAlertOnce(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setRequestPromotedOngoing(true)
             .setShortCriticalText(getString(R.string.download_service).take(7))
             .setStyle(buildLiveProgressStyle(total = 0, finished = 0, indeterminate = true))

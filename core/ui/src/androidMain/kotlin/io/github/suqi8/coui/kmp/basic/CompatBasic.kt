@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -581,8 +580,10 @@ private fun NativeTopBarFrame(
     val fallback = if (provided == null) rememberCouiBackdrop() else null
     val nativeBehavior = (scrollBehavior as? NativeScrollBehaviorHolder)?.native
     val density = LocalDensity.current
-    var largeTitleHeightPx by remember { mutableIntStateOf(0) }
-    LaunchedEffect(largeTitle) { largeTitleHeightPx = 0 }
+    // 以标题文本为键记录展开态实测高度，避免 LaunchedEffect 在首次测量后把状态重置为 0，
+    // 导致顶栏一直停留在默认 110dp、三行及以上标题被裁切。
+    var largeTitleMeasure by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    val largeTitleHeightPx = largeTitleMeasure?.takeIf { it.first == largeTitle }?.second ?: 0
     val collapsed by remember(nativeBehavior) {
         derivedStateOf { nativeBehavior != null && nativeBehavior.state.collapsedFraction >= 1f }
     }
@@ -601,8 +602,13 @@ private fun NativeTopBarFrame(
     }).let { if (customMultiLine) it.copy(color = largeTitleColor) else it }
     val measuredTitle = with(density) { largeTitleHeightPx.toDp() }
     val expandedHeight = when {
-        // 自定义多行标题的测量值包含 titleOnlyTop 与 titleBottom 内边距，直接作为展开高度避免末行被裁。
-        customMultiLine -> maxOf(110.dp, measuredTitle + 2.dp)
+        // 自定义多行标题按“顶部安全距离 + 文本实测高度 + 底部安全距离 + 余量”撑开，
+        // 不能依赖受父约束的 onSizeChanged 高度，否则三行及以上标题会被默认 110dp 截断。
+        customMultiLine -> maxOf(
+            110.dp,
+            CouiCollapsingAppBarDefaults.titleOnlyTop + measuredTitle +
+                CouiCollapsingAppBarDefaults.titleBottom + 6.dp,
+        )
         // 自定义字号的单行/双行标题仍按实测高度撑开顶栏
         nativeBehavior != null && largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified ->
             maxOf(110.dp, 56.dp + measuredTitle + 8.dp)
@@ -656,7 +662,7 @@ private fun NativeTopBarFrame(
                                 // 只在展开静止态记录自然高度，滚动中保持 expandedHeight 稳定。
                                 val fraction = nativeBehavior.state.collapsedFraction
                                 if (fraction <= 0f && layout.size.height > 0) {
-                                    largeTitleHeightPx = layout.size.height
+                                    largeTitleMeasure = largeTitle to layout.size.height
                                 }
                             }
                         },
@@ -694,18 +700,8 @@ private fun NativeTopBarFrame(
                                     style = customTitleStyle,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        // 必须解除高度上限，否则初始 110dp 顶栏会把 4 行以上标题先截断再参与测量
+                                        // 必须解除高度上限，否则初始 110dp 顶栏会把三行以上标题先截断再参与测量
                                         .wrapContentHeight(unbounded = true, align = Alignment.Top)
-                                        // 按含上下内边距的完整标题块高度撑开顶栏，底部保留原生 titleBottom 空间，
-                                        // 防止字形下缘超出文本行盒时被顶栏边界裁掉。
-                                        .onSizeChanged { size ->
-                                            if (size.height > 0 && largeTitleHeightPx != size.height) {
-                                                val fraction = nativeBehavior.state.collapsedFraction
-                                                if (fraction <= 0f) {
-                                                    largeTitleHeightPx = size.height
-                                                }
-                                            }
-                                        }
                                         .padding(
                                             start = 24.dp,
                                             top = CouiCollapsingAppBarDefaults.titleOnlyTop,
@@ -719,6 +715,14 @@ private fun NativeTopBarFrame(
                                             // 随折叠向上收拢，避免固定在 54dp 后被收缩中的顶栏裁切
                                             translationY = -progress * 36.dp.toPx()
                                         },
+                                    onTextLayout = { layout ->
+                                        // overlay 文本宽度与行数固定，滚动折叠期间高度不变；
+                                        // 始终记录自然文本高度，展开高度再叠加 titleOnlyTop / titleBottom。
+                                        val height = layout.size.height
+                                        if (height > 0 && largeTitleHeightPx != height) {
+                                            largeTitleMeasure = largeTitle to height
+                                        }
+                                    },
                                 )
                             }
                         }

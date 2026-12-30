@@ -689,6 +689,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
             navigate(GalleryCommentsScreenDestination(galleryDetail.gid, galleryDetail.token))
         }
         val keylineMargin = dimensionResource(id = com.hippo.ehviewer.R.dimen.keyline_margin)
+        val itemPaddingV = dimensionResource(id = com.hippo.ehviewer.R.dimen.strip_item_padding_v)
         CrystalCard {
             commentsList.take(maxShowCount).forEach { item ->
                 GalleryCommentCard(
@@ -713,7 +714,8 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = keylineMargin)
-                    .padding(bottom = dimensionResource(id = com.hippo.ehviewer.R.dimen.strip_item_padding_v)),
+                    // 暂无评论时没有上方评论卡片占位，保留上边距避免按钮胶囊贴住卡片上边缘。
+                    .padding(top = if (commentsList.isEmpty()) itemPaddingV else 0.dp, bottom = itemPaddingV),
             ) {
                 Text(text = commentText)
             }
