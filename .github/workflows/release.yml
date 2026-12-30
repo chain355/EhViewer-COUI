@@ -109,7 +109,7 @@ jobs:
           cat > "$NOTES_FILE" <<EOF
           ## EhViewer-COUI ${VERSION_NAME}
 
-          - 迁移至 COUI 17.0.2 原生组件与毛玻璃材质
+          - 迁移至 COUI 17.0.3 原生组件与毛玻璃材质
           - R8 代码压缩与资源裁剪已启用
           - 应用 ID: moe.tarsin.ehviewer.coui
           - 版本: ${VERSION_NAME} (-COUI)

@@ -39,7 +39,7 @@ jobs:
 
       - name: Verify COUI dependency pin
         run: |
-          grep -q 'coui = "17.0.2"' gradle/libs.versions.toml
+          grep -q 'coui = "17.0.3"' gradle/libs.versions.toml
           grep -q 'io.github.itoseo:coui' gradle/libs.versions.toml
           grep -q 'applicationIdSuffix = ".coui"' app/build.gradle.kts
 

@@ -54,7 +54,7 @@ private fun UiIcon.toImageVector(): ImageVector = when (this) {
 }
 
 /**
- * COUI 底部导航胶囊：直接委托 ItosEO COUI-Kit 17.0.2 原生 NavigationBar（材质模糊、跟手触摸、拖动选页、系统触感）。
+ * COUI 底部导航胶囊：直接委托 ItosEO COUI-Kit 17.0.3 原生 NavigationBar（材质模糊、跟手触摸、拖动选页、系统触感）。
  * 仅显示图标（showLabels=false），不显示选中滑块（showSelectionIndicator=false）。
  */
 @Composable

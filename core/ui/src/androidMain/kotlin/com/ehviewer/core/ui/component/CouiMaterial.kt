@@ -16,6 +16,12 @@ val LocalCOUIMaterialEffectEnabled = staticCompositionLocalOf { true }
 val LocalCompatCouiBackdrop = compositionLocalOf<CouiBackdrop?> { null }
 
 /**
+ * 页面内容层按钮专用的背景采样源：只录制页面容器底色，不包含正文按钮自身。
+ * Scaffold 在正文后层提供，避免把按钮放进它自己采样的录屏树造成自采样。
+ */
+val LocalGlassButtonBackdrop = compositionLocalOf<CouiBackdrop?> { null }
+
+/**
  * 把页面正文的采样源桥接给 COUI-Kit 17 的 Backdrop 系统。
  * 新 COUI 的 TopAppBar / NavigationBar / Dialog / BottomSheet 通过 LocalCouiBackdrop 自动取用。
  */

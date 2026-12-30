@@ -1,5 +1,6 @@
 package com.hippo.ehviewer.ui.reader
 
+import android.os.Build
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.background
@@ -57,6 +58,7 @@ import arrow.core.right
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.ui.component.LocalBackdrop
+import com.ehviewer.core.ui.component.LocalGlassButtonBackdrop
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.Await
@@ -114,6 +116,8 @@ import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.layout.WindowBottomSheet
 import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.menu.rememberCouiMenuAnchor
 
 @Serializable
@@ -129,8 +133,20 @@ sealed interface ReaderScreenArgs {
 private fun Background(
     readerBackground: ReaderBackground,
     content: @Composable () -> Unit,
-) = Box(Modifier.fillMaxSize().background(readerBackground.color), contentAlignment = Alignment.Center) {
-    EhTheme(useDarkTheme = !readerBackground.isLight, content = content)
+) {
+    // 阅读器全屏错误页的按钮采样源：独立录制纯页面底色，避免使用主窗口主题底色造成串色。
+    val buttonBackdrop = if (Build.VERSION.SDK_INT >= 34) rememberCouiBackdrop() else null
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .then(if (buttonBackdrop != null) Modifier.couiBackdrop(buttonBackdrop) else Modifier)
+                .background(readerBackground.color),
+        )
+        CompositionLocalProvider(LocalGlassButtonBackdrop provides buttonBackdrop) {
+            EhTheme(useDarkTheme = !readerBackground.isLight, content = content)
+        }
+    }
 }
 
 @Destination<RootGraph>
@@ -276,6 +292,14 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
             }
             syncState.Sync(isWebtoon) { appbarVisible = false }
             val readerBackground by collectReaderBackgroundAsState()
+            val readerGlassBackdrop = if (Build.VERSION.SDK_INT >= 34) rememberCouiBackdrop() else null
+            // 阅读页内错误重试按钮使用阅读背景色作为采样源，随日/夜间阅读底色变化。
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .then(if (readerGlassBackdrop != null) Modifier.couiBackdrop(readerGlassBackdrop) else Modifier)
+                    .background(readerBackground.color),
+            )
             LaunchedEffect(readerBackground, fullscreen) {
                 snapshotFlow { appbarVisible }.collect {
                     uiController.isSystemBarsVisible = it || !fullscreen
@@ -310,23 +334,25 @@ fun ReaderScreen(pageLoader: PageLoader, info: BaseGalleryInfo?) {
                     } else {
                         WindowInsets.systemBars
                     }
-                    GalleryPager(
-                        type = readingMode,
-                        pagerState = pagerState,
-                        lazyListState = lazyListState,
-                        pageLoader = pageLoader,
-                        showNavigationOverlay = showNavigationOverlay,
-                        onNavigationModeChange = { showNavigationOverlay = true },
-                        onSelectPage = onSelectPage,
-                        onMenuRegionClick = { appbarVisible = !appbarVisible },
-                        modifier = Modifier.background(readerBackground.color).pointerInput(syncState) {
-                            awaitEachGesture {
-                                waitForUpOrCancellation()
-                                syncState.reset()
-                                showNavigationOverlay = false
-                            }
-                        }.fillMaxSize().windowInsetsPadding(insets),
-                    )
+                    CompositionLocalProvider(LocalGlassButtonBackdrop provides readerGlassBackdrop) {
+                        GalleryPager(
+                            type = readingMode,
+                            pagerState = pagerState,
+                            lazyListState = lazyListState,
+                            pageLoader = pageLoader,
+                            showNavigationOverlay = showNavigationOverlay,
+                            onNavigationModeChange = { showNavigationOverlay = true },
+                            onSelectPage = onSelectPage,
+                            onMenuRegionClick = { appbarVisible = !appbarVisible },
+                            modifier = Modifier.background(readerBackground.color).pointerInput(syncState) {
+                                awaitEachGesture {
+                                    waitForUpOrCancellation()
+                                    syncState.reset()
+                                    showNavigationOverlay = false
+                                }
+                            }.fillMaxSize().windowInsetsPadding(insets),
+                        )
+                    }
                 }
             }
             val brightness by Settings.customBrightness.collectAsState()

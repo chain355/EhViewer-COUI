@@ -1,5 +1,6 @@
 package io.github.suqi8.coui.kmp.basic
 
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.DecayAnimationSpec
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -72,6 +74,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ehviewer.core.ui.component.CouiMaterialEffects
 import com.ehviewer.core.ui.component.LocalCompatCouiBackdrop
+import com.ehviewer.core.ui.component.LocalGlassButtonBackdrop
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.ProvideCouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
@@ -246,10 +249,20 @@ fun Button(
     } else {
         CouiButtonDefaults.secondaryColors(dark)
     }
+    // 优先使用页面底色采样源，不再给主/次按钮铺实色底；API 34+ 走 COUI 原生背景模糊材质。
+    val hostBackdrop = LocalGlassButtonBackdrop.current ?: LocalCompatCouiBackdrop.current
+    val activeBackdrop = if (
+        material != ButtonMaterial.None && materialBackdrop && Build.VERSION.SDK_INT >= 34
+    ) {
+        hostBackdrop
+    } else {
+        null
+    }
     CouiButton(
         modifier = modifier.defaultMinSize(minWidth = minWidth, minHeight = minHeight),
         onClick = onClick,
         enabled = enabled,
+        backdrop = activeBackdrop,
         dark = dark,
         style = style,
         colors = nativeColors,
@@ -433,11 +446,21 @@ fun Scaffold(
     // COUI-Kit Scaffold 同构实现：正文统一录制为页面背景源，并桥接给顶栏/底栏/浮层使用，
     // 这样兼容层与原生组件共享同一份已挂载采样源，避免未挂载 backdrop 产生灰块/方块底色。
     val layerBackdrop = rememberLayerBackdrop()
+    // 页面正文里的主/次按钮专用底色采样源：只录制容器底色，避免按钮内自采样。
+    val buttonBackdrop = if (Build.VERSION.SDK_INT >= 34) rememberCouiBackdrop() else null
     val remainingInsets = remember(contentWindowInsets) { MutableWindowInsets(contentWindowInsets) }
     val contentPadding = remember { ScaffoldPadding() }
-    val body: @Composable () -> Unit = remember(content, layerBackdrop, containerColor) { {
-        Box(Modifier.fillMaxSize().layerBackdrop(layerBackdrop).background(containerColor)) {
-            content(contentPadding)
+    val body: @Composable () -> Unit = remember(content, layerBackdrop, buttonBackdrop, containerColor) { {
+        Box(Modifier.fillMaxSize().layerBackdrop(layerBackdrop)) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .then(if (buttonBackdrop != null) Modifier.couiBackdrop(buttonBackdrop) else Modifier)
+                    .background(containerColor),
+            )
+            CompositionLocalProvider(LocalGlassButtonBackdrop provides buttonBackdrop) {
+                content(contentPadding)
+            }
         }
     } }
     SubcomposeLayout(
@@ -578,7 +601,8 @@ private fun NativeTopBarFrame(
     }).let { if (customMultiLine) it.copy(color = largeTitleColor) else it }
     val measuredTitle = with(density) { largeTitleHeightPx.toDp() }
     val expandedHeight = when {
-        customMultiLine -> maxOf(110.dp, CouiCollapsingAppBarDefaults.titleOnlyTop + measuredTitle + 8.dp)
+        // 自定义多行标题的测量值包含 titleOnlyTop 与 titleBottom 内边距，直接作为展开高度避免末行被裁。
+        customMultiLine -> maxOf(110.dp, measuredTitle + 2.dp)
         // 自定义字号的单行/双行标题仍按实测高度撑开顶栏
         nativeBehavior != null && largeTitleFontSize != androidx.compose.ui.unit.TextUnit.Unspecified ->
             maxOf(110.dp, 56.dp + measuredTitle + 8.dp)
@@ -672,10 +696,21 @@ private fun NativeTopBarFrame(
                                         .fillMaxWidth()
                                         // 必须解除高度上限，否则初始 110dp 顶栏会把 4 行以上标题先截断再参与测量
                                         .wrapContentHeight(unbounded = true, align = Alignment.Top)
+                                        // 按含上下内边距的完整标题块高度撑开顶栏，底部保留原生 titleBottom 空间，
+                                        // 防止字形下缘超出文本行盒时被顶栏边界裁掉。
+                                        .onSizeChanged { size ->
+                                            if (size.height > 0 && largeTitleHeightPx != size.height) {
+                                                val fraction = nativeBehavior.state.collapsedFraction
+                                                if (fraction <= 0f) {
+                                                    largeTitleHeightPx = size.height
+                                                }
+                                            }
+                                        }
                                         .padding(
                                             start = 24.dp,
                                             top = CouiCollapsingAppBarDefaults.titleOnlyTop,
                                             end = 16.dp,
+                                            bottom = CouiCollapsingAppBarDefaults.titleBottom,
                                         )
                                         .graphicsLayer {
                                             val fraction = nativeBehavior.state.collapsedFraction
@@ -684,14 +719,6 @@ private fun NativeTopBarFrame(
                                             // 随折叠向上收拢，避免固定在 54dp 后被收缩中的顶栏裁切
                                             translationY = -progress * 36.dp.toPx()
                                         },
-                                    onTextLayout = { layout ->
-                                        if (largeTitleHeightPx != layout.size.height) {
-                                            val fraction = nativeBehavior.state.collapsedFraction
-                                            if (fraction <= 0f && layout.size.height > 0) {
-                                                largeTitleHeightPx = layout.size.height
-                                            }
-                                        }
-                                    },
                                 )
                             }
                         }
